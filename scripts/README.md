@@ -33,7 +33,8 @@ Every construct the goldens must pin lives in the fixture module:
 | `logic.go`                 | chained, mixed, and parenthesized `&&`/`||`                |
 | `ignore.go`                | bare `//gocognit:ignore` vs a doc comment mentioning gocognit |
 | `stub.go`                  | body-less `func Stub()` (the `-avg` denominator)          |
-| `buildtag_linux.go` / `buildtag_windows.go` | duplicated `BuildTag` under exclusive build tags (deliberate current double count) |
+| `buildtag_included.go` / `buildtag_excluded.go` | duplicated `BuildTag` under an exclusive *custom* build tag (`fixtures_buildtag`, never set) so the file set is GOOS-neutral while the syntactic double count stays pinned |
+| `methodrec.go`            | cross-type mutual method recursion (`Alpha.Step`/`Beta.Step`) the syntactic resolver cannot see; exact mode scores both 2 instead of 1 and the syntactic run emits the `-exact-recursion` hint |
 | `x_test.go`                | `-test` / `-test=false`                                    |
 | `vendor/example.com/dep/dep.go` | current vendor-inclusion behavior                     |
 | `.hidden/hidden.go`        | current dot-directory behavior                             |
@@ -70,15 +71,26 @@ absolute fixture path and normalized to `<FIXTURES>`:
 separate known bug), and the harness must not enshrine a bug.
 
 The fixture root is escaped before it is interpolated into `sed`, so a checkout
-path containing `[ ] \ . * ^ $ & |` cannot break the BRE or over-match, and the
-goldens never contain absolute paths.
+path containing `[ ] \ . * ^ $ & |` cannot break the BRE or over-match. A
+checkout path containing `&`, `<` or `>` is additionally rewritten in its
+JSON-escaped form (`\u0026`, `\u003c`, `\u003e`), because `json.Encoder` emits
+those and the raw form never appears in a JSON artifact. After every capture the
+script asserts that neither the raw nor the escaped checkout path occurs in the
+artifact and fails loudly if it does, so a machine-specific golden cannot be
+committed silently.
 
 Portability: the `<FIXTURES>` rewrite makes goldens reproducible on POSIX systems
-regardless of checkout location. They are **not** byte-identical on Windows,
-where `Pos.Filename` uses `\`, and the tie order among equal complexities
-follows the Go `sort` implementation because `byComplexity.Less` uses `>=`
-(it is an inconsistent comparator; fixing it is a later task). The gate prints
-`go version` so the recording toolchain is visible.
+regardless of checkout location. The fixture file set is GOOS-neutral: the only
+build-tagged files are selected by `fixtures_buildtag`, which nobody sets, so
+`GOOS=darwin|linux|windows go list -f '{{.GoFiles}}' .` from `testdata/fixtures`
+returns the same files and `cli-exact-json-d.json` (which goes through
+`packages.Load` and therefore honours build tags) does not encode the capture
+host's OS. The syntactic goldens still contain both `BuildTag` entries, the
+exact golden exactly one. Goldens are **not** byte-identical on Windows, where
+`Pos.Filename` uses `\`, and the tie order among equal complexities follows the
+Go `sort` implementation because `byComplexity.Less` uses `>=` (it is an
+inconsistent comparator; fixing it is a later task). The gate prints
+`go version` and `go env GOOS GOARCH` so the recording platform is visible.
 
 ## Exit-code contract
 
@@ -86,6 +98,22 @@ follows the Go `sort` implementation because `byComplexity.Less` uses `>=`
 `-over 1 testdata/fixtures` exits 1 (non-empty output), `-over 100000
 testdata/fixtures` exits 0 (empty output), and a nonexistent path exits
 non-zero.
+
+## Recursion engines
+
+`check_recursion_hint` runs the CLI twice on the frozen fixtures without any
+golden: a plain run must print `recursion may be under-counted` on stderr — the
+mutual method pair in `methodrec.go` cannot be attributed from the source alone
+— and the `-exact-recursion` run must not print it, because type information
+resolves the cycle. Combined with the two JSON goldens this pins exact-mode
+*scoring*, not just that a type-aware load happened: `(Alpha).Step` and
+`(Beta).Step` score 1 syntactically and 2 exactly, while every other shared
+entry keeps the same score.
+
+On a golden mismatch `check_golden` prints the capped raw `diff -u` plus a
+`sorted-line diff` of the two files. A one-entry change in tie order produces a
+huge raw diff but an empty sorted-line diff, so a reviewer can tell order churn
+from a real value change.
 
 ## Module coverage
 
@@ -110,12 +138,15 @@ file (or with missing required fragments).
 ## Self-test
 
 `bash scripts/verify.sh --self-test` proves the gate is able to fail: it checks
-that the snapshot carries full signatures and exported methods, deletes a symbol
-and a method from a temp copy of `expected-api.txt` and asserts the API
-comparator fails, appends a byte to a temp golden and asserts the golden
-comparator fails, asserts the coverage comparison rejects a floor of 100, and
-asserts two consecutive captures are byte-identical. Run it after touching any
-of this machinery; a comparator that cannot fail turns the gate into a no-op.
+that the snapshot carries full signatures and exported methods, asserts that
+`expected-api.txt` and `testdata/golden/cli-json.json` exist and are non-empty,
+deletes a symbol and a method from temp copies of `expected-api.txt` (asserting
+each copy really lost exactly one line) and asserts the API comparator fails,
+appends a byte to a temp copy of a golden and asserts the golden comparator
+fails, asserts the coverage comparison rejects a floor of 100, and asserts two
+consecutive captures are byte-identical. No negative control can pass because
+its input was missing. Run it after touching any of this machinery; a comparator
+that cannot fail turns the gate into a no-op.
 
 `golangci-lint` is report-only: it is not installed on every machine, and master
 already reports errcheck findings, so it never decides whether the gate passes.

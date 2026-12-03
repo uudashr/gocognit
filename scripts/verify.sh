@@ -127,10 +127,26 @@ compare_coverage() {
 	awk -v got="$1" -v floor="$2" 'BEGIN { exit !(got + 0 >= floor + 0) }'
 }
 
+# tamper_remove_line <source> <pattern> <out> <expected-lines>: copy source to
+# out and drop the single line matching pattern. Returns non-zero unless the
+# copy really lost exactly one line, so a missing or empty source cannot be
+# mistaken for a passing negative control.
+tamper_remove_line() {
+	local source=$1 pattern=$2 out=$3 expected=$4 lines
+
+	cp "$source" "$out"
+	grep -v -- "$pattern" "$out" >"$out.tmp"
+	mv "$out.tmp" "$out"
+
+	lines=$(wc -l <"$out" | tr -d ' ')
+	[ "$lines" -eq "$expected" ]
+}
+
 check_environment() {
 	section "environment"
 
 	printf 'go version: %s\n' "$(go version)"
+	printf 'go env:     %s\n' "$(go env GOOS GOARCH | tr '\n' ' ')"
 	printf 'workspace:  %s\n' "$root"
 	pass "toolchain recorded (goldens are POSIX-only; tie order follows the Go sort implementation)"
 }
@@ -303,6 +319,48 @@ check_exit_codes() {
 	fi
 }
 
+# check_recursion_hint pins the two recursion engines apart without goldens.
+# testdata/fixtures/methodrec.go holds a mutually recursive method pair that the
+# syntactic pass cannot attribute, so a plain run must print the "may be
+# under-counted" note on stderr, while -exact-recursion resolves the cycle and
+# must stay silent. The goldens then pin the score difference (syntactic 1,
+# exact 2 for both methods).
+check_recursion_hint() {
+	section "recursion engines (syntactic hint vs -exact-recursion)"
+
+	local bin="$tmp_dir/gocognit-recursion"
+	if ! go build -o "$bin" ./cmd/gocognit >"$tmp_dir/recursion-build.log" 2>&1; then
+		fail "recursion hint: build failed"
+		cat "$tmp_dir/recursion-build.log"
+		return
+	fi
+
+	local syntactic_err="$tmp_dir/recursion-syntactic.err" exact_err="$tmp_dir/recursion-exact.err"
+	if ! "$bin" -over 0 "$fixtures_dir" >/dev/null 2>"$syntactic_err"; then
+		fail "recursion hint: syntactic run failed"
+		cat "$syntactic_err"
+		return
+	fi
+
+	if grep -qF 'recursion may be under-counted' "$syntactic_err"; then
+		pass "syntactic run reports the under-counted recursion note"
+	else
+		fail "syntactic run did not report the under-counted recursion note"
+	fi
+
+	if ! "$bin" -over 0 -exact-recursion "$fixtures_dir" >/dev/null 2>"$exact_err"; then
+		fail "recursion hint: -exact-recursion run failed"
+		cat "$exact_err"
+		return
+	fi
+
+	if grep -qF 'recursion may be under-counted' "$exact_err"; then
+		fail "-exact-recursion still reports the under-counted recursion note"
+	else
+		pass "-exact-recursion resolves the method cycle and stays silent"
+	fi
+}
+
 # check_golden compares the captured CLI output against testdata/golden. The
 # capture runs on testdata/fixtures only; that tree is frozen, so the goldens
 # describe CLI behavior instead of the repository's own (moving) source.
@@ -351,6 +409,19 @@ check_golden() {
 		else
 			fail "golden $name differs"
 			head -40 "$tmp_dir/golden.diff"
+
+			# A one-entry change in tie order (byComplexity.Less uses >=) would
+			# otherwise bury a real semantic delta under hundreds of diff lines.
+			# The line-sorted diff stays silent when only the order churned and
+			# shows just the lines whose content changed.
+			local sorted_diff
+			sorted_diff=$(diff <(sort "$root/testdata/golden/$name") <(sort "$tmp_dir/golden/$name") 2>&1 || true)
+			if [ -z "$sorted_diff" ]; then
+				printf '      sorted-line diff: identical multiset of lines (tie order churn only)\n'
+			else
+				printf '      sorted-line diff:\n'
+				printf '%s\n' "$sorted_diff" | head -20 | sed 's/^/      /'
+			fi
 		fi
 	done
 }
@@ -381,26 +452,51 @@ check_self_test() {
 	fi
 
 	# The API comparator must notice a removed symbol and a removed method.
-	local tampered="$tmp_dir/tampered-api.txt"
-	grep -v '^func ComplexityStats(f ' "$root/expected-api.txt" >"$tampered" || true
-	if compare_api "$tampered" "$tmp_dir/self-api.txt" >/dev/null; then
+	# Each control asserts its source first and tampers a copy, so it can only
+	# pass when the comparator saw a real difference, never because its input
+	# vanished. The copy must lose exactly one line.
+	local api_source="$root/expected-api.txt"
+	if [ ! -s "$api_source" ]; then
+		fail "self-test: API negative control has no input ($api_source is missing or empty)"
+		return
+	fi
+	pass "self-test: expected-api.txt exists and is non-empty"
+
+	local source_lines tamper_dir
+	source_lines=$(wc -l <"$api_source" | tr -d ' ')
+	tamper_dir="$tmp_dir/self-tamper"
+	mkdir -p "$tamper_dir"
+
+	local tampered="$tamper_dir/tampered-api.txt"
+	if ! tamper_remove_line "$api_source" '^func ComplexityStats(f ' "$tampered" $((source_lines - 1)); then
+		fail "self-test: API symbol control did not remove exactly one line"
+	elif compare_api "$tampered" "$tmp_dir/self-api.txt" >/dev/null; then
 		fail "self-test: API comparator did not detect a removed symbol"
 	else
 		pass "self-test: API comparator detects a removed symbol"
 	fi
 
-	grep -v '^func (s Stat) String() string$' "$root/expected-api.txt" >"$tampered" || true
-	if compare_api "$tampered" "$tmp_dir/self-api.txt" >/dev/null; then
+	if ! tamper_remove_line "$api_source" '^func (s Stat) String() string$' "$tampered" $((source_lines - 1)); then
+		fail "self-test: API method control did not remove exactly one line"
+	elif compare_api "$tampered" "$tmp_dir/self-api.txt" >/dev/null; then
 		fail "self-test: API comparator did not detect a removed method"
 	else
 		pass "self-test: API comparator detects a removed method"
 	fi
 
-	# The golden comparator must notice a one-byte change.
-	local tampered_golden="$tmp_dir/tampered-cli-json.json"
-	cp "$root/testdata/golden/cli-json.json" "$tampered_golden"
+	# The golden comparator must notice a one-byte change, again on a temp copy
+	# of an input that is asserted to exist first.
+	local golden_source="$root/testdata/golden/cli-json.json"
+	if [ ! -s "$golden_source" ]; then
+		fail "self-test: golden negative control has no input ($golden_source is missing or empty)"
+		return
+	fi
+	pass "self-test: cli-json.json exists and is non-empty"
+
+	local tampered_golden="$tamper_dir/tampered-cli-json.json"
+	cp "$golden_source" "$tampered_golden"
 	printf 'x' >>"$tampered_golden"
-	if compare_file "$tampered_golden" "$root/testdata/golden/cli-json.json" >/dev/null; then
+	if compare_file "$tampered_golden" "$golden_source" >/dev/null; then
 		fail "self-test: golden comparator did not detect a byte change"
 	else
 		pass "self-test: golden comparator detects a byte change"
@@ -456,6 +552,7 @@ check_tests
 check_coverage
 check_api
 check_exit_codes
+check_recursion_hint
 check_golden
 check_lint
 check_self_test

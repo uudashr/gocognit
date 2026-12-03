@@ -34,6 +34,14 @@ mkdir -p "$out_dir"
 # expression or over-match, leaving absolute paths in the goldens.
 esc=$(printf '%s' "$fixtures_dir" | sed 's/[][\\.*^$&|/]/\\&/g')
 
+# encoding/json escapes & < > as \u0026 \u003c \u003e, so on a checkout path
+# containing one of those characters the raw form never appears in a JSON
+# artifact and the sed rewrite above silently leaves the machine-specific path
+# in place. Both the raw and the JSON-escaped form are rewritten to <FIXTURES>;
+# the assertion below then proves no artifact still carries the checkout path.
+fixtures_html=$(printf '%s' "$fixtures_dir" | sed 's/&/\\u0026/g; s/</\\u003c/g; s/>/\\u003e/g')
+esc_html=$(printf '%s' "$fixtures_html" | sed 's/[][\\.*^$&|/]/\\&/g')
+
 # capture <name> <allowed-exit> <flag>...: run the CLI on the frozen fixture
 # tree, keep stdout only, normalize the fixture root, and move the finished file
 # into place. <allowed-exit> is 0 for normal captures; cli-over.text legitimately
@@ -43,10 +51,18 @@ capture() {
 	shift 2
 
 	local status=0
-	"$bin" "$@" "$fixtures_dir" 2>/dev/null | sed "s|$esc|<FIXTURES>|g" >"$tmp_dir/$name" || status=$?
+	"$bin" "$@" "$fixtures_dir" 2>/dev/null | sed -e "s|$esc|<FIXTURES>|g" -e "s|$esc_html|<FIXTURES>|g" >"$tmp_dir/$name" || status=$?
 
 	if [ "$status" -ne 0 ] && [ "$status" -ne "$allowed" ]; then
 		echo "capture $name: CLI exited $status (allowed: $allowed)" >&2
+		return 1
+	fi
+
+	# Never commit a machine-specific path. Both the raw and the JSON-escaped
+	# form are rejected; failing loudly here is the whole point of the
+	# normalization, because a leaked path makes the goldens red elsewhere.
+	if grep -qF -e "$fixtures_dir" -e "$fixtures_html" "$tmp_dir/$name"; then
+		echo "capture $name: checkout path leaked into the golden (raw or JSON-escaped)" >&2
 		return 1
 	fi
 
