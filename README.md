@@ -174,9 +174,12 @@ Flags:
   -top N            show the top N most complex functions only
   -avg              show the average complexity over all functions,
                     not depending on whether -over or -top are set
-  -test             indicates whether test files should be included
+  -test             whether test files are included (default true)
   -json             encode the output as JSON
-  -d                enable diagnostic output
+  -d                include the per-function diagnostics in each Stat; they are
+                    only visible with -json, or when -f references
+                    .Diagnostics (the default -f does not, so -d alone shows
+                    nothing new)
   -f format         string the format to use
                     (default "{{.Complexity}} {{.PkgName}} {{.FuncName}} {{.Pos}}")
   -ignore expr      ignore files matching the given regexp

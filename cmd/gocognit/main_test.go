@@ -11,7 +11,10 @@ import (
 	"path"
 	"path/filepath"
 	"reflect"
+	"regexp"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"text/template"
@@ -159,6 +162,153 @@ func TestDocumentedSchemasMatchTypes(t *testing.T) {
 			})
 		}
 	}
+}
+
+// flagLineRe matches one entry of a documented "Flags:" block, e.g.
+// "  -ignore expr      ignore files matching the given regexp".
+var flagLineRe = regexp.MustCompile(`^  -([a-z][a-z0-9-]*)`)
+
+// TestDocumentedFlagsMatchRegistered keeps every documented flag list in step
+// with the flags main actually registers. The schema drifted in four separate
+// copies before anything noticed, so the flag list is pinned the same way: the
+// registrations in main.go are the only authority.
+func TestDocumentedFlagsMatchRegistered(t *testing.T) {
+	want := registeredFlagNames(t)
+
+	for _, src := range schemaSources(t) {
+		if src.name == "package doc comment" {
+			// The package comment documents types, not flags.
+			continue
+		}
+
+		t.Run(src.name, func(t *testing.T) {
+			got := documentedFlagNames(t, src.name, src.text)
+			assertSameStrings(t, src.name+" flags", got, want)
+		})
+	}
+}
+
+// registeredFlagNames returns the flag names main registers, in sorted order.
+// The name is the first string literal argument of each `flag.XxxVar(...)` or
+// `flag.Xxx(...)` call, so both the Var and the value-returning forms work.
+func registeredFlagNames(t *testing.T) []string {
+	t.Helper()
+
+	file, err := parser.ParseFile(token.NewFileSet(), "main.go", nil, 0)
+	if err != nil {
+		t.Fatalf("parse main.go: %v", err)
+	}
+
+	var names []string
+
+	ast.Inspect(file, func(n ast.Node) bool {
+		call, isCall := n.(*ast.CallExpr)
+		if !isCall {
+			return true
+		}
+
+		sel, isSelector := call.Fun.(*ast.SelectorExpr)
+		if !isSelector {
+			return true
+		}
+
+		if pkg, isIdent := sel.X.(*ast.Ident); !isIdent || pkg.Name != "flag" {
+			return true
+		}
+
+		for _, arg := range call.Args {
+			lit, isLiteral := arg.(*ast.BasicLit)
+			if !isLiteral || lit.Kind != token.STRING {
+				continue
+			}
+
+			name, unquoteErr := strconv.Unquote(lit.Value)
+			if unquoteErr != nil {
+				t.Fatalf("unquote flag name %s: %v", lit.Value, unquoteErr)
+			}
+
+			names = append(names, name)
+
+			break
+		}
+
+		return true
+	})
+
+	if len(names) == 0 {
+		t.Fatal("found no flag registrations in main.go")
+	}
+
+	sort.Strings(names)
+
+	return names
+}
+
+// documentedFlagNames returns the flag names a documented "Flags:" block lists.
+func documentedFlagNames(t *testing.T, label, source string) []string {
+	t.Helper()
+
+	const marker = "Flags:"
+
+	idx := strings.Index(source, marker)
+	if idx < 0 {
+		t.Fatalf("%s has no %q section", label, marker)
+	}
+
+	lines := strings.Split(source[idx+len(marker):], "\n")
+
+	start := -1
+
+	for i, line := range lines {
+		if flagLineRe.MatchString(line) {
+			start = i
+
+			break
+		}
+	}
+
+	if start < 0 {
+		t.Fatalf("%s documents no flags", label)
+	}
+
+	var names []string
+
+	for _, line := range lines[start:] {
+		if strings.TrimSpace(line) == "" {
+			break
+		}
+
+		if match := flagLineRe.FindStringSubmatch(line); match != nil {
+			names = append(names, match[1])
+		}
+	}
+
+	sort.Strings(names)
+
+	return names
+}
+
+func assertSameStrings(t *testing.T, label string, got, want []string) {
+	t.Helper()
+
+	if slices.Equal(got, want) {
+		return
+	}
+
+	t.Errorf("%s: got %v, want %v (missing %v, extra %v)",
+		label, got, want, difference(want, got), difference(got, want))
+}
+
+func difference(subject, other []string) []string {
+	var out []string
+
+	for _, item := range subject {
+		if !slices.Contains(other, item) {
+			out = append(out, item)
+		}
+	}
+
+	return out
 }
 
 // TestWriteTextStats pins the contract of the text writer: it reports how many
