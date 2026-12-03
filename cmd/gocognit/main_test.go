@@ -1,8 +1,20 @@
 package main
 
 import (
+	"bytes"
+	"errors"
+	"go/ast"
+	"go/parser"
 	"go/token"
+	"go/types"
+	"os"
+	"path"
+	"path/filepath"
+	"reflect"
+	"sort"
+	"strings"
 	"testing"
+	"text/template"
 
 	"github.com/uudashr/gocognit"
 )
@@ -70,3 +82,229 @@ func TestFilterStatFiles(t *testing.T) {
 		t.Fatalf("file filter = %v, want only A", file)
 	}
 }
+
+// schemaSources lists every place this repository documents the template/JSON
+// schema. They are checked together because they drifted once already: three
+// copies existed and the code changed underneath them.
+func schemaSources(t *testing.T) []struct{ name, text string } {
+	t.Helper()
+
+	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatalf("read README.md: %v", err)
+	}
+
+	file, err := parser.ParseFile(token.NewFileSet(), "main.go", nil, parser.ParseComments)
+	if err != nil {
+		t.Fatalf("parse main.go: %v", err)
+	}
+
+	if file.Doc == nil {
+		t.Fatal("cmd/gocognit/main.go has no package doc comment")
+	}
+
+	return []struct{ name, text string }{
+		{name: "usageDoc", text: usageDoc},
+		{name: "package doc comment", text: file.Doc.Text()},
+		{name: "README.md", text: string(readme)},
+	}
+}
+
+// TestDocumentedSchemasMatchTypes keeps every documented schema in step with the
+// types the template and the JSON encoder actually receive. The docs drifted
+// once already (Diagnostic.Inc documented as a string, Stat.Diagnostics as a
+// []Diagnostics) and nothing caught it, so every copy is checked now.
+func TestDocumentedSchemasMatchTypes(t *testing.T) {
+	documented := []struct {
+		name string
+		typ  reflect.Type
+	}{
+		{name: "Stat", typ: reflect.TypeOf(gocognit.Stat{})},
+		{name: "Diagnostic", typ: reflect.TypeOf(gocognit.Diagnostic{})},
+		{name: "DiagnosticPosition", typ: reflect.TypeOf(gocognit.DiagnosticPosition{})},
+	}
+
+	for _, src := range schemaSources(t) {
+		for _, tt := range documented {
+			t.Run(src.name+"/"+tt.name, func(t *testing.T) {
+				fromDoc, ok := documentedStructFields(t, src.name, src.text, tt.name)
+				if !ok {
+					if src.name == "usageDoc" {
+						t.Fatalf("%s must document %s", src.name, tt.name)
+					}
+
+					t.Skipf("%s does not document %s", src.name, tt.name)
+				}
+
+				fromCode := structFieldTypes(tt.typ)
+
+				for _, name := range sortedKeys(fromCode) {
+					docType, documentedHere := fromDoc[name]
+					if !documentedHere {
+						t.Errorf("%s does not document field %s.%s (%s)", src.name, tt.name, name, fromCode[name])
+
+						continue
+					}
+
+					if docType != fromCode[name] {
+						t.Errorf("%s documents %s.%s as %q, want %q", src.name, tt.name, name, docType, fromCode[name])
+					}
+				}
+
+				for _, name := range sortedKeys(fromDoc) {
+					if _, existsInCode := fromCode[name]; !existsInCode {
+						t.Errorf("%s documents %s.%s, which gocognit.%s does not have", src.name, tt.name, name, tt.name)
+					}
+				}
+			})
+		}
+	}
+}
+
+// TestWriteTextStats pins the contract of the text writer: it reports how many
+// statistics it wrote and surfaces a failing write instead of dropping it.
+func TestWriteTextStats(t *testing.T) {
+	tmpl := template.Must(template.New("gocognit").Parse(defaultFormat))
+	stats := []gocognit.Stat{
+		testStat("/p/a.go", 1, "A"),
+		testStat("/p/b.go", 2, "B"),
+	}
+
+	var buf bytes.Buffer
+
+	written, err := writeTextStats(&buf, stats, tmpl)
+	if err != nil {
+		t.Fatalf("writeTextStats returned an error: %v", err)
+	}
+
+	if written != len(stats) {
+		t.Errorf("writeTextStats wrote %d stats, want %d", written, len(stats))
+	}
+
+	want := "0  A /p/a.go:1:1\n0  B /p/b.go:2:1\n"
+	if buf.String() != want {
+		t.Errorf("writeTextStats output = %q, want %q", buf.String(), want)
+	}
+
+	// A failed write, including the newline that separates two statistics, must
+	// reach the caller rather than being discarded.
+	writer := refuseNewlineWriter{}
+
+	if _, err := writeTextStats(writer, stats, tmpl); err == nil {
+		t.Error("writeTextStats dropped the error from the line terminator write")
+	}
+}
+
+// documentedStructFields returns the field name -> type pairs of the struct
+// block that source documents for typeName, with types spelled as documented.
+// The second result is false when the source does not document that type.
+func documentedStructFields(t *testing.T, label, source, typeName string) (map[string]string, bool) {
+	t.Helper()
+
+	marker := "type " + typeName + " struct {"
+	if n := strings.Count(source, marker); n > 1 {
+		t.Fatalf("%s documents %q %d times, want at most 1", label, marker, n)
+	}
+
+	block, ok := documentedStructBlock(source, typeName)
+	if !ok {
+		return nil, false
+	}
+
+	file, err := parser.ParseFile(token.NewFileSet(), label+".go", "package doc\n\n"+block+"\n", 0)
+	if err != nil {
+		t.Fatalf("%s struct block for %s does not parse: %v", label, typeName, err)
+	}
+
+	fields := make(map[string]string)
+
+	for _, decl := range file.Decls {
+		gen, isGen := decl.(*ast.GenDecl)
+		if !isGen || gen.Tok != token.TYPE {
+			continue
+		}
+
+		for _, spec := range gen.Specs {
+			structType, isStruct := spec.(*ast.TypeSpec).Type.(*ast.StructType)
+			if !isStruct {
+				t.Fatalf("%s block for %s is not a struct", label, typeName)
+			}
+
+			for _, field := range structType.Fields.List {
+				fieldType := types.ExprString(field.Type)
+				for _, name := range field.Names {
+					fields[name.Name] = fieldType
+				}
+			}
+		}
+	}
+
+	return fields, true
+}
+
+// documentedStructBlock returns the "type <typeName> struct { ... }" text that
+// source documents, brace-matched so a truncated block cannot be mistaken for a
+// complete one.
+func documentedStructBlock(source, typeName string) (string, bool) {
+	marker := "type " + typeName + " struct {"
+	start := strings.Index(source, marker)
+	if start < 0 {
+		return "", false
+	}
+
+	depth := 0
+
+	for i := start; i < len(source); i++ {
+		switch source[i] {
+		case '{':
+			depth++
+		case '}':
+			depth--
+			if depth == 0 {
+				return source[start : i+1], true
+			}
+		}
+	}
+
+	return "", false
+}
+
+// structFieldTypes returns the field name -> type pairs of a struct type. The
+// gocognit package qualifier is dropped so the names line up with usageDoc,
+// which shows types the way a template user sees them.
+func structFieldTypes(typ reflect.Type) map[string]string {
+	qualifier := path.Base(typ.PkgPath()) + "."
+
+	fields := make(map[string]string, typ.NumField())
+	for i := 0; i < typ.NumField(); i++ {
+		field := typ.Field(i)
+		fields[field.Name] = strings.ReplaceAll(field.Type.String(), qualifier, "")
+	}
+
+	return fields
+}
+
+func sortedKeys(m map[string]string) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+
+	sort.Strings(keys)
+
+	return keys
+}
+
+// refuseNewlineWriter accepts everything except the newline that terminates a
+// line, so writeTextStats has to propagate the error from fmt.Fprintln.
+type refuseNewlineWriter struct{}
+
+func (refuseNewlineWriter) Write(p []byte) (int, error) {
+	if bytes.Contains(p, []byte("\n")) {
+		return 0, errWriteRefused
+	}
+
+	return len(p), nil
+}
+
+var errWriteRefused = errors.New("write refused")

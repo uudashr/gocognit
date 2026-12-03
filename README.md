@@ -202,11 +202,11 @@ The struct being passed to the template is:
     FuncName    string
     Complexity  int
     Pos         token.Position
-    Diagnostics []Diagnostics
+    Diagnostics []Diagnostic
   }
 
   type Diagnostic struct {
-    Inc     string
+    Inc     int
     Nesting int
     Text    string
     Pos     DiagnosticPosition

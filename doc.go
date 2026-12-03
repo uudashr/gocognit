@@ -1,3 +1,4 @@
-// Package gocognit defines Analyzer other utilities to checks and calculate
-// the complexity of function based on "cognitive complexity" methods.
+// Package gocognit provides an Analyzer and other utilities that check and
+// calculate the complexity of functions based on "cognitive complexity"
+// methods.
 package gocognit
