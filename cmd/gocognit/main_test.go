@@ -7,7 +7,9 @@ import (
 	"go/parser"
 	"go/token"
 	"go/types"
+	"os"
 	"path"
+	"path/filepath"
 	"reflect"
 	"sort"
 	"strings"
@@ -81,11 +83,38 @@ func TestFilterStatFiles(t *testing.T) {
 	}
 }
 
-// TestUsageDocMatchesTypes keeps the schema that usageDoc advertises in step
-// with the types the template and the JSON encoder actually receive. The two
-// drifted once already: the doc claimed Diagnostic.Inc was a string and
-// Stat.Diagnostics was a []Diagnostics, and nothing caught it.
-func TestUsageDocMatchesTypes(t *testing.T) {
+// schemaSources lists every place this repository documents the template/JSON
+// schema. They are checked together because they drifted once already: three
+// copies existed and the code changed underneath them.
+func schemaSources(t *testing.T) []struct{ name, text string } {
+	t.Helper()
+
+	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatalf("read README.md: %v", err)
+	}
+
+	file, err := parser.ParseFile(token.NewFileSet(), "main.go", nil, parser.ParseComments)
+	if err != nil {
+		t.Fatalf("parse main.go: %v", err)
+	}
+
+	if file.Doc == nil {
+		t.Fatal("cmd/gocognit/main.go has no package doc comment")
+	}
+
+	return []struct{ name, text string }{
+		{name: "usageDoc", text: usageDoc},
+		{name: "package doc comment", text: file.Doc.Text()},
+		{name: "README.md", text: string(readme)},
+	}
+}
+
+// TestDocumentedSchemasMatchTypes keeps every documented schema in step with the
+// types the template and the JSON encoder actually receive. The docs drifted
+// once already (Diagnostic.Inc documented as a string, Stat.Diagnostics as a
+// []Diagnostics) and nothing caught it, so every copy is checked now.
+func TestDocumentedSchemasMatchTypes(t *testing.T) {
 	documented := []struct {
 		name string
 		typ  reflect.Type
@@ -95,30 +124,40 @@ func TestUsageDocMatchesTypes(t *testing.T) {
 		{name: "DiagnosticPosition", typ: reflect.TypeOf(gocognit.DiagnosticPosition{})},
 	}
 
-	for _, tt := range documented {
-		t.Run(tt.name, func(t *testing.T) {
-			fromDoc := usageStructFields(t, tt.name)
-			fromCode := structFieldTypes(tt.typ)
-
-			for _, name := range sortedKeys(fromCode) {
-				docType, ok := fromDoc[name]
+	for _, src := range schemaSources(t) {
+		for _, tt := range documented {
+			t.Run(src.name+"/"+tt.name, func(t *testing.T) {
+				fromDoc, ok := documentedStructFields(t, src.name, src.text, tt.name)
 				if !ok {
-					t.Errorf("usageDoc does not document field %s.%s (%s)", tt.name, name, fromCode[name])
+					if src.name == "usageDoc" {
+						t.Fatalf("%s must document %s", src.name, tt.name)
+					}
 
-					continue
+					t.Skipf("%s does not document %s", src.name, tt.name)
 				}
 
-				if docType != fromCode[name] {
-					t.Errorf("usageDoc documents %s.%s as %q, want %q", tt.name, name, docType, fromCode[name])
-				}
-			}
+				fromCode := structFieldTypes(tt.typ)
 
-			for _, name := range sortedKeys(fromDoc) {
-				if _, ok := fromCode[name]; !ok {
-					t.Errorf("usageDoc documents %s.%s, which gocognit.%s does not have", tt.name, name, tt.name)
+				for _, name := range sortedKeys(fromCode) {
+					docType, documentedHere := fromDoc[name]
+					if !documentedHere {
+						t.Errorf("%s does not document field %s.%s (%s)", src.name, tt.name, name, fromCode[name])
+
+						continue
+					}
+
+					if docType != fromCode[name] {
+						t.Errorf("%s documents %s.%s as %q, want %q", src.name, tt.name, name, docType, fromCode[name])
+					}
 				}
-			}
-		})
+
+				for _, name := range sortedKeys(fromDoc) {
+					if _, existsInCode := fromCode[name]; !existsInCode {
+						t.Errorf("%s documents %s.%s, which gocognit.%s does not have", src.name, tt.name, name, tt.name)
+					}
+				}
+			})
+		}
 	}
 }
 
@@ -156,31 +195,39 @@ func TestWriteTextStats(t *testing.T) {
 	}
 }
 
-// usageStructFields returns the field name -> type pairs of the struct block
-// that usageDoc documents for typeName, with the types spelled as usageDoc
-// spells them.
-func usageStructFields(t *testing.T, typeName string) map[string]string {
+// documentedStructFields returns the field name -> type pairs of the struct
+// block that source documents for typeName, with types spelled as documented.
+// The second result is false when the source does not document that type.
+func documentedStructFields(t *testing.T, label, source, typeName string) (map[string]string, bool) {
 	t.Helper()
 
-	block := usageStructBlock(t, typeName)
+	marker := "type " + typeName + " struct {"
+	if n := strings.Count(source, marker); n > 1 {
+		t.Fatalf("%s documents %q %d times, want at most 1", label, marker, n)
+	}
 
-	file, err := parser.ParseFile(token.NewFileSet(), "usageDoc.go", "package doc\n\n"+block+"\n", 0)
+	block, ok := documentedStructBlock(source, typeName)
+	if !ok {
+		return nil, false
+	}
+
+	file, err := parser.ParseFile(token.NewFileSet(), label+".go", "package doc\n\n"+block+"\n", 0)
 	if err != nil {
-		t.Fatalf("usageDoc struct block for %s does not parse: %v", typeName, err)
+		t.Fatalf("%s struct block for %s does not parse: %v", label, typeName, err)
 	}
 
 	fields := make(map[string]string)
 
 	for _, decl := range file.Decls {
-		gen, ok := decl.(*ast.GenDecl)
-		if !ok || gen.Tok != token.TYPE {
+		gen, isGen := decl.(*ast.GenDecl)
+		if !isGen || gen.Tok != token.TYPE {
 			continue
 		}
 
 		for _, spec := range gen.Specs {
-			structType, ok := spec.(*ast.TypeSpec).Type.(*ast.StructType)
-			if !ok {
-				t.Fatalf("usageDoc block for %s is not a struct", typeName)
+			structType, isStruct := spec.(*ast.TypeSpec).Type.(*ast.StructType)
+			if !isStruct {
+				t.Fatalf("%s block for %s is not a struct", label, typeName)
 			}
 
 			for _, field := range structType.Fields.List {
@@ -192,38 +239,34 @@ func usageStructFields(t *testing.T, typeName string) map[string]string {
 		}
 	}
 
-	return fields
+	return fields, true
 }
 
-// usageStructBlock returns the "type <typeName> struct { ... }" text that
-// usageDoc documents, brace-matched so a truncated block cannot be mistaken for
-// a complete one.
-func usageStructBlock(t *testing.T, typeName string) string {
-	t.Helper()
-
+// documentedStructBlock returns the "type <typeName> struct { ... }" text that
+// source documents, brace-matched so a truncated block cannot be mistaken for a
+// complete one.
+func documentedStructBlock(source, typeName string) (string, bool) {
 	marker := "type " + typeName + " struct {"
-	if n := strings.Count(usageDoc, marker); n != 1 {
-		t.Fatalf("usageDoc documents %q %d times, want exactly 1", marker, n)
+	start := strings.Index(source, marker)
+	if start < 0 {
+		return "", false
 	}
 
-	start := strings.Index(usageDoc, marker)
 	depth := 0
 
-	for i := start; i < len(usageDoc); i++ {
-		switch usageDoc[i] {
+	for i := start; i < len(source); i++ {
+		switch source[i] {
 		case '{':
 			depth++
 		case '}':
 			depth--
 			if depth == 0 {
-				return usageDoc[start : i+1]
+				return source[start : i+1], true
 			}
 		}
 	}
 
-	t.Fatalf("usageDoc struct block for %s is unbalanced", typeName)
-
-	return ""
+	return "", false
 }
 
 // structFieldTypes returns the field name -> type pairs of a struct type. The

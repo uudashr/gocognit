@@ -36,7 +36,7 @@
 //	}
 //
 //	type Diagnostic struct {
-//	  Inc     string
+//	  Inc     int
 //	  Nesting int
 //	  Text    string
 //	  Pos     DiagnosticPosition
