@@ -12,38 +12,48 @@ import (
 
 func TestAnalyzer(t *testing.T) {
 	testdata := analysistest.TestData()
-	gocognit.Analyzer.Flags.Set("over", "0")
+	setOverFlag(t, "0")
 	analysistest.Run(t, testdata, gocognit.Analyzer, "a")
 }
 
 func TestAnalyzerOver3(t *testing.T) {
 	testdata := analysistest.TestData()
-	gocognit.Analyzer.Flags.Set("over", "3")
+	setOverFlag(t, "3")
 	analysistest.Run(t, testdata, gocognit.Analyzer, "b")
 }
 
 func TestAnalyzerGenerics(t *testing.T) {
 	testdata := analysistest.TestData()
-	gocognit.Analyzer.Flags.Set("over", "0")
+	setOverFlag(t, "0")
 	analysistest.Run(t, testdata, gocognit.Analyzer, "c")
 }
 
 func TestAnalyzerComplex(t *testing.T) {
 	testdata := analysistest.TestData()
-	gocognit.Analyzer.Flags.Set("over", "0")
+	setOverFlag(t, "0")
 	analysistest.Run(t, testdata, gocognit.Analyzer, "d")
 }
 
 func TestAnalyzerLogicalOp(t *testing.T) {
 	testdata := analysistest.TestData()
-	gocognit.Analyzer.Flags.Set("over", "0")
+	setOverFlag(t, "0")
 	analysistest.Run(t, testdata, gocognit.Analyzer, "e")
 }
 
 func TestAnalyzerRecursion(t *testing.T) {
 	testdata := analysistest.TestData()
-	gocognit.Analyzer.Flags.Set("over", "0")
+	setOverFlag(t, "0")
 	analysistest.Run(t, testdata, gocognit.Analyzer, "f")
+}
+
+// setOverFlag sets the analyzer's -over flag, which is shared by every test in
+// this file, so a rejected value must fail the test instead of being ignored.
+func setOverFlag(t *testing.T, value string) {
+	t.Helper()
+
+	if err := gocognit.Analyzer.Flags.Set("over", value); err != nil {
+		t.Fatalf("set -over=%s: %v", value, err)
+	}
 }
 
 // TestComplexityDirectRecursion pins the single-function API (Complexity /
