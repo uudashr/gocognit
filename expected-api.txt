@@ -1,11 +1,15 @@
-    func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat
-    func ComplexityStatsForFiles(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat) []Stat
-    func ComplexityStatsForFilesWithDiagnostic(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat, ...) []Stat
-    func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Stat, enableDiagnostics bool) []Stat
-    func ScanComplexity(fn *ast.FuncDecl, includeDiagnostics bool) ScanResult
-    func ScanComplexityWithRecursion(fn *ast.FuncDecl, recursive bool, includeDiagnostics bool) ScanResult
-const Doc = ...
+const Doc = `Find complex function using cognitive complexity calculation.
+
+The gocognit analysis reports functions or methods which the complexity is over 
+than the specified limit.`
+func (d Diagnostic) String() string
+func (pos DiagnosticPosition) String() string
+func (s Stat) String() string
 func Complexity(fn *ast.FuncDecl) int
+func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat
+func ComplexityStatsForFiles(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat) []Stat
+func ComplexityStatsForFilesWithDiagnostic(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat, enableDiagnostics bool) []Stat
+func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Stat, enableDiagnostics bool) []Stat
 func CountDown(start int) iter.Seq[int]
 func DoCount()
 func DoFilter()
@@ -13,8 +17,33 @@ func FilteredMap(m map[string]int, threshold int) iter.Seq2[string, int]
 func ForRangeIter(all iter.Seq[int])
 func PossibleMethodRecursion(files []*ast.File) bool
 func RecursiveFuncs(files []*ast.File, info *types.Info) map[*ast.FuncDecl]bool
-type Diagnostic struct{ ... }
-type DiagnosticPosition struct{ ... }
-type ScanResult struct{ ... }
-type Stat struct{ ... }
-var Analyzer = &analysis.Analyzer{ ... }
+func ScanComplexity(fn *ast.FuncDecl, includeDiagnostics bool) ScanResult
+func ScanComplexityWithRecursion(fn *ast.FuncDecl, recursive bool, includeDiagnostics bool) ScanResult
+type Diagnostic struct {
+	Inc     int
+	Nesting int `json:",omitempty"`
+	Text    string
+	Pos     DiagnosticPosition
+}
+type DiagnosticPosition struct {
+	Offset int // offset, starting at 0
+	Line   int // line number, starting at 1
+	Column int // column number, starting at 1 (byte count)
+}
+type ScanResult struct {
+	Diagnostics []diagnostic
+	Complexity  int
+}
+type Stat struct {
+	PkgName     string
+	FuncName    string
+	Complexity  int
+	Pos         token.Position
+	Diagnostics []Diagnostic `json:",omitempty"`
+}
+var Analyzer = &analysis.Analyzer{
+	Name:     "gocognit",
+	Doc:      Doc,
+	Requires: []*analysis.Analyzer{inspect.Analyzer},
+	Run:      run,
+}

@@ -1,12 +1,12 @@
 [
     {
-        "PkgName": "gocognit",
-        "FuncName": "recursiveNodes",
-        "Complexity": 49,
+        "PkgName": "fixtures",
+        "FuncName": "Labels",
+        "Complexity": 11,
         "Pos": {
-            "Filename": "<ROOT>/recursion.go",
-            "Offset": 8201,
-            "Line": 305,
+            "Filename": "<ROOT>/loops.go",
+            "Offset": 499,
+            "Line": 36,
             "Column": 1
         },
         "Diagnostics": [
@@ -14,145 +14,8 @@
                 "Inc": 1,
                 "Text": "for",
                 "Pos": {
-                    "Offset": 8633,
-                    "Line": 320,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8664,
-                    "Line": 321,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 8870,
-                    "Line": 333,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8940,
-                    "Line": 337,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 4,
-                "Nesting": 3,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9026,
-                    "Line": 341,
-                    "Column": 5
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9232,
-                    "Line": 348,
-                    "Column": 12
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 9246,
-                    "Line": 348,
-                    "Column": 26
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9333,
-                    "Line": 355,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 4,
-                "Nesting": 3,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 9401,
-                    "Line": 357,
-                    "Column": 5
-                }
-            },
-            {
-                "Inc": 5,
-                "Nesting": 4,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9538,
-                    "Line": 362,
-                    "Column": 6
-                }
-            },
-            {
-                "Inc": 4,
-                "Nesting": 3,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9580,
-                    "Line": 367,
-                    "Column": 5
-                }
-            },
-            {
-                "Inc": 5,
-                "Nesting": 4,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 9609,
-                    "Line": 368,
-                    "Column": 6
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9716,
-                    "Line": 375,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 4,
-                "Nesting": 3,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9776,
-                    "Line": 377,
-                    "Column": 5
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 9932,
-                    "Line": 385,
+                    "Offset": 545,
+                    "Line": 40,
                     "Column": 2
                 }
             },
@@ -161,547 +24,8 @@
                 "Nesting": 1,
                 "Text": "for",
                 "Pos": {
-                    "Offset": 9960,
-                    "Line": 386,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9996,
-                    "Line": 387,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 10056,
-                    "Line": 394,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "resolveCall",
-        "Complexity": 25,
-        "Pos": {
-            "Filename": "<ROOT>/recursion.go",
-            "Offset": 3158,
-            "Line": 112,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "switch",
-                "Pos": {
-                    "Offset": 3317,
-                    "Line": 113,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3641,
-                    "Line": 121,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3661,
-                    "Line": 122,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3757,
-                    "Line": 129,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3778,
-                    "Line": 130,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 3822,
-                    "Line": 130,
-                    "Column": 48
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3932,
-                    "Line": 139,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3952,
-                    "Line": 140,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4178,
-                    "Line": 149,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 4201,
-                    "Line": 149,
-                    "Column": 26
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4241,
-                    "Line": 150,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 4275,
-                    "Line": 150,
-                    "Column": 38
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 3158,
-                    "Line": 112,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "PossibleMethodRecursion",
-        "Complexity": 21,
-        "Pos": {
-            "Filename": "<ROOT>/recursion.go",
-            "Offset": 5076,
-            "Line": 181,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 5345,
-                    "Line": 190,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 5373,
-                    "Line": 191,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 5451,
-                    "Line": 195,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5519,
-                    "Line": 197,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 5526,
-                    "Line": 197,
-                    "Column": 11
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5657,
-                    "Line": 204,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 5724,
-                    "Line": 206,
-                    "Column": 11
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5774,
-                    "Line": 212,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 5793,
-                    "Line": 212,
-                    "Column": 21
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 5968,
-                    "Line": 219,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 6144,
-                    "Line": 224,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 6283,
-                    "Line": 230,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 6332,
-                    "Line": 231,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ToRegexp",
-        "Complexity": 20,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/d/d.go",
-            "Offset": 110,
-            "Line": 9,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 360,
-                    "Line": 16,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 398,
-                    "Line": 16,
-                    "Column": 40
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 474,
-                    "Line": 21,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 531,
-                    "Line": 24,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 653,
-                    "Line": 27,
-                    "Column": 10
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 677,
-                    "Line": 28,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 702,
-                    "Line": 28,
-                    "Column": 29
-                }
-            },
-            {
-                "Inc": 4,
-                "Nesting": 3,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 766,
-                    "Line": 29,
-                    "Column": 5
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 791,
-                    "Line": 29,
-                    "Column": 30
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 978,
-                    "Line": 34,
-                    "Column": 12
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 1040,
-                    "Line": 38,
-                    "Column": 11
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1123,
+                    "Offset": 572,
                     "Line": 41,
-                    "Column": 10
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1211,
-                    "Line": 43,
-                    "Column": 10
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 1288,
-                    "Line": 45,
-                    "Column": 10
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "TestRecursiveNodes",
-        "Complexity": 17,
-        "Pos": {
-            "Filename": "<ROOT>/recursion_internal_test.go",
-            "Offset": 313,
-            "Line": 14,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 1374,
-                    "Line": 33,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 1561,
-                    "Line": 38,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 1677,
-                    "Line": 43,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 1842,
-                    "Line": 48,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 1949,
-                    "Line": 54,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 4,
-                "Nesting": 3,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1979,
-                    "Line": 55,
-                    "Column": 5
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "RecursiveFuncs",
-        "Complexity": 17,
-        "Pos": {
-            "Filename": "<ROOT>/recursion.go",
-            "Offset": 1031,
-            "Line": 26,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 1239,
-                    "Line": 33,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 1267,
-                    "Line": 34,
                     "Column": 3
                 }
             },
@@ -710,3384 +34,48 @@
                 "Nesting": 2,
                 "Text": "if",
                 "Pos": {
-                    "Offset": 1335,
-                    "Line": 36,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 1342,
-                    "Line": 36,
-                    "Column": 11
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1414,
+                    "Offset": 600,
                     "Line": 42,
                     "Column": 4
                 }
             },
             {
-                "Inc": 4,
-                "Nesting": 3,
-                "Text": "if",
+                "Inc": 1,
+                "Text": "continue",
                 "Pos": {
-                    "Offset": 1435,
+                    "Offset": 616,
                     "Line": 43,
                     "Column": 5
                 }
             },
             {
-                "Inc": 1,
+                "Inc": 3,
+                "Nesting": 2,
                 "Text": "if",
                 "Pos": {
-                    "Offset": 1525,
+                    "Offset": 640,
                     "Line": 46,
-                    "Column": 11
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1589,
-                    "Line": 52,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 1694,
-                    "Line": 57,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "analyzeDir",
-        "Complexity": 14,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 11113,
-            "Line": 414,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 11391,
-                    "Line": 418,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 11428,
-                    "Line": 422,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 11467,
-                    "Line": 426,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 11525,
-                    "Line": 430,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 11542,
-                    "Line": 430,
-                    "Column": 20
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 11690,
-                    "Line": 440,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 11768,
-                    "Line": 445,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 11845,
-                    "Line": 450,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 11966,
-                    "Line": 452,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "analyzeExactRecursionPath",
-        "Complexity": 14,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 7540,
-            "Line": 269,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7691,
-                    "Line": 271,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7840,
-                    "Line": 281,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 7894,
-                    "Line": 283,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7941,
-                    "Line": 288,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8030,
-                    "Line": 293,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8069,
-                    "Line": 297,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 8185,
-                    "Line": 307,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8214,
-                    "Line": 308,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8455,
-                    "Line": 315,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 8499,
-                    "Line": 315,
-                    "Column": 47
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8705,
-                    "Line": 323,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8794,
-                    "Line": 327,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "TestScanComplexityRecursionIncrement",
-        "Complexity": 13,
-        "Pos": {
-            "Filename": "<ROOT>/recursion_internal_test.go",
-            "Offset": 2298,
-            "Line": 66,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2546,
-                    "Line": 80,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2623,
-                    "Line": 85,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2722,
-                    "Line": 90,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 2844,
-                    "Line": 95,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2882,
-                    "Line": 96,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2943,
-                    "Line": 101,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 2957,
-                    "Line": 101,
-                    "Column": 17
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3072,
-                    "Line": 105,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3193,
-                    "Line": 110,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3279,
-                    "Line": 114,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit_test",
-        "FuncName": "TestComplexityDirectRecursion",
-        "Complexity": 13,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit_test.go",
-            "Offset": 1503,
-            "Line": 53,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 1626,
-                    "Line": 57,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1756,
-                    "Line": 59,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 1795,
-                    "Line": 63,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1829,
-                    "Line": 64,
                     "Column": 4
                 }
             },
             {
                 "Inc": 1,
-                "Text": "for",
+                "Text": "break",
                 "Pos": {
-                    "Offset": 2430,
-                    "Line": 83,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2492,
-                    "Line": 85,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2551,
-                    "Line": 89,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit_test",
-        "FuncName": "TestRecursiveFuncsSyntactic",
-        "Complexity": 12,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit_test.go",
-            "Offset": 2973,
-            "Line": 99,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 3075,
-                    "Line": 103,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3205,
-                    "Line": 105,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 3898,
-                    "Line": 130,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 3926,
-                    "Line": 131,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3994,
-                    "Line": 133,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4025,
-                    "Line": 137,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "TestPossibleMethodRecursion",
-        "Complexity": 11,
-        "Pos": {
-            "Filename": "<ROOT>/recursion_internal_test.go",
-            "Offset": 3692,
-            "Line": 123,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 5257,
-                    "Line": 208,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 5406,
-                    "Line": 213,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 4,
-                "Nesting": 3,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5516,
-                    "Line": 215,
-                    "Column": 5
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5595,
-                    "Line": 222,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "main",
-        "Complexity": 10,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 3616,
-            "Line": 142,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4785,
-                    "Line": 172,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4873,
-                    "Line": 177,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4989,
-                    "Line": 182,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5108,
-                    "Line": 189,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5226,
-                    "Line": 196,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 5308,
-                    "Line": 198,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5379,
-                    "Line": 202,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5417,
-                    "Line": 206,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5452,
-                    "Line": 210,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 5464,
-                    "Line": 210,
-                    "Column": 14
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "collectCalls",
-        "Complexity": 10,
-        "Pos": {
-            "Filename": "<ROOT>/recursion.go",
-            "Offset": 6602,
-            "Line": 242,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 6847,
-                    "Line": 245,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 6878,
-                    "Line": 249,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7049,
-                    "Line": 255,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 7063,
-                    "Line": 255,
-                    "Column": 17
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7117,
-                    "Line": 259,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 7153,
-                    "Line": 259,
-                    "Column": 39
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "ComplexityStatsForFilesWithDiagnostic",
-        "Complexity": 9,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 2544,
-            "Line": 95,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 2736,
-                    "Line": 98,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 2764,
-                    "Line": 99,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2832,
-                    "Line": 101,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2894,
-                    "Line": 106,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "FilteredMap",
-        "Complexity": 9,
-        "Pos": {
-            "Filename": "<ROOT>/rangeiter.go",
-            "Offset": 354,
-            "Line": 30,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 476,
-                    "Line": 32,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 501,
-                    "Line": 33,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 4,
-                "Nesting": 3,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 524,
-                    "Line": 34,
+                    "Offset": 656,
+                    "Line": 47,
                     "Column": 5
                 }
             }
         ]
     },
     {
-        "PkgName": "testdata",
-        "FuncName": "FilteredMap",
-        "Complexity": 9,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 8474,
-            "Line": 331,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 8681,
-                    "Line": 333,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8738,
-                    "Line": 334,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 4,
-                "Nesting": 3,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8793,
-                    "Line": 335,
-                    "Column": 5
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "filterStats",
+        "PkgName": "fixtures",
+        "FuncName": "Nest",
         "Complexity": 8,
         "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 14319,
-            "Line": 542,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 14467,
-                    "Line": 546,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 14504,
-                    "Line": 547,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 14534,
-                    "Line": 551,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 14579,
-                    "Line": 555,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 14602,
-                    "Line": 555,
-                    "Column": 26
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "analyzeDirFiles",
-        "Complexity": 8,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 12241,
-            "Line": 463,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 12500,
-                    "Line": 471,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 12611,
-                    "Line": 473,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 12675,
-                    "Line": 478,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 12786,
-                    "Line": 485,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 12817,
-                    "Line": 486,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).visitBinaryExpr",
-        "Complexity": 7,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 10669,
-            "Line": 488,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 10747,
-                    "Line": 489,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 10774,
-                    "Line": 489,
-                    "Column": 29
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 10857,
-                    "Line": 493,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 10885,
-                    "Line": 494,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SumOfPrimes",
-        "Complexity": 7,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 3562,
-            "Line": 160,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 3687,
-                    "Line": 164,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 3722,
-                    "Line": 165,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3770,
-                    "Line": 166,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "continue",
-                "Pos": {
-                    "Offset": 3808,
-                    "Line": 167,
-                    "Column": 5
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "NestingIfElseIfNested",
-        "Complexity": 7,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 913,
-            "Line": 47,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1038,
-                    "Line": 48,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1057,
-                    "Line": 49,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1120,
-                    "Line": 51,
-                    "Column": 10
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1142,
-                    "Line": 52,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SumOfPrimes",
-        "Complexity": 7,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 4614,
-            "Line": 169,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 4739,
-                    "Line": 173,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 4774,
-                    "Line": 174,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4822,
-                    "Line": 175,
-                    "Column": 4
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "continue",
-                "Pos": {
-                    "Offset": 4860,
-                    "Line": 176,
-                    "Column": 5
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "e",
-        "FuncName": "LogicalSeqNested",
-        "Complexity": 7,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/e/e.go",
-            "Offset": 2059,
-            "Line": 45,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2204,
-                    "Line": 46,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2279,
-                    "Line": 51,
-                    "Column": 5
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 2279,
-                    "Line": 51,
-                    "Column": 5
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2279,
-                    "Line": 51,
-                    "Column": 5
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 2279,
-                    "Line": 51,
-                    "Column": 5
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2279,
-                    "Line": 51,
-                    "Column": 5
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 2279,
-                    "Line": 51,
-                    "Column": 5
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "NestingIfElseIfNested",
-        "Complexity": 7,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 835,
-            "Line": 46,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 960,
-                    "Line": 47,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 979,
-                    "Line": 48,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1044,
-                    "Line": 50,
-                    "Column": 10
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1066,
-                    "Line": 51,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "MyFunc",
-        "Complexity": 6,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 6378,
-            "Line": 244,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 6467,
-                    "Line": 245,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 6482,
-                    "Line": 246,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 6541,
-                    "Line": 248,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "MyFunc",
-        "Complexity": 6,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 4909,
-            "Line": 235,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4998,
-                    "Line": 236,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 5013,
-                    "Line": 237,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 5072,
-                    "Line": 239,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(DiagnosticPosition).String",
-        "Complexity": 6,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 880,
-            "Line": 43,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 943,
-                    "Line": 45,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 964,
-                    "Line": 46,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1026,
-                    "Line": 51,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1095,
-                    "Line": 56,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "isReceiverName",
-        "Complexity": 6,
-        "Pos": {
-            "Filename": "<ROOT>/recursion.go",
-            "Offset": 4374,
-            "Line": 161,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 4433,
-                    "Line": 162,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 4472,
-                    "Line": 163,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4508,
-                    "Line": 164,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "CountDown",
-        "Complexity": 5,
-        "Pos": {
-            "Filename": "<ROOT>/rangeiter.go",
-            "Offset": 129,
-            "Line": 14,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 210,
-                    "Line": 16,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 242,
-                    "Line": 17,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "directRecursive",
-        "Complexity": 5,
-        "Pos": {
-            "Filename": "<ROOT>/recursion.go",
-            "Offset": 2218,
-            "Line": 70,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2265,
-                    "Line": 71,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2347,
-                    "Line": 76,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 2400,
-                    "Line": 80,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2457,
-                    "Line": 81,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "e",
-        "FuncName": "LogicalSeqMixed",
-        "Complexity": 5,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/e/e.go",
-            "Offset": 1598,
-            "Line": 35,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1717,
-                    "Line": 36,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1737,
-                    "Line": 36,
-                    "Column": 22
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 1737,
-                    "Line": 36,
-                    "Column": 22
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1737,
-                    "Line": 36,
-                    "Column": 22
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 1737,
-                    "Line": 36,
-                    "Column": 22
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "CountDown",
-        "Complexity": 5,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 7960,
-            "Line": 315,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 8124,
-                    "Line": 317,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8188,
-                    "Line": 318,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "TestStatFileWithinTarget",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main_test.go",
-            "Offset": 645,
-            "Line": 31,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 1310,
-                    "Line": 47,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 3,
-                "Nesting": 2,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1378,
-                    "Line": 49,
-                    "Column": 4
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "IfElseNested",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 349,
-            "Line": 23,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 456,
-                    "Line": 24,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 505,
-                    "Line": 26,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 516,
-                    "Line": 27,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "GetWords_Complex",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 4295,
-            "Line": 157,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4415,
-                    "Line": 158,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4461,
-                    "Line": 160,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4512,
-                    "Line": 162,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 4560,
-                    "Line": 164,
-                    "Column": 9
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "IfElseIfNested",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 624,
-            "Line": 35,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 735,
-                    "Line": 36,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 784,
-                    "Line": 38,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 805,
-                    "Line": 39,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "parseDirective",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 3743,
-            "Line": 151,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3799,
-                    "Line": 152,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 3841,
-                    "Line": 156,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3872,
-                    "Line": 157,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ForLoop",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 7403,
-            "Line": 289,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 7500,
-                    "Line": 291,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7535,
-                    "Line": 292,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 7597,
-                    "Line": 294,
-                    "Column": 10
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ComplexLogicalSeq1",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 2235,
-            "Line": 93,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2370,
-                    "Line": 94,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2390,
-                    "Line": 94,
-                    "Column": 22
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 2390,
-                    "Line": 94,
-                    "Column": 22
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2390,
-                    "Line": 94,
-                    "Column": 22
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "IfElseNested",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 271,
-            "Line": 22,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 378,
-                    "Line": 23,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 427,
-                    "Line": 25,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 438,
-                    "Line": 26,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ComplexLogicalSeq1",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 1679,
-            "Line": 84,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1814,
-                    "Line": 85,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1834,
-                    "Line": 85,
-                    "Column": 22
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 1834,
-                    "Line": 85,
-                    "Column": 22
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1834,
-                    "Line": 85,
-                    "Column": 22
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "callees",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/recursion.go",
-            "Offset": 2605,
-            "Line": 91,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2848,
-                    "Line": 96,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2879,
-                    "Line": 100,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "GetWords_Complex",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 3243,
-            "Line": 148,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3363,
-                    "Line": 149,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3409,
-                    "Line": 151,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3460,
-                    "Line": 153,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 3508,
-                    "Line": 155,
-                    "Column": 9
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ForRangeInt",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 7681,
-            "Line": 302,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 7786,
-                    "Line": 304,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7814,
-                    "Line": 305,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 7876,
-                    "Line": 307,
-                    "Column": 10
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "run",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 12418,
-            "Line": 563,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 12771,
-                    "Line": 575,
-                    "Column": 3
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 12930,
-                    "Line": 583,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "IfElseIfNested",
-        "Complexity": 4,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 546,
-            "Line": 34,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 657,
-                    "Line": 35,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 706,
-                    "Line": 37,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 727,
-                    "Line": 38,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "analyzePath",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 5500,
-            "Line": 215,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5622,
-                    "Line": 216,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5725,
-                    "Line": 218,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "FactRec",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 4082,
-            "Line": 185,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4109,
-                    "Line": 186,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 4146,
-                    "Line": 188,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 4082,
-                    "Line": 185,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "analyze",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 6420,
-            "Line": 239,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 6577,
-                    "Line": 242,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 6691,
-                    "Line": 244,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ForRange",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 6132,
-            "Line": 232,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 6243,
-                    "Line": 234,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 6284,
-                    "Line": 236,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "funcName",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 4102,
-            "Line": 167,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4144,
-                    "Line": 168,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4166,
-                    "Line": 169,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "dedupeStats",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 10272,
-            "Line": 375,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 10479,
-                    "Line": 386,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 10587,
-                    "Line": 388,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "packageWithinTarget",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 9124,
-            "Line": 336,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 9208,
-                    "Line": 337,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9249,
-                    "Line": 338,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "FactRec",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 5203,
-            "Line": 194,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5297,
-                    "Line": 195,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "else",
-                "Pos": {
-                    "Offset": 5334,
-                    "Line": 197,
-                    "Column": 9
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 5203,
-                    "Line": 194,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).collectBinaryOps",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 10987,
-            "Line": 504,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 11087,
-                    "Line": 507,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 11172,
-                    "Line": 511,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 10987,
-                    "Line": 504,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SwitchInNest",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 7002,
-            "Line": 274,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7129,
-                    "Line": 275,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "switch",
-                "Pos": {
-                    "Offset": 7151,
-                    "Line": 276,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ComplexLogicalSeq2",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 2523,
-            "Line": 101,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2658,
-                    "Line": 102,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2663,
-                    "Line": 102,
-                    "Column": 7
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2670,
-                    "Line": 102,
-                    "Column": 14
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ForRange",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 4731,
-            "Line": 223,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 4774,
-                    "Line": 225,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4815,
-                    "Line": 227,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "filterStatFiles",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 9816,
-            "Line": 360,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 9926,
-                    "Line": 363,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9957,
-                    "Line": 364,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).visitForStmt",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 9725,
-            "Line": 428,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9835,
-                    "Line": 431,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9884,
-                    "Line": 435,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9933,
-                    "Line": 439,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).visitIfStmt",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 8472,
-            "Line": 355,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8580,
-                    "Line": 358,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8705,
-                    "Line": 368,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 8852,
-                    "Line": 374,
-                    "Column": 9
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "e",
-        "FuncName": "LogicalSeqCallArg",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/e/e.go",
-            "Offset": 636,
-            "Line": 17,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 772,
-                    "Line": 18,
-                    "Column": 16
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 772,
-                    "Line": 18,
-                    "Column": 16
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 781,
-                    "Line": 18,
-                    "Column": 25
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ComplexLogicalSeq4",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 3036,
-            "Line": 117,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 3193,
-                    "Line": 118,
-                    "Column": 26
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 3193,
-                    "Line": 118,
-                    "Column": 26
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 3193,
-                    "Line": 118,
-                    "Column": 26
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ComplexLogicalSeq4",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 2343,
-            "Line": 108,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2422,
-                    "Line": 109,
-                    "Column": 26
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 2422,
-                    "Line": 109,
-                    "Column": 26
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2422,
-                    "Line": 109,
-                    "Column": 26
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "e",
-        "FuncName": "LogicalSeqNegatedGroup",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/e/e.go",
-            "Offset": 1345,
-            "Line": 30,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1472,
-                    "Line": 31,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1477,
-                    "Line": 31,
-                    "Column": 7
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1484,
-                    "Line": 31,
-                    "Column": 14
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "TestFilterStatFiles",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main_test.go",
-            "Offset": 1590,
-            "Line": 56,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1808,
-                    "Line": 64,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1947,
-                    "Line": 69,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 1965,
-                    "Line": 69,
-                    "Column": 20
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "writeTextStats",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 13730,
-            "Line": 512,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 13827,
-                    "Line": 513,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 2,
-                "Nesting": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 13858,
-                    "Line": 514,
-                    "Column": 3
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ComplexLogicalSeq2",
-        "Complexity": 3,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 1967,
-            "Line": 92,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2024,
-                    "Line": 93,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2029,
-                    "Line": 93,
-                    "Column": 7
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2036,
-                    "Line": 93,
-                    "Column": 14
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "importName",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/recursion.go",
-            "Offset": 7709,
-            "Line": 288,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7756,
-                    "Line": 289,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7848,
-                    "Line": 294,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "recvString",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/recv.go",
-            "Offset": 202,
-            "Line": 12,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "switch",
-                "Pos": {
-                    "Offset": 243,
-                    "Line": 13,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 202,
-                    "Line": 12,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "f",
-        "FuncName": "Cycle1",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/f/f.go",
-            "Offset": 721,
-            "Line": 24,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 813,
-                    "Line": 25,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 721,
-                    "Line": 24,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ExprFunc",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 3518,
-            "Line": 125,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3629,
-                    "Line": 126,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 3653,
-                    "Line": 126,
-                    "Column": 26
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "FactRec_Simplified",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 5404,
-            "Line": 202,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5520,
-                    "Line": 203,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 5404,
-                    "Line": 202,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "suggestExactRecursionFor",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 13402,
-            "Line": 503,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 13454,
-                    "Line": 504,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 13481,
-                    "Line": 504,
-                    "Column": 29
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "VarFunc",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 2843,
-            "Line": 124,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2933,
-                    "Line": 128,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 2945,
-                    "Line": 128,
-                    "Column": 14
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ComplexLogicalSeq5",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 3276,
-            "Line": 121,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 3423,
-                    "Line": 122,
-                    "Column": 16
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 3423,
-                    "Line": 122,
-                    "Column": 16
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "recvString",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/recv_pre118.go",
-            "Offset": 204,
-            "Line": 12,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "switch",
-                "Pos": {
-                    "Offset": 245,
-                    "Line": 13,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 204,
-                    "Line": 12,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "f",
-        "FuncName": "Fib",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/f/f.go",
-            "Offset": 129,
+            "Filename": "<ROOT>/nest.go",
+            "Offset": 168,
             "Line": 5,
             "Column": 1
         },
@@ -4096,1084 +84,67 @@
                 "Inc": 1,
                 "Text": "if",
                 "Pos": {
-                    "Offset": 215,
+                    "Offset": 192,
                     "Line": 6,
                     "Column": 2
                 }
             },
             {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 129,
-                    "Line": 5,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SimpleLogicalSeq1",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 1337,
-            "Line": 68,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1387,
-                    "Line": 69,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1402,
-                    "Line": 69,
-                    "Column": 17
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "MyFunc2",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 6621,
-            "Line": 255,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
                 "Inc": 2,
                 "Nesting": 1,
                 "Text": "if",
                 "Pos": {
-                    "Offset": 6763,
-                    "Line": 257,
+                    "Offset": 205,
+                    "Line": 7,
                     "Column": 3
                 }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).incIfComplexity",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 11318,
-            "Line": 517,
-            "Column": 1
-        },
-        "Diagnostics": [
+            },
             {
                 "Inc": 1,
                 "Text": "if",
                 "Pos": {
-                    "Offset": 11408,
-                    "Line": 518,
-                    "Column": 2
+                    "Offset": 237,
+                    "Line": 9,
+                    "Column": 10
                 }
             },
             {
                 "Inc": 1,
                 "Text": "else",
                 "Pos": {
-                    "Offset": 11472,
-                    "Line": 520,
+                    "Offset": 271,
+                    "Line": 11,
+                    "Column": 10
+                }
+            },
+            {
+                "Inc": 1,
+                "Text": "else",
+                "Pos": {
+                    "Offset": 297,
+                    "Line": 14,
                     "Column": 9
                 }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SimpleLogicalSeq2",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 1508,
-            "Line": 76,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1558,
-                    "Line": 77,
-                    "Column": 2
-                }
             },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 1573,
-                    "Line": 77,
-                    "Column": 17
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SimpleLogicalSeq2",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 1719,
-            "Line": 77,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1846,
-                    "Line": 78,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 1861,
-                    "Line": 78,
-                    "Column": 17
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SimpleLogicalSeq3",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 1967,
-            "Line": 85,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2098,
-                    "Line": 86,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 2122,
-                    "Line": 86,
-                    "Column": 26
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).visitTypeSwitchStmt",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 9243,
-            "Line": 400,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9370,
-                    "Line": 403,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9419,
-                    "Line": 407,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "e",
-        "FuncName": "LogicalSeqFlat",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/e/e.go",
-            "Offset": 198,
-            "Line": 7,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 309,
-                    "Line": 8,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 319,
-                    "Line": 8,
-                    "Column": 12
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SimpleLogicalSeq0",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 1256,
-            "Line": 61,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1377,
-                    "Line": 62,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1382,
-                    "Line": 62,
-                    "Column": 7
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "Fibonacci",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 4958,
-            "Line": 186,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 5056,
-                    "Line": 187,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 4958,
-                    "Line": 186,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "f",
-        "FuncName": "MutualA",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/f/f.go",
-            "Offset": 450,
-            "Line": 15,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 544,
-                    "Line": 16,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 450,
-                    "Line": 15,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).visitRangeStmt",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 10050,
-            "Line": 450,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 10164,
-                    "Line": 453,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 10212,
-                    "Line": 457,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ComplexLogicalSeq3",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 2779,
-            "Line": 109,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2914,
-                    "Line": 110,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2919,
-                    "Line": 110,
-                    "Column": 7
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "Fibonacci",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 3906,
-            "Line": 177,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3935,
-                    "Line": 178,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 3906,
-                    "Line": 177,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "e",
-        "FuncName": "LogicalSeqParenThenOp",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/e/e.go",
-            "Offset": 876,
-            "Line": 21,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1030,
-                    "Line": 22,
-                    "Column": 23
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 1030,
-                    "Line": 22,
-                    "Column": 23
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SimpleLogicalSeq0",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 1182,
-            "Line": 60,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1226,
-                    "Line": 61,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1231,
-                    "Line": 61,
-                    "Column": 7
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "MyFunc2",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 5152,
-            "Line": 246,
-            "Column": 1
-        },
-        "Diagnostics": [
             {
                 "Inc": 2,
                 "Nesting": 1,
                 "Text": "if",
                 "Pos": {
-                    "Offset": 5227,
-                    "Line": 248,
+                    "Offset": 301,
+                    "Line": 15,
                     "Column": 3
                 }
             }
         ]
     },
     {
-        "PkgName": "testdata",
-        "FuncName": "SimpleLogicalSeq1",
-        "Complexity": 2,
+        "PkgName": "fixtures",
+        "FuncName": "Parenthesized",
+        "Complexity": 6,
         "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 1471,
-            "Line": 69,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1598,
-                    "Line": 70,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1613,
-                    "Line": 70,
-                    "Column": 17
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "f",
-        "FuncName": "Sum",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/f/f.go",
-            "Offset": 1675,
-            "Line": 54,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1780,
-                    "Line": 55,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 1675,
-                    "Line": 54,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "e",
-        "FuncName": "LogicalSeqLongAnd",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/e/e.go",
-            "Offset": 1831,
-            "Line": 40,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1954,
-                    "Line": 41,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 1974,
-                    "Line": 41,
-                    "Column": 22
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).visitSwitchStmt",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 8959,
-            "Line": 382,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9078,
-                    "Line": 385,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9127,
-                    "Line": 389,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "FactRec_Simplified",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 4216,
-            "Line": 193,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 4254,
-                    "Line": 194,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 4216,
-                    "Line": 193,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "analyzeFile",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 10679,
-            "Line": 399,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 10910,
-                    "Line": 403,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 10949,
-                    "Line": 407,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "e",
-        "FuncName": "LogicalSeqParenInsideIf",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/e/e.go",
-            "Offset": 1126,
-            "Line": 25,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1255,
-                    "Line": 26,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 1260,
-                    "Line": 26,
-                    "Column": 7
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "selectorExpr",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/recursion.go",
-            "Offset": 7425,
-            "Line": 273,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "switch",
-                "Pos": {
-                    "Offset": 7478,
-                    "Line": 274,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 7425,
-                    "Line": 273,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ComplexLogicalSeq3",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 2164,
-            "Line": 100,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2221,
-                    "Line": 101,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2226,
-                    "Line": 101,
-                    "Column": 7
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ExprFunc",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 2669,
-            "Line": 116,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 2712,
-                    "Line": 117,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 2736,
-                    "Line": 117,
-                    "Column": 26
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "statFileWithinTarget",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 9341,
-            "Line": 346,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 9484,
-                    "Line": 350,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 9555,
-                    "Line": 354,
-                    "Column": 28
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "VarFunc",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 3760,
-            "Line": 133,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 3917,
-                    "Line": 137,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 3929,
-                    "Line": 137,
-                    "Column": 14
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "e",
-        "FuncName": "LogicalSeqParens",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/e/e.go",
-            "Offset": 397,
-            "Line": 12,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 512,
-                    "Line": 13,
-                    "Column": 2
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 517,
-                    "Line": 13,
-                    "Column": 7
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ComplexLogicalSeq5",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 2505,
-            "Line": 112,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "\u0026\u0026",
-                "Pos": {
-                    "Offset": 2574,
-                    "Line": 113,
-                    "Column": 16
-                }
-            },
-            {
-                "Inc": 1,
-                "Text": "||",
-                "Pos": {
-                    "Offset": 2574,
-                    "Line": 113,
-                    "Column": 16
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "mergeBinaryOps",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 11513,
-            "Line": 525,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 11649,
-                    "Line": 529,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "DumpVal",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 5811,
-            "Line": 219,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "switch",
-                "Pos": {
-                    "Offset": 5928,
-                    "Line": 220,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).nestIncComplexity",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 6973,
-            "Line": 282,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7084,
-                    "Line": 285,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "f",
-        "FuncName": "notRecursive",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/f/f.go",
-            "Offset": 1005,
-            "Line": 33,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1109,
-                    "Line": 34,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "(*Triple).String",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/c/c.go",
-            "Offset": 543,
-            "Line": 30,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 672,
-                    "Line": 31,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "(*Pair).String",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/c/c.go",
-            "Offset": 298,
+            "Filename": "<ROOT>/logic.go",
+            "Offset": 377,
             "Line": 19,
             "Column": 1
         },
@@ -5182,637 +153,66 @@
                 "Inc": 1,
                 "Text": "if",
                 "Pos": {
-                    "Offset": 420,
+                    "Offset": 421,
                     "Line": 20,
                     "Column": 2
                 }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "ForRangeIter",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/rangeiter.go",
-            "Offset": 45,
-            "Line": 8,
-            "Column": 1
-        },
-        "Diagnostics": [
+            },
             {
                 "Inc": 1,
-                "Text": "for",
+                "Text": "\u0026\u0026",
                 "Pos": {
-                    "Offset": 85,
-                    "Line": 9,
-                    "Column": 2
+                    "Offset": 440,
+                    "Line": 20,
+                    "Column": 21
                 }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "writeJSONStats",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 13975,
-            "Line": 524,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 14101,
-                    "Line": 527,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "f",
-        "FuncName": "Cycle3",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/f/f2.go",
-            "Offset": 350,
-            "Line": 11,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 350,
-                    "Line": 11,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SimpleCond",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 149,
-            "Line": 14,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 182,
-                    "Line": 15,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(Diagnostic).String",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 1135,
-            "Line": 63,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1174,
-                    "Line": 64,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "isSlash",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/d/d.go",
-            "Offset": 1401,
-            "Line": 56,
-            "Column": 1
-        },
-        "Diagnostics": [
+            },
             {
                 "Inc": 1,
                 "Text": "||",
                 "Pos": {
-                    "Offset": 1515,
-                    "Line": 57,
-                    "Column": 19
+                    "Offset": 440,
+                    "Line": 20,
+                    "Column": 21
                 }
-            }
-        ]
-    },
-    {
-        "PkgName": "f",
-        "FuncName": "(*Node).Loop",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/f/f2.go",
-            "Offset": 1051,
-            "Line": 30,
-            "Column": 1
-        },
-        "Diagnostics": [
+            },
             {
                 "Inc": 1,
-                "Text": "recursion",
+                "Text": "\u0026\u0026",
                 "Pos": {
-                    "Offset": 1051,
-                    "Line": 30,
-                    "Column": 1
+                    "Offset": 440,
+                    "Line": 20,
+                    "Column": 21
                 }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SumNumbers",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/c/c.go",
-            "Offset": 798,
-            "Line": 42,
-            "Column": 1
-        },
-        "Diagnostics": [
+            },
             {
                 "Inc": 1,
-                "Text": "for",
+                "Text": "||",
                 "Pos": {
-                    "Offset": 933,
-                    "Line": 44,
-                    "Column": 2
+                    "Offset": 440,
+                    "Line": 20,
+                    "Column": 21
                 }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "scanComplexity",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 5889,
-            "Line": 219,
-            "Column": 1
-        },
-        "Diagnostics": [
+            },
             {
                 "Inc": 1,
-                "Text": "if",
+                "Text": "\u0026\u0026",
                 "Pos": {
-                    "Offset": 6085,
-                    "Line": 227,
-                    "Column": 2
+                    "Offset": 440,
+                    "Line": 20,
+                    "Column": 21
                 }
             }
         ]
     },
     {
-        "PkgName": "main",
-        "FuncName": "TestDedupeStats",
-        "Complexity": 1,
+        "PkgName": "fixtures",
+        "FuncName": "Mixed",
+        "Complexity": 3,
         "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main_test.go",
-            "Offset": 269,
-            "Line": 17,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 549,
-                    "Line": 26,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).incComplexity",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 6747,
-            "Line": 268,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 6837,
-                    "Line": 271,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "f",
-        "FuncName": "(*Node).Walk",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/f/f2.go",
-            "Offset": 627,
-            "Line": 18,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 732,
-                    "Line": 19,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ForRangeIter",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 8284,
-            "Line": 325,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 8379,
-                    "Line": 326,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "SimpleCond",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 157,
-            "Line": 15,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 260,
-                    "Line": 16,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).markAsElseNode",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 7263,
-            "Line": 297,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7321,
-                    "Line": 298,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "FactLoop",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 5622,
-            "Line": 210,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 5730,
-                    "Line": 212,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "prepareRegexp",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 14190,
-            "Line": 534,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 14249,
-                    "Line": 535,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "f",
-        "FuncName": "MutualB",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/f/f2.go",
-            "Offset": 11,
-            "Line": 3,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "recursion",
-                "Pos": {
-                    "Offset": 11,
-                    "Line": 3,
-                    "Column": 1
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).isCalculated",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 7719,
-            "Line": 321,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 7780,
-                    "Line": 322,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "GetWords",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 4030,
-            "Line": 144,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "switch",
-                "Pos": {
-                    "Offset": 4134,
-                    "Line": 145,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "DoCount",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/rangeiter.go",
-            "Offset": 283,
-            "Line": 24,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 301,
-                    "Line": 25,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "GetWords",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 3046,
-            "Line": 135,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "switch",
-                "Pos": {
-                    "Offset": 3082,
-                    "Line": 136,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "DumpVal",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 4477,
-            "Line": 210,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "switch",
-                "Pos": {
-                    "Offset": 4527,
-                    "Line": 211,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "f",
-        "FuncName": "CallerCallsCycle",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/f/f.go",
-            "Offset": 1322,
-            "Line": 43,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 1434,
-                    "Line": 44,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "average",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 14826,
-            "Line": 570,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 14885,
-                    "Line": 572,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "FactLoop",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/b/b.go",
-            "Offset": 4356,
-            "Line": 201,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 4396,
-                    "Line": 203,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "testdata",
-        "FuncName": "ForRangeIter2",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/testdata/src/a/a.go",
-            "Offset": 8900,
-            "Line": 343,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 9063,
-                    "Line": 346,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).visitBranchStmt",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 10511,
-            "Line": 480,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "if",
-                "Pos": {
-                    "Offset": 10589,
-                    "Line": 481,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "main",
-        "FuncName": "isDir",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 6785,
-            "Line": 254,
+            "Filename": "<ROOT>/logic.go",
+            "Offset": 223,
+            "Line": 13,
             "Column": 1
         },
         "Diagnostics": [
@@ -5820,65 +220,70 @@
                 "Inc": 1,
                 "Text": "\u0026\u0026",
                 "Pos": {
-                    "Offset": 6870,
-                    "Line": 257,
-                    "Column": 20
+                    "Offset": 278,
+                    "Line": 14,
+                    "Column": 21
                 }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "isBinaryLogicalOp",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 11744,
-            "Line": 537,
-            "Column": 1
-        },
-        "Diagnostics": [
+            },
             {
                 "Inc": 1,
                 "Text": "||",
                 "Pos": {
-                    "Offset": 11815,
-                    "Line": 538,
-                    "Column": 26
+                    "Offset": 278,
+                    "Line": 14,
+                    "Column": 21
+                }
+            },
+            {
+                "Inc": 1,
+                "Text": "\u0026\u0026",
+                "Pos": {
+                    "Offset": 278,
+                    "Line": 14,
+                    "Column": 21
                 }
             }
         ]
     },
     {
-        "PkgName": "f",
-        "FuncName": "Cycle2",
-        "Complexity": 1,
+        "PkgName": "fixtures",
+        "FuncName": "MutualA",
+        "Complexity": 2,
         "Pos": {
-            "Filename": "<ROOT>/testdata/src/f/f2.go",
-            "Offset": 180,
-            "Line": 7,
+            "Filename": "<ROOT>/recursion.go",
+            "Offset": 205,
+            "Line": 13,
             "Column": 1
         },
         "Diagnostics": [
             {
                 "Inc": 1,
+                "Text": "if",
+                "Pos": {
+                    "Offset": 232,
+                    "Line": 14,
+                    "Column": 2
+                }
+            },
+            {
+                "Inc": 1,
                 "Text": "recursion",
                 "Pos": {
-                    "Offset": 180,
-                    "Line": 7,
+                    "Offset": 205,
+                    "Line": 13,
                     "Column": 1
                 }
             }
         ]
     },
     {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).markedAsElseNode",
-        "Complexity": 1,
+        "PkgName": "fixtures",
+        "FuncName": "SelfRecursive",
+        "Complexity": 2,
         "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 7415,
-            "Line": 305,
+            "Filename": "<ROOT>/recursion.go",
+            "Offset": 58,
+            "Line": 4,
             "Column": 1
         },
         "Diagnostics": [
@@ -5886,43 +291,30 @@
                 "Inc": 1,
                 "Text": "if",
                 "Pos": {
-                    "Offset": 7480,
-                    "Line": 306,
+                    "Offset": 91,
+                    "Line": 5,
                     "Column": 2
                 }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "DoFilter",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/rangeiter.go",
-            "Offset": 574,
-            "Line": 41,
-            "Column": 1
-        },
-        "Diagnostics": [
+            },
             {
                 "Inc": 1,
-                "Text": "for",
+                "Text": "recursion",
                 "Pos": {
-                    "Offset": 659,
-                    "Line": 44,
-                    "Column": 2
+                    "Offset": 58,
+                    "Line": 4,
+                    "Column": 1
                 }
             }
         ]
     },
     {
-        "PkgName": "main",
-        "FuncName": "analyzeSyntacticPath",
-        "Complexity": 1,
+        "PkgName": "fixtures",
+        "FuncName": "(*Counter).Step",
+        "Complexity": 2,
         "Pos": {
-            "Filename": "<ROOT>/cmd/gocognit/main.go",
-            "Offset": 6098,
-            "Line": 231,
+            "Filename": "<ROOT>/recursion.go",
+            "Offset": 553,
+            "Line": 36,
             "Column": 1
         },
         "Diagnostics": [
@@ -5930,21 +322,146 @@
                 "Inc": 1,
                 "Text": "if",
                 "Pos": {
-                    "Offset": 6236,
-                    "Line": 232,
+                    "Offset": 585,
+                    "Line": 37,
                     "Column": 2
+                }
+            },
+            {
+                "Inc": 1,
+                "Text": "recursion",
+                "Pos": {
+                    "Offset": 553,
+                    "Line": 36,
+                    "Column": 1
                 }
             }
         ]
     },
     {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).Visit",
+        "PkgName": "fixtures",
+        "FuncName": "GenericRecursive",
+        "Complexity": 2,
+        "Pos": {
+            "Filename": "<ROOT>/recursion.go",
+            "Offset": 711,
+            "Line": 47,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "if",
+                "Pos": {
+                    "Offset": 758,
+                    "Line": 48,
+                    "Column": 2
+                }
+            },
+            {
+                "Inc": 1,
+                "Text": "recursion",
+                "Pos": {
+                    "Offset": 711,
+                    "Line": 47,
+                    "Column": 1
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "Chained",
+        "Complexity": 2,
+        "Pos": {
+            "Filename": "<ROOT>/logic.go",
+            "Offset": 74,
+            "Line": 4,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "if",
+                "Pos": {
+                    "Offset": 109,
+                    "Line": 5,
+                    "Column": 2
+                }
+            },
+            {
+                "Inc": 1,
+                "Text": "\u0026\u0026",
+                "Pos": {
+                    "Offset": 119,
+                    "Line": 5,
+                    "Column": 12
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "MutualB",
+        "Complexity": 2,
+        "Pos": {
+            "Filename": "<ROOT>/recursion.go",
+            "Offset": 324,
+            "Line": 22,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "if",
+                "Pos": {
+                    "Offset": 351,
+                    "Line": 23,
+                    "Column": 2
+                }
+            },
+            {
+                "Inc": 1,
+                "Text": "recursion",
+                "Pos": {
+                    "Offset": 324,
+                    "Line": 22,
+                    "Column": 1
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "GoFunc",
+        "Complexity": 2,
+        "Pos": {
+            "Filename": "<ROOT>/loops.go",
+            "Offset": 755,
+            "Line": 58,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 2,
+                "Nesting": 1,
+                "Text": "if",
+                "Pos": {
+                    "Offset": 791,
+                    "Line": 60,
+                    "Column": 3
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "TypeSwitch",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 7908,
-            "Line": 330,
+            "Filename": "<ROOT>/switch.go",
+            "Offset": 200,
+            "Line": 14,
             "Column": 1
         },
         "Diagnostics": [
@@ -5952,20 +469,196 @@
                 "Inc": 1,
                 "Text": "switch",
                 "Pos": {
-                    "Offset": 7969,
-                    "Line": 331,
+                    "Offset": 230,
+                    "Line": 15,
                     "Column": 2
                 }
             }
         ]
     },
     {
-        "PkgName": "testdata",
-        "FuncName": "(*Node).String",
+        "PkgName": "fixtures",
+        "FuncName": "Documented",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/testdata/src/c/c.go",
-            "Offset": 47,
+            "Filename": "<ROOT>/ignore.go",
+            "Offset": 242,
+            "Line": 16,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "if",
+                "Pos": {
+                    "Offset": 272,
+                    "Line": 17,
+                    "Column": 2
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "dep",
+        "FuncName": "Value",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<ROOT>/vendor/example.com/dep/dep.go",
+            "Offset": 82,
+            "Line": 4,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "if",
+                "Pos": {
+                    "Offset": 102,
+                    "Line": 5,
+                    "Column": 2
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "For",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<ROOT>/loops.go",
+            "Offset": 65,
+            "Line": 6,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "for",
+                "Pos": {
+                    "Offset": 100,
+                    "Line": 8,
+                    "Column": 2
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "RangeInt",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<ROOT>/loops.go",
+            "Offset": 199,
+            "Line": 16,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "for",
+                "Pos": {
+                    "Offset": 239,
+                    "Line": 18,
+                    "Column": 2
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "RangeFunc",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<ROOT>/loops.go",
+            "Offset": 345,
+            "Line": 26,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "for",
+                "Pos": {
+                    "Offset": 398,
+                    "Line": 28,
+                    "Column": 2
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "hidden",
+        "FuncName": "Hidden",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<ROOT>/.hidden/hidden.go",
+            "Offset": 88,
+            "Line": 4,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "if",
+                "Pos": {
+                    "Offset": 114,
+                    "Line": 5,
+                    "Column": 2
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "TypeSwitchInit",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<ROOT>/switch.go",
+            "Offset": 411,
+            "Line": 27,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "switch",
+                "Pos": {
+                    "Offset": 448,
+                    "Line": 28,
+                    "Column": 2
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "Select",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<ROOT>/switch.go",
+            "Offset": 618,
+            "Line": 40,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "select",
+                "Pos": {
+                    "Offset": 650,
+                    "Line": 41,
+                    "Column": 2
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "BuildTag",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<ROOT>/buildtag_windows.go",
+            "Offset": 102,
             "Line": 6,
             "Column": 1
         },
@@ -5974,7 +667,7 @@
                 "Inc": 1,
                 "Text": "if",
                 "Pos": {
-                    "Offset": 166,
+                    "Offset": 125,
                     "Line": 7,
                     "Column": 2
                 }
@@ -5982,35 +675,13 @@
         ]
     },
     {
-        "PkgName": "gocognit",
-        "FuncName": "generateDiagnostics",
+        "PkgName": "fixtures",
+        "FuncName": "TestX",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 3263,
-            "Line": 125,
-            "Column": 1
-        },
-        "Diagnostics": [
-            {
-                "Inc": 1,
-                "Text": "for",
-                "Pos": {
-                    "Offset": 3388,
-                    "Line": 128,
-                    "Column": 2
-                }
-            }
-        ]
-    },
-    {
-        "PkgName": "gocognit",
-        "FuncName": "(*complexityVisitor).markCalculated",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<ROOT>/gocognit.go",
-            "Offset": 7549,
-            "Line": 313,
+            "Filename": "<ROOT>/x_test.go",
+            "Offset": 36,
+            "Line": 5,
             "Column": 1
         },
         "Diagnostics": [
@@ -6018,8 +689,52 @@
                 "Inc": 1,
                 "Text": "if",
                 "Pos": {
-                    "Offset": 7607,
-                    "Line": 314,
+                    "Offset": 64,
+                    "Line": 6,
+                    "Column": 2
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "BuildTag",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<ROOT>/buildtag_linux.go",
+            "Offset": 100,
+            "Line": 6,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "if",
+                "Pos": {
+                    "Offset": 123,
+                    "Line": 7,
+                    "Column": 2
+                }
+            }
+        ]
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "Switch",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<ROOT>/switch.go",
+            "Offset": 61,
+            "Line": 4,
+            "Column": 1
+        },
+        "Diagnostics": [
+            {
+                "Inc": 1,
+                "Text": "switch",
+                "Pos": {
+                    "Offset": 87,
+                    "Line": 5,
                     "Column": 2
                 }
             }
