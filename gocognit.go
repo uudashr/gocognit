@@ -7,6 +7,7 @@ import (
 	"go/types"
 	"strconv"
 
+	"github.com/uudashr/gocognit/internal/cognitive"
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/passes/inspect"
 	"golang.org/x/tools/go/ast/inspector"
@@ -93,87 +94,48 @@ func ComplexityStatsForFiles(files []*ast.File, fset *token.FileSet, info *types
 // ComplexityStatsForFilesWithDiagnostic builds the complexity statistics for a
 // package made up of the given files, optionally with diagnostic output.
 func ComplexityStatsForFilesWithDiagnostic(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat, enableDiagnostics bool) []Stat {
-	recursive := RecursiveFuncs(files, info)
-
-	for _, f := range files {
-		for _, decl := range f.Decls {
-			fn, ok := decl.(*ast.FuncDecl)
-			if !ok {
-				continue
-			}
-
-			d := parseDirective(fn.Doc)
-			if d.Ignore {
-				continue
-			}
-
-			res := ScanComplexityWithRecursion(fn, recursive[fn], enableDiagnostics)
-
-			stats = append(stats, Stat{
-				PkgName:     f.Name.Name,
-				FuncName:    funcName(fn),
-				Complexity:  res.Complexity,
-				Diagnostics: generateDiagnostics(fset, res.Diagnostics),
-				Pos:         fset.Position(fn.Pos()),
-			})
-		}
-	}
-
-	return stats
+	return appendStats(stats, cognitive.Stats(files, fset, info, enableDiagnostics))
 }
 
-func generateDiagnostics(fset *token.FileSet, diags []diagnostic) []Diagnostic {
-	out := make([]Diagnostic, 0, len(diags))
-
-	for _, diag := range diags {
-		pos := fset.Position(diag.Pos)
-		diagPos := DiagnosticPosition{
-			Offset: pos.Offset,
-			Line:   pos.Line,
-			Column: pos.Column,
-		}
-
-		out = append(out, Diagnostic{
-			Inc:     diag.Inc,
-			Nesting: diag.Nesting,
-			Text:    diag.Text,
-			Pos:     diagPos,
+// appendStats converts the internal statistics to their public form and appends
+// them to out. The internal package cannot build Stat itself: that would make
+// the public types aliases of internal ones and move their String methods out
+// of this package, so the conversion lives here. cmd/gocognit keeps its own
+// copy of it rather than importing this one.
+func appendStats(out []Stat, stats []cognitive.Stat) []Stat {
+	for _, stat := range stats {
+		out = append(out, Stat{
+			PkgName:     stat.PkgName,
+			FuncName:    stat.FuncName,
+			Complexity:  stat.Complexity,
+			Pos:         stat.Pos,
+			Diagnostics: convertDiagnostics(stat.Diagnostics),
 		})
 	}
 
 	return out
 }
 
-type directive struct {
-	Ignore bool
-}
+// convertDiagnostics converts the internal diagnostics, keeping the field
+// non-nil when there are none: omitempty hides it in JSON, but a template's
+// {{if .Diagnostics}} must still see an empty slice rather than nil.
+func convertDiagnostics(diags []cognitive.Diagnostic) []Diagnostic {
+	out := make([]Diagnostic, 0, len(diags))
 
-func parseDirective(doc *ast.CommentGroup) directive {
-	if doc == nil {
-		return directive{}
+	for _, diag := range diags {
+		out = append(out, Diagnostic{
+			Inc:     diag.Inc,
+			Nesting: diag.Nesting,
+			Text:    diag.Text,
+			Pos: DiagnosticPosition{
+				Offset: diag.Pos.Offset,
+				Line:   diag.Pos.Line,
+				Column: diag.Pos.Column,
+			},
+		})
 	}
 
-	for _, c := range doc.List {
-		if c.Text == "//gocognit:ignore" {
-			return directive{Ignore: true}
-		}
-	}
-
-	return directive{}
-}
-
-// funcName returns the name representation of a function or method:
-// "(Type).Name" for methods or simply "Name" for functions.
-func funcName(fn *ast.FuncDecl) string {
-	if fn.Recv != nil {
-		if fn.Recv.NumFields() > 0 {
-			typ := fn.Recv.List[0].Type
-
-			return fmt.Sprintf("(%s).%s", recvString(typ), fn.Name)
-		}
-	}
-
-	return fn.Name.Name
+	return out
 }
 
 // Complexity calculates the cognitive complexity of a function.
@@ -189,9 +151,9 @@ func Complexity(fn *ast.FuncDecl) int {
 // package-aware entry point such as [ComplexityStatsForFiles], or combine
 // [RecursiveFuncs] with [ScanComplexityWithRecursion].
 func ScanComplexity(fn *ast.FuncDecl, includeDiagnostics bool) ScanResult {
-	return scanComplexity(fn, scanOptions{
-		includeDiagnostics: includeDiagnostics,
-		recursive:          directRecursive(fn),
+	return scanComplexity(fn, cognitive.ScanOptions{
+		IncludeDiagnostics: includeDiagnostics,
+		Recursive:          cognitive.DirectRecursive(fn),
 	})
 }
 
@@ -200,37 +162,18 @@ func ScanComplexity(fn *ast.FuncDecl, includeDiagnostics bool) ScanResult {
 // recursive is true, exactly one fundamental increment is added for the
 // recursion cycle, regardless of how many recursive calls the function makes.
 func ScanComplexityWithRecursion(fn *ast.FuncDecl, recursive bool, includeDiagnostics bool) ScanResult {
-	return scanComplexity(fn, scanOptions{
-		includeDiagnostics: includeDiagnostics,
-		recursive:          recursive,
+	return scanComplexity(fn, cognitive.ScanOptions{
+		IncludeDiagnostics: includeDiagnostics,
+		Recursive:          recursive,
 	})
 }
 
-// scanOptions controls how scanComplexity accounts for recursion.
-type scanOptions struct {
-	includeDiagnostics bool
-
-	// recursive reports whether fn takes part in a recursion cycle. The
-	// increment is a property of the function, not of each call, so it is
-	// applied once after the walk.
-	recursive bool
-}
-
-func scanComplexity(fn *ast.FuncDecl, opts scanOptions) ScanResult {
-	v := complexityVisitor{
-		name:               fn.Name,
-		diagnosticsEnabled: opts.includeDiagnostics,
-	}
-
-	ast.Walk(&v, fn)
-
-	if opts.recursive {
-		v.incComplexity("recursion", fn.Pos())
-	}
+func scanComplexity(fn *ast.FuncDecl, opts cognitive.ScanOptions) ScanResult {
+	res := cognitive.Scan(fn, opts)
 
 	return ScanResult{
-		Diagnostics: v.diagnostics,
-		Complexity:  v.complexity,
+		Diagnostics: res.Diagnostics,
+		Complexity:  res.Complexity,
 	}
 }
 
@@ -239,304 +182,10 @@ type ScanResult struct {
 	Complexity  int
 }
 
-type diagnostic struct {
-	Inc     int
-	Nesting int
-	Text    string
-	Pos     token.Pos
-}
-
-type complexityVisitor struct {
-	name            *ast.Ident
-	complexity      int
-	nesting         int
-	elseNodes       map[ast.Node]bool
-	calculatedExprs map[ast.Expr]bool
-
-	diagnosticsEnabled bool
-	diagnostics        []diagnostic
-}
-
-func (v *complexityVisitor) incNesting() {
-	v.nesting++
-}
-
-func (v *complexityVisitor) decNesting() {
-	v.nesting--
-}
-
-func (v *complexityVisitor) incComplexity(text string, pos token.Pos) {
-	v.complexity++
-
-	if !v.diagnosticsEnabled {
-		return
-	}
-
-	v.diagnostics = append(v.diagnostics, diagnostic{
-		Inc:  1,
-		Text: text,
-		Pos:  pos,
-	})
-}
-
-func (v *complexityVisitor) nestIncComplexity(text string, pos token.Pos) {
-	v.complexity += (v.nesting + 1)
-
-	if !v.diagnosticsEnabled {
-		return
-	}
-
-	v.diagnostics = append(v.diagnostics, diagnostic{
-		Inc:     v.nesting + 1,
-		Nesting: v.nesting,
-		Text:    text,
-		Pos:     pos,
-	})
-}
-
-func (v *complexityVisitor) markAsElseNode(n ast.Node) {
-	if v.elseNodes == nil {
-		v.elseNodes = make(map[ast.Node]bool)
-	}
-
-	v.elseNodes[n] = true
-}
-
-func (v *complexityVisitor) markedAsElseNode(n ast.Node) bool {
-	if v.elseNodes == nil {
-		return false
-	}
-
-	return v.elseNodes[n]
-}
-
-func (v *complexityVisitor) markCalculated(e ast.Expr) {
-	if v.calculatedExprs == nil {
-		v.calculatedExprs = make(map[ast.Expr]bool)
-	}
-
-	v.calculatedExprs[e] = true
-}
-
-func (v *complexityVisitor) isCalculated(e ast.Expr) bool {
-	if v.calculatedExprs == nil {
-		return false
-	}
-
-	return v.calculatedExprs[e]
-}
-
-// Visit implements the ast.Visitor interface.
-func (v *complexityVisitor) Visit(n ast.Node) ast.Visitor {
-	switch n := n.(type) {
-	case *ast.IfStmt:
-		return v.visitIfStmt(n)
-	case *ast.SwitchStmt:
-		return v.visitSwitchStmt(n)
-	case *ast.TypeSwitchStmt:
-		return v.visitTypeSwitchStmt(n)
-	case *ast.SelectStmt:
-		return v.visitSelectStmt(n)
-	case *ast.ForStmt:
-		return v.visitForStmt(n)
-	case *ast.RangeStmt:
-		return v.visitRangeStmt(n)
-	case *ast.FuncLit:
-		return v.visitFuncLit(n)
-	case *ast.BranchStmt:
-		return v.visitBranchStmt(n)
-	case *ast.BinaryExpr:
-		return v.visitBinaryExpr(n)
-	}
-
-	return v
-}
-
-func (v *complexityVisitor) visitIfStmt(n *ast.IfStmt) ast.Visitor {
-	v.incIfComplexity(n, "if", n.Pos())
-
-	if n := n.Init; n != nil {
-		ast.Walk(v, n)
-	}
-
-	ast.Walk(v, n.Cond)
-
-	v.incNesting()
-	ast.Walk(v, n.Body)
-	v.decNesting()
-
-	if _, ok := n.Else.(*ast.BlockStmt); ok {
-		v.incComplexity("else", n.Else.Pos())
-
-		v.incNesting()
-		ast.Walk(v, n.Else)
-		v.decNesting()
-	} else if _, ok := n.Else.(*ast.IfStmt); ok {
-		v.markAsElseNode(n.Else)
-		ast.Walk(v, n.Else)
-	}
-
-	return nil
-}
-
-func (v *complexityVisitor) visitSwitchStmt(n *ast.SwitchStmt) ast.Visitor {
-	v.nestIncComplexity("switch", n.Pos())
-
-	if n := n.Init; n != nil {
-		ast.Walk(v, n)
-	}
-
-	if n := n.Tag; n != nil {
-		ast.Walk(v, n)
-	}
-
-	v.incNesting()
-	ast.Walk(v, n.Body)
-	v.decNesting()
-
-	return nil
-}
-
-func (v *complexityVisitor) visitTypeSwitchStmt(n *ast.TypeSwitchStmt) ast.Visitor {
-	v.nestIncComplexity("switch", n.Pos())
-
-	if n := n.Init; n != nil {
-		ast.Walk(v, n)
-	}
-
-	if n := n.Assign; n != nil {
-		ast.Walk(v, n)
-	}
-
-	v.incNesting()
-	ast.Walk(v, n.Body)
-	v.decNesting()
-
-	return nil
-}
-
-func (v *complexityVisitor) visitSelectStmt(n *ast.SelectStmt) ast.Visitor {
-	v.nestIncComplexity("select", n.Pos())
-
-	v.incNesting()
-	ast.Walk(v, n.Body)
-	v.decNesting()
-
-	return nil
-}
-
-func (v *complexityVisitor) visitForStmt(n *ast.ForStmt) ast.Visitor {
-	v.nestIncComplexity("for", n.Pos())
-
-	if n := n.Init; n != nil {
-		ast.Walk(v, n)
-	}
-
-	if n := n.Cond; n != nil {
-		ast.Walk(v, n)
-	}
-
-	if n := n.Post; n != nil {
-		ast.Walk(v, n)
-	}
-
-	v.incNesting()
-	ast.Walk(v, n.Body)
-	v.decNesting()
-
-	return nil
-}
-
-func (v *complexityVisitor) visitRangeStmt(n *ast.RangeStmt) ast.Visitor {
-	v.nestIncComplexity("for", n.Pos())
-
-	if n := n.Key; n != nil {
-		ast.Walk(v, n)
-	}
-
-	if n := n.Value; n != nil {
-		ast.Walk(v, n)
-	}
-
-	ast.Walk(v, n.X)
-
-	v.incNesting()
-	ast.Walk(v, n.Body)
-	v.decNesting()
-
-	return nil
-}
-
-func (v *complexityVisitor) visitFuncLit(n *ast.FuncLit) ast.Visitor {
-	ast.Walk(v, n.Type)
-
-	v.incNesting()
-	ast.Walk(v, n.Body)
-	v.decNesting()
-
-	return nil
-}
-
-func (v *complexityVisitor) visitBranchStmt(n *ast.BranchStmt) ast.Visitor {
-	if n.Label != nil {
-		v.incComplexity(n.Tok.String(), n.Pos())
-	}
-
-	return v
-}
-
-func (v *complexityVisitor) visitBinaryExpr(n *ast.BinaryExpr) ast.Visitor {
-	if isBinaryLogicalOp(n.Op) && !v.isCalculated(n) {
-		ops := v.collectBinaryOps(n)
-
-		var lastOp token.Token
-		for _, op := range ops {
-			if lastOp != op {
-				v.incComplexity(op.String(), n.OpPos)
-				lastOp = op
-			}
-		}
-	}
-
-	return v
-}
-
-func (v *complexityVisitor) collectBinaryOps(exp ast.Expr) []token.Token {
-	v.markCalculated(exp)
-
-	if paren, ok := exp.(*ast.ParenExpr); ok {
-		return v.collectBinaryOps(paren.X)
-	}
-
-	if exp, ok := exp.(*ast.BinaryExpr); ok {
-		return mergeBinaryOps(v.collectBinaryOps(exp.X), exp.Op, v.collectBinaryOps(exp.Y))
-	}
-	return nil
-}
-
-func (v *complexityVisitor) incIfComplexity(n *ast.IfStmt, text string, pos token.Pos) {
-	if v.markedAsElseNode(n) {
-		v.incComplexity(text, pos)
-	} else {
-		v.nestIncComplexity(text, pos)
-	}
-}
-
-func mergeBinaryOps(x []token.Token, op token.Token, y []token.Token) []token.Token {
-	var out []token.Token
-	out = append(out, x...)
-
-	if isBinaryLogicalOp(op) {
-		out = append(out, op)
-	}
-
-	out = append(out, y...)
-	return out
-}
-
-func isBinaryLogicalOp(op token.Token) bool {
-	return op == token.LAND || op == token.LOR
-}
+// diagnostic is the internal record of one increment. It keeps the unresolved
+// token.Pos: this package's single-function API exposes positions that way and
+// has no *token.FileSet to resolve them with.
+type diagnostic = cognitive.PosDiagnostic
 
 const Doc = `Find complex function using cognitive complexity calculation.
 
@@ -563,7 +212,11 @@ func init() {
 func run(pass *analysis.Pass) (interface{}, error) {
 	inspect := pass.ResultOf[inspect.Analyzer].(*inspector.Inspector)
 
-	recursive := RecursiveFuncs(pass.Files, pass.TypesInfo)
+	// Snapshot the flag once per run: the traversal below must not see a value
+	// that changes while it runs.
+	limit := over
+
+	recursive := cognitive.RecursiveFuncs(pass.Files, pass.TypesInfo)
 
 	nodeFilter := []ast.Node{
 		(*ast.FuncDecl)(nil),
@@ -571,17 +224,17 @@ func run(pass *analysis.Pass) (interface{}, error) {
 	inspect.Preorder(nodeFilter, func(n ast.Node) {
 		funcDecl := n.(*ast.FuncDecl)
 
-		d := parseDirective(funcDecl.Doc)
+		d := cognitive.ParseDirective(funcDecl.Doc)
 		if d.Ignore {
 			return
 		}
 
-		fnName := funcName(funcDecl)
+		fnName := cognitive.FuncName(funcDecl)
 
 		fnComplexity := ScanComplexityWithRecursion(funcDecl, recursive[funcDecl], false).Complexity
 
-		if fnComplexity > over {
-			pass.Reportf(funcDecl.Pos(), "cognitive complexity %d of func %s is high (> %d)", fnComplexity, fnName, over)
+		if fnComplexity > limit {
+			pass.Reportf(funcDecl.Pos(), "cognitive complexity %d of func %s is high (> %d)", fnComplexity, fnName, limit)
 		}
 	})
 

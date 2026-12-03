@@ -20,6 +20,7 @@ import (
 	"text/template"
 
 	"github.com/uudashr/gocognit"
+	"github.com/uudashr/gocognit/internal/cognitive"
 )
 
 func testStat(filename string, line int, name string) gocognit.Stat {
@@ -458,3 +459,69 @@ func (refuseNewlineWriter) Write(p []byte) (int, error) {
 }
 
 var errWriteRefused = errors.New("write refused")
+
+// TestAppendCognitiveStatsMatchesRootPackage proves the two conversion paths
+// agree. ADR D12 keeps the public types as real types in the root package, so
+// the root wrappers and this command each convert the internal statistics on
+// their own; for the same input they must render the same JSON, or one path has
+// drifted from the other.
+func TestAppendCognitiveStatsMatchesRootPackage(t *testing.T) {
+	cases := []struct {
+		name  string
+		files []string
+	}{
+		{name: "single file", files: []string{"logic.go"}},
+		{name: "package", files: []string{"logic.go", "loops.go", "nest.go", "switch.go"}},
+	}
+
+	for _, tt := range cases {
+		for _, enableDiagnostics := range []bool{false, true} {
+			t.Run(tt.name+"/"+strconv.FormatBool(enableDiagnostics), func(t *testing.T) {
+				fset := token.NewFileSet()
+
+				var files []*ast.File
+				for _, name := range tt.files {
+					f, err := parser.ParseFile(fset, filepath.Join("..", "..", "testdata", "fixtures", name), nil, parser.ParseComments)
+					if err != nil {
+						t.Fatalf("parse %s: %v", name, err)
+					}
+
+					files = append(files, f)
+				}
+
+				converted := appendCognitiveStats(nil, cognitive.Stats(files, fset, nil, enableDiagnostics))
+				fromRoot := gocognit.ComplexityStatsForFilesWithDiagnostic(files, fset, nil, nil, enableDiagnostics)
+
+				for i, stat := range converted {
+					if reflect.ValueOf(stat.Diagnostics).IsNil() {
+						t.Fatalf("stat %d: the command conversion produced nil Diagnostics, want an empty slice", i)
+					}
+				}
+
+				convertedJSON := statsJSON(t, converted)
+				rootJSON := statsJSON(t, fromRoot)
+
+				if convertedJSON != rootJSON {
+					t.Fatalf("conversion paths disagree:\ncmd:  %s\nroot: %s", convertedJSON, rootJSON)
+				}
+
+				if enableDiagnostics && !strings.Contains(convertedJSON, "Diagnostics") {
+					t.Fatalf("fixture produced no diagnostics, so the comparison does not exercise them: %s", convertedJSON)
+				}
+			})
+		}
+	}
+}
+
+// statsJSON renders statistics with the command's JSON encoder, so the
+// comparison covers the JSON contract and not just the Go values.
+func statsJSON(t *testing.T, stats []gocognit.Stat) string {
+	t.Helper()
+
+	var buf bytes.Buffer
+	if _, err := writeJSONStats(&buf, stats); err != nil {
+		t.Fatalf("writeJSONStats: %v", err)
+	}
+
+	return buf.String()
+}

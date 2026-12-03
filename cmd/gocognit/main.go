@@ -66,6 +66,7 @@ import (
 	"text/template"
 
 	"github.com/uudashr/gocognit"
+	"github.com/uudashr/gocognit/internal/cognitive"
 	"golang.org/x/tools/go/packages"
 )
 
@@ -316,7 +317,7 @@ func analyzeExactRecursionPath(path string, includeTests bool, includeDiagnostic
 		}
 
 		usable = true
-		stats = gocognit.ComplexityStatsForFilesWithDiagnostic(pkg.Syntax, pkg.Fset, pkg.TypesInfo, stats, includeDiagnostic)
+		stats = appendCognitiveStats(stats, cognitive.Stats(pkg.Syntax, pkg.Fset, pkg.TypesInfo, includeDiagnostic))
 	}
 
 	if !usable {
@@ -407,7 +408,41 @@ func analyzeFile(fname string, stats []gocognit.Stat, includeDiagnostic bool, su
 		suggestExactRecursionFor([]*ast.File{f})
 	}
 
-	return gocognit.ComplexityStatsWithDiagnostic(f, fset, stats, includeDiagnostic), nil
+	return appendCognitiveStats(stats, cognitive.Stats([]*ast.File{f}, fset, nil, includeDiagnostic)), nil
+}
+
+// appendCognitiveStats converts internal statistics to the public form and
+// appends them to stats. The command converts on its own instead of going
+// through gocognit.ComplexityStatsForFiles so the package-aware and diagnostic
+// paths use the internal results directly; ADR D12 keeps the public types real
+// types in the root package, so the two conversions are deliberately separate
+// and pinned together by TestAppendCognitiveStatsMatchesRootPackage.
+func appendCognitiveStats(stats []gocognit.Stat, internal []cognitive.Stat) []gocognit.Stat {
+	for _, stat := range internal {
+		diagnostics := make([]gocognit.Diagnostic, 0, len(stat.Diagnostics))
+		for _, diagnostic := range stat.Diagnostics {
+			diagnostics = append(diagnostics, gocognit.Diagnostic{
+				Inc:     diagnostic.Inc,
+				Nesting: diagnostic.Nesting,
+				Text:    diagnostic.Text,
+				Pos: gocognit.DiagnosticPosition{
+					Offset: diagnostic.Pos.Offset,
+					Line:   diagnostic.Pos.Line,
+					Column: diagnostic.Pos.Column,
+				},
+			})
+		}
+
+		stats = append(stats, gocognit.Stat{
+			PkgName:     stat.PkgName,
+			FuncName:    stat.FuncName,
+			Complexity:  stat.Complexity,
+			Pos:         stat.Pos,
+			Diagnostics: diagnostics,
+		})
+	}
+
+	return stats
 }
 
 func analyzeDir(dirname string, includeTests bool, stats []gocognit.Stat, includeDiagnostic bool, suggestExactRecursion bool) ([]gocognit.Stat, error) {
@@ -486,7 +521,7 @@ func analyzeDirFiles(filenames []string, stats []gocognit.Stat, includeDiagnosti
 			suggestExactRecursionFor(byPkg[name])
 		}
 
-		stats = gocognit.ComplexityStatsForFilesWithDiagnostic(byPkg[name], fset, nil, stats, includeDiagnostic)
+		stats = appendCognitiveStats(stats, cognitive.Stats(byPkg[name], fset, nil, includeDiagnostic))
 	}
 
 	return stats, nil
@@ -500,7 +535,7 @@ var exactRecursionHintShown bool
 // analysis may have under-counted method recursion. The note goes to stderr so
 // that JSON output on stdout stays clean.
 func suggestExactRecursionFor(files []*ast.File) {
-	if exactRecursionHintShown || !gocognit.PossibleMethodRecursion(files) {
+	if exactRecursionHintShown || !cognitive.PossibleMethodRecursion(files) {
 		return
 	}
 
