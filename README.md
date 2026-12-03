@@ -1,4 +1,4 @@
-[![Go Reference](https://pkg.go.dev/badge/github.com/uudashr/gocognit.svg)](https://pkg.go.dev/github.com/uudashr/gocognit)
+[![Go Reference](https://pkg.go.dev/badge/github.com/uudashr/gocognit/v2.svg)](https://pkg.go.dev/github.com/uudashr/gocognit/v2)
 [![go-recipes](https://raw.githubusercontent.com/nikolaydubina/go-recipes/main/badge.svg?raw=true)](https://github.com/nikolaydubina/go-recipes)
 
 # Gocognit
@@ -148,14 +148,26 @@ The following structures receive a nesting increment commensurate with their nes
 ## Installation
 
 ```shell
-go install github.com/uudashr/gocognit/cmd/gocognit@latest
+go install github.com/uudashr/gocognit/v2/cmd/gocognit@latest
 ```
 
 or 
 
 ```shell
-go get github.com/uudashr/gocognit/cmd/gocognit
+go get github.com/uudashr/gocognit/v2/cmd/gocognit
 ```
+
+## Using the library
+
+```go
+import "github.com/uudashr/gocognit/v2"
+```
+
+`Analyzer` plugs into
+[`golang.org/x/tools/go/analysis`](https://pkg.go.dev/golang.org/x/tools/go/analysis),
+which is how the command and golangci-lint drive it. `Complexity` scores one
+`*ast.FuncDecl`, and `ComplexityStats` scores a whole `*ast.File` when you have
+already parsed the source.
 
 ## Usage
 
