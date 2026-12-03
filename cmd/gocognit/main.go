@@ -134,113 +134,177 @@ const (
 
 const defaultFormat = "{{.Complexity}} {{.PkgName}} {{.FuncName}} {{.Pos}}"
 
-func usage() {
-	_, _ = fmt.Fprint(os.Stderr, usageDoc)
-	os.Exit(2)
+// logPrefix starts every diagnostic the command writes to stderr, so the
+// messages stay attributable when they are interleaved with other output.
+const logPrefix = "gocognit: "
+
+// cliOptions is the parsed command line of one run.
+type cliOptions struct {
+	over              int
+	top               int
+	avg               bool
+	includeTests      bool
+	format            string
+	jsonEncode        bool
+	enableDiagnostics bool
+	ignoreExpr        string
+	exactRecursion    bool
+}
+
+// registerFlags registers the flags on fs. These registrations are the
+// authority the documented flag lists are checked against, see
+// TestDocumentedFlagsMatchRegistered.
+func registerFlags(fs *flag.FlagSet, opts *cliOptions) {
+	fs.IntVar(&opts.over, "over", defaultOverFlagVal, "show functions with complexity > N only")
+	fs.IntVar(&opts.top, "top", defaultTopFlagVal, "show the top N most complex functions only")
+	fs.BoolVar(&opts.avg, "avg", false, "show the average complexity")
+	fs.BoolVar(&opts.includeTests, "test", true, "indicates whether test files should be included")
+	fs.StringVar(&opts.format, "f", defaultFormat, "the format to use")
+	fs.BoolVar(&opts.jsonEncode, "json", false, "encode the output as JSON")
+	fs.BoolVar(&opts.enableDiagnostics, "d", false, "enable diagnostic output")
+	fs.StringVar(&opts.ignoreExpr, "ignore", "", "ignore files matching the given regexp")
+	fs.BoolVar(&opts.exactRecursion, "exact-recursion", false, "work out what each call points to, like the compiler, so recursion is scored exactly (slower; the code must build)")
 }
 
 func main() {
-	var (
-		over              int
-		top               int
-		avg               bool
-		includeTests      bool
-		format            string
-		jsonEncode        bool
-		enableDiagnostics bool
-		ignoreExpr        string
-		exactRecursion    bool
-	)
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
 
-	flag.IntVar(&over, "over", defaultOverFlagVal, "show functions with complexity > N only")
-	flag.IntVar(&top, "top", defaultTopFlagVal, "show the top N most complex functions only")
-	flag.BoolVar(&avg, "avg", false, "show the average complexity")
-	flag.BoolVar(&includeTests, "test", true, "indicates whether test files should be included")
-	flag.StringVar(&format, "f", defaultFormat, "the format to use")
-	flag.BoolVar(&jsonEncode, "json", false, "encode the output as JSON")
-	flag.BoolVar(&enableDiagnostics, "d", false, "enable diagnostic output")
-	flag.StringVar(&ignoreExpr, "ignore", "", "ignore files matching the given regexp")
-	flag.BoolVar(&exactRecursion, "exact-recursion", false, "work out what each call points to, like the compiler, so recursion is scored exactly (slower; the code must build)")
+// run executes one command line and returns the process exit code: 0 on
+// success, 1 when -over N produced output or a fatal error occurred, and 2 for
+// usage and flag errors.
+//
+// It owns its flag set and writes only to the given writers, so the whole
+// command can be exercised in process: nothing here touches os.Exit, the global
+// flag.CommandLine, or the global logger.
+func run(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("gocognit", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() { _, _ = fmt.Fprint(stderr, usageDoc) }
 
-	log.SetFlags(0)
-	log.SetPrefix("gocognit: ")
+	var opts cliOptions
 
-	flag.Usage = usage
-	flag.Parse()
-	args := flag.Args()
+	registerFlags(fs, &opts)
 
-	if len(args) == 0 {
-		usage()
+	// flag prints the parse error and then calls fs.Usage itself, so only the
+	// exit code is left here. -h is not special: the process-wide Usage it used
+	// to call exited 2 after printing the usage text, and that is kept.
+	if err := fs.Parse(args); err != nil {
+		return 2
 	}
 
-	tmpl, err := template.New("gocognit").Parse(format)
-	if err != nil {
-		log.Fatal(err)
+	paths := fs.Args()
+	if len(paths) == 0 {
+		fs.Usage()
+
+		return 2
 	}
 
-	stats, err := analyze(args, includeTests, enableDiagnostics, exactRecursion)
+	r := &runner{
+		stdout: stdout,
+		log:    log.New(stderr, logPrefix, 0),
+		opts:   opts,
+	}
+
+	return r.execute(paths)
+}
+
+// runner is the state of one invocation: where the report and the notes go,
+// the flags it was given, and the one-time note guard. Keeping that state per
+// run rather than per process is what makes two in-process runs behave like two
+// process runs.
+type runner struct {
+	stdout io.Writer
+	log    *log.Logger
+	opts   cliOptions
+
+	// recursionHintShown guards the note suggesting -exact-recursion, which is
+	// printed at most once per run.
+	recursionHintShown bool
+}
+
+// execute analyses paths, writes the report, and returns the exit code. Fatal
+// errors are reported through the runner's logger and exit with 1, which is what
+// the former log.Fatal calls did.
+func (r *runner) execute(paths []string) int {
+	tmpl, err := template.New("gocognit").Parse(r.opts.format)
 	if err != nil {
-		log.Fatal(err)
+		r.log.Print(err)
+
+		return 1
+	}
+
+	stats, err := r.analyze(paths)
+	if err != nil {
+		r.log.Print(err)
+
+		return 1
 	}
 
 	sort.Sort(byComplexity(stats))
 
-	ignoreRegexp, err := prepareRegexp(ignoreExpr)
+	ignoreRegexp, err := prepareRegexp(r.opts.ignoreExpr)
 	if err != nil {
-		log.Fatal(err)
+		r.log.Print(err)
+
+		return 1
 	}
 
-	filteredStats := filterStats(stats, ignoreRegexp, top, over)
+	filteredStats := filterStats(stats, ignoreRegexp, r.opts.top, r.opts.over)
 
 	var written int
-	if jsonEncode {
-		written, err = writeJSONStats(os.Stdout, filteredStats)
+	if r.opts.jsonEncode {
+		written, err = writeJSONStats(r.stdout, filteredStats)
 	} else {
-		written, err = writeTextStats(os.Stdout, filteredStats, tmpl)
+		written, err = writeTextStats(r.stdout, filteredStats, tmpl)
 	}
 
 	if err != nil {
-		log.Fatal(err)
+		r.log.Print(err)
+
+		return 1
 	}
 
-	if avg {
-		showAverage(stats)
+	if r.opts.avg {
+		showAverage(r.stdout, stats)
 	}
 
-	if over > 0 && written > 0 {
-		os.Exit(1)
+	if r.opts.over > 0 && written > 0 {
+		return 1
 	}
+
+	return 0
 }
 
-func analyzePath(path string, includeTests bool, includeDiagnostic bool, exactRecursion bool) ([]gocognit.Stat, error) {
-	if exactRecursion {
-		stats, err := analyzeExactRecursionPath(path, includeTests, includeDiagnostic)
+func (r *runner) analyzePath(path string) ([]gocognit.Stat, error) {
+	if r.opts.exactRecursion {
+		stats, err := r.analyzeExactRecursionPath(path)
 		if err == nil {
 			return stats, nil
 		}
 
-		log.Printf("warning: %s: type-aware analysis failed, falling back to syntax: %v", path, err)
+		r.log.Printf("warning: %s: type-aware analysis failed, falling back to syntax: %v", path, err)
 
 		// The user already asked for type-aware analysis; do not suggest it again.
-		return analyzeSyntacticPath(path, includeTests, includeDiagnostic, false)
+		return r.analyzeSyntacticPath(path, false)
 	}
 
-	return analyzeSyntacticPath(path, includeTests, includeDiagnostic, true)
+	return r.analyzeSyntacticPath(path, true)
 }
 
-func analyzeSyntacticPath(path string, includeTests bool, includeDiagnostic bool, suggestExactRecursion bool) ([]gocognit.Stat, error) {
+func (r *runner) analyzeSyntacticPath(path string, suggestExactRecursion bool) ([]gocognit.Stat, error) {
 	if isDir(path) {
-		return analyzeDir(path, includeTests, nil, includeDiagnostic, suggestExactRecursion)
+		return r.analyzeDir(path, nil, suggestExactRecursion)
 	}
 
-	return analyzeFile(path, nil, includeDiagnostic, suggestExactRecursion)
+	return r.analyzeFile(path, nil, suggestExactRecursion)
 }
 
-func analyze(paths []string, includeTests bool, includeDiagnostic bool, exactRecursion bool) (stats []gocognit.Stat, err error) {
+func (r *runner) analyze(paths []string) ([]gocognit.Stat, error) {
 	var out []gocognit.Stat
 
 	for _, path := range paths {
-		stats, err := analyzePath(path, includeTests, includeDiagnostic, exactRecursion)
+		stats, err := r.analyzePath(path)
 		if err != nil {
 			return nil, err
 		}
@@ -266,7 +330,7 @@ const exactRecursionLoadMode = packages.NeedName | packages.NeedFiles | packages
 // analyzeExactRecursionPath scores path using type information, so calls are resolved
 // exactly (including mutual method recursion). It returns an error when path
 // cannot be loaded with types, letting the caller fall back to syntax.
-func analyzeExactRecursionPath(path string, includeTests bool, includeDiagnostic bool) ([]gocognit.Stat, error) {
+func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error) {
 	absPath, err := filepath.Abs(path)
 	if err != nil {
 		return nil, err
@@ -274,7 +338,7 @@ func analyzeExactRecursionPath(path string, includeTests bool, includeDiagnostic
 
 	cfg := &packages.Config{
 		Mode:  exactRecursionLoadMode,
-		Tests: includeTests,
+		Tests: r.opts.includeTests,
 	}
 
 	isFile := !isDir(path)
@@ -317,7 +381,7 @@ func analyzeExactRecursionPath(path string, includeTests bool, includeDiagnostic
 		}
 
 		usable = true
-		stats = appendCognitiveStats(stats, cognitive.Stats(pkg.Syntax, pkg.Fset, pkg.TypesInfo, includeDiagnostic))
+		stats = appendCognitiveStats(stats, cognitive.Stats(pkg.Syntax, pkg.Fset, pkg.TypesInfo, r.opts.enableDiagnostics))
 	}
 
 	if !usable {
@@ -325,7 +389,7 @@ func analyzeExactRecursionPath(path string, includeTests bool, includeDiagnostic
 	}
 
 	if hadErrors {
-		log.Printf("warning: %s: some packages have type errors, results may be incomplete", path)
+		r.log.Printf("warning: %s: some packages have type errors, results may be incomplete", path)
 	}
 
 	return filterStatFiles(dedupeStats(stats), absPath, isFile), nil
@@ -396,7 +460,7 @@ func dedupeStats(stats []gocognit.Stat) []gocognit.Stat {
 	return out
 }
 
-func analyzeFile(fname string, stats []gocognit.Stat, includeDiagnostic bool, suggestExactRecursion bool) ([]gocognit.Stat, error) {
+func (r *runner) analyzeFile(fname string, stats []gocognit.Stat, suggestExactRecursion bool) ([]gocognit.Stat, error) {
 	fset := token.NewFileSet()
 
 	f, err := parser.ParseFile(fset, fname, nil, parser.ParseComments)
@@ -405,10 +469,10 @@ func analyzeFile(fname string, stats []gocognit.Stat, includeDiagnostic bool, su
 	}
 
 	if suggestExactRecursion {
-		suggestExactRecursionFor([]*ast.File{f})
+		r.suggestExactRecursionFor([]*ast.File{f})
 	}
 
-	return appendCognitiveStats(stats, cognitive.Stats([]*ast.File{f}, fset, nil, includeDiagnostic)), nil
+	return appendCognitiveStats(stats, cognitive.Stats([]*ast.File{f}, fset, nil, r.opts.enableDiagnostics)), nil
 }
 
 // appendCognitiveStats converts internal statistics to the public form and
@@ -445,7 +509,7 @@ func appendCognitiveStats(stats []gocognit.Stat, internal []cognitive.Stat) []go
 	return stats
 }
 
-func analyzeDir(dirname string, includeTests bool, stats []gocognit.Stat, includeDiagnostic bool, suggestExactRecursion bool) ([]gocognit.Stat, error) {
+func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat, suggestExactRecursion bool) ([]gocognit.Stat, error) {
 	byDir := make(map[string][]string)
 
 	err := filepath.Walk(dirname, func(path string, info os.FileInfo, err error) error {
@@ -461,7 +525,7 @@ func analyzeDir(dirname string, includeTests bool, stats []gocognit.Stat, includ
 			return nil
 		}
 
-		if !includeTests && strings.HasSuffix(path, "_test.go") {
+		if !r.opts.includeTests && strings.HasSuffix(path, "_test.go") {
 			return nil
 		}
 
@@ -482,7 +546,7 @@ func analyzeDir(dirname string, includeTests bool, stats []gocognit.Stat, includ
 	sort.Strings(dirs)
 
 	for _, dir := range dirs {
-		stats, err = analyzeDirFiles(byDir[dir], stats, includeDiagnostic, suggestExactRecursion)
+		stats, err = r.analyzeDirFiles(byDir[dir], stats, suggestExactRecursion)
 		if err != nil {
 			return nil, err
 		}
@@ -494,7 +558,7 @@ func analyzeDir(dirname string, includeTests bool, stats []gocognit.Stat, includ
 // analyzeDirFiles parses and analyzes the Go files that live in one directory.
 // Files are grouped by package so that recursion can be detected across the
 // files of a package instead of one file at a time.
-func analyzeDirFiles(filenames []string, stats []gocognit.Stat, includeDiagnostic bool, suggestExactRecursion bool) ([]gocognit.Stat, error) {
+func (r *runner) analyzeDirFiles(filenames []string, stats []gocognit.Stat, suggestExactRecursion bool) ([]gocognit.Stat, error) {
 	sort.Strings(filenames)
 
 	fset := token.NewFileSet()
@@ -518,29 +582,25 @@ func analyzeDirFiles(filenames []string, stats []gocognit.Stat, includeDiagnosti
 
 	for _, name := range order {
 		if suggestExactRecursion {
-			suggestExactRecursionFor(byPkg[name])
+			r.suggestExactRecursionFor(byPkg[name])
 		}
 
-		stats = appendCognitiveStats(stats, cognitive.Stats(byPkg[name], fset, nil, includeDiagnostic))
+		stats = appendCognitiveStats(stats, cognitive.Stats(byPkg[name], fset, nil, r.opts.enableDiagnostics))
 	}
 
 	return stats, nil
 }
 
-// exactRecursionHintShown guards the one-time note suggesting -exact-recursion. The CLI runs
-// single-threaded, so a plain bool is enough.
-var exactRecursionHintShown bool
-
-// suggestExactRecursion prints, at most once per run, a note when the type-less
-// analysis may have under-counted method recursion. The note goes to stderr so
-// that JSON output on stdout stays clean.
-func suggestExactRecursionFor(files []*ast.File) {
-	if exactRecursionHintShown || !cognitive.PossibleMethodRecursion(files) {
+// suggestExactRecursionFor prints, at most once per run, a note when the
+// type-less analysis may have under-counted method recursion. The note goes to
+// stderr so that JSON output on stdout stays clean.
+func (r *runner) suggestExactRecursionFor(files []*ast.File) {
+	if r.recursionHintShown || !cognitive.PossibleMethodRecursion(files) {
 		return
 	}
 
-	exactRecursionHintShown = true
-	log.Print("note: some calls could not be resolved from the source alone; recursion may be under-counted. Re-run with -exact-recursion for exact results")
+	r.recursionHintShown = true
+	r.log.Print("note: some calls could not be resolved from the source alone; recursion may be under-counted. Re-run with -exact-recursion for exact results")
 }
 
 func writeTextStats(w io.Writer, stats []gocognit.Stat, tmpl *template.Template) (int, error) {
@@ -599,8 +659,10 @@ func filterStats(sortedStats []gocognit.Stat, ignoreRegexp *regexp.Regexp, top, 
 	return filtered
 }
 
-func showAverage(stats []gocognit.Stat) {
-	fmt.Printf("Average: %.3g\n", average(stats))
+// showAverage writes the mean complexity. A failed write is dropped, as the
+// report itself is what carries the exit code.
+func showAverage(w io.Writer, stats []gocognit.Stat) {
+	_, _ = fmt.Fprintf(w, "Average: %.3g\n", average(stats))
 }
 
 func average(stats []gocognit.Stat) float64 {
