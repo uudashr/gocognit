@@ -135,6 +135,16 @@ the fragments that the old snapshot was blind to unconditionally, and
 `--update-api` refuses to write a snapshot with fewer lines than the current
 file (or with missing required fragments).
 
+An intentional, documented API shrink (removing symbols on purpose, not losing
+a signature by accident) needs both flags together: `bash scripts/verify.sh
+--update-api --allow-shrink`. `--allow-shrink` on its own, without
+`--update-api`, is rejected (exit 2). With both flags the snapshot is still
+written from the same unmodified pipeline, but the shrink is additionally
+announced with a line containing both line counts and the phrase "intentional
+shrink", so it cannot be mistaken for a routine update in CI logs. The refusal
+itself is never weakened: `--update-api` alone still fails exactly as before
+when the new snapshot is shorter.
+
 ## Self-test
 
 `bash scripts/verify.sh --self-test` proves the gate is able to fail: it checks

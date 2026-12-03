@@ -7,18 +7,7 @@ func (pos DiagnosticPosition) String() string
 func (s Stat) String() string
 func Complexity(fn *ast.FuncDecl) int
 func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat
-func ComplexityStatsForFiles(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat) []Stat
-func ComplexityStatsForFilesWithDiagnostic(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat, enableDiagnostics bool) []Stat
 func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Stat, enableDiagnostics bool) []Stat
-func CountDown(start int) iter.Seq[int]
-func DoCount()
-func DoFilter()
-func FilteredMap(m map[string]int, threshold int) iter.Seq2[string, int]
-func ForRangeIter(all iter.Seq[int])
-func PossibleMethodRecursion(files []*ast.File) bool
-func RecursiveFuncs(files []*ast.File, info *types.Info) map[*ast.FuncDecl]bool
-func ScanComplexity(fn *ast.FuncDecl, includeDiagnostics bool) ScanResult
-func ScanComplexityWithRecursion(fn *ast.FuncDecl, recursive bool, includeDiagnostics bool) ScanResult
 type Diagnostic struct {
 	Inc     int
 	Nesting int `json:",omitempty"`
@@ -29,10 +18,6 @@ type DiagnosticPosition struct {
 	Offset int // offset, starting at 0
 	Line   int // line number, starting at 1
 	Column int // column number, starting at 1 (byte count)
-}
-type ScanResult struct {
-	Diagnostics []diagnostic
-	Complexity  int
 }
 type Stat struct {
 	PkgName     string
