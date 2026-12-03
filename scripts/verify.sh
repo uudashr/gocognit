@@ -51,11 +51,24 @@ golden_files=(
 # Fragments the API snapshot must contain. These close the two historical blind
 # spots: `go doc .` elided long signatures (so a changed trailing parameter was
 # invisible) and never listed methods at all.
+# api_required is every declaration the verified surface promises to keep. The
+# --update-api guard refuses to write a snapshot missing any of them, so an
+# accidental (or habitual) --allow-shrink cannot quietly drop one of the symbols
+# external consumers rely on. Keep this in step with the intended public surface:
+# 8 declarations, 3 exported methods, and the 3 documented struct fragments.
 api_required=(
+	'const Doc ='
+	'var Analyzer ='
+	'func Complexity('
 	'func ComplexityStats('
 	'func ComplexityStatsWithDiagnostic('
-	'enableDiagnostics bool'
+	'type Stat struct {'
+	'type Diagnostic struct {'
+	'type DiagnosticPosition struct {'
 	'func (s Stat) String() string'
+	'func (d Diagnostic) String() string'
+	'func (pos DiagnosticPosition) String() string'
+	'enableDiagnostics bool'
 	'Diagnostics []Diagnostic'
 	'Inc     int'
 )
@@ -253,6 +266,23 @@ check_coverage() {
 # check_api asserts the snapshot's required fragments unconditionally (not only
 # under --self-test), compares it to expected-api.txt, and refuses to overwrite
 # expected-api.txt with a degraded snapshot.
+# api_missing_fragments prints the api_required fragments that file does not
+# contain, one per line, and returns 1 when any are missing. Extracted so the
+# self-test can prove the list has teeth against a tampered copy, rather than
+# only asserting the happy path on the real snapshot.
+api_missing_fragments() {
+	local file=$1 required status=0
+
+	for required in "${api_required[@]}"; do
+		if ! grep -qF -- "$required" "$file"; then
+			printf '%s\n' "$required"
+			status=1
+		fi
+	done
+
+	return "$status"
+}
+
 check_api() {
 	section "public API snapshot (expected-api.txt)"
 
@@ -262,16 +292,15 @@ check_api() {
 		return
 	fi
 
-	local required missing=0
-	for required in "${api_required[@]}"; do
-		if ! grep -qF -- "$required" "$tmp_dir/api.txt"; then
-			fail "API snapshot is missing: $required"
-			missing=$((missing + 1))
-		fi
-	done
-
-	if [ "$missing" -eq 0 ]; then
+	local missing_list missing=0 required
+	if missing_list=$(api_missing_fragments "$tmp_dir/api.txt"); then
 		pass "API snapshot captures the full surface (${#api_required[@]} required fragments)"
+	else
+		while IFS= read -r required; do
+			fail "API snapshot is missing: $required"
+		done <<<"$missing_list"
+
+		missing=1
 	fi
 
 	if $update_api; then
@@ -463,17 +492,15 @@ check_self_test() {
 
 	api_snapshot >"$tmp_dir/self-api.txt"
 
-	# The snapshot itself must carry the two fragments `go doc .` used to hide.
-	local required missing=0
-	for required in 'enableDiagnostics bool' 'func (s Stat) String() string'; do
-		if ! grep -qF -- "$required" "$tmp_dir/self-api.txt"; then
+	# The snapshot itself must carry every promised fragment. Fail loudly, naming
+	# each one, because a silently short list is how the surface drifts.
+	local missing_list required
+	if missing_list=$(api_missing_fragments "$tmp_dir/self-api.txt"); then
+		pass "self-test: snapshot carries all ${#api_required[@]} required fragments (signatures, methods, fields)"
+	else
+		while IFS= read -r required; do
 			fail "self-test: snapshot is missing $required"
-			missing=$((missing + 1))
-		fi
-	done
-
-	if [ "$missing" -eq 0 ]; then
-		pass "self-test: snapshot carries full signatures and exported methods"
+		done <<<"$missing_list"
 	fi
 
 	# The API comparator must notice a removed symbol and a removed method.
@@ -507,6 +534,23 @@ check_self_test() {
 		fail "self-test: API comparator did not detect a removed method"
 	else
 		pass "self-test: API comparator detects a removed method"
+	fi
+
+	# The required-fragment list must have teeth of its own. Removing a symbol the
+	# original six-item list did not cover must be reported as missing, otherwise
+	# --allow-shrink could drop it without the earlier check noticing.
+	local fragment_tampered="$tamper_dir/fragment-api.txt"
+	local fragment_missing
+	if ! tamper_remove_line "$api_source" '^func Complexity(' "$fragment_tampered" $((source_lines - 1)); then
+		fail "self-test: required-fragment control did not remove exactly one line"
+	else
+		fragment_missing=$(api_missing_fragments "$fragment_tampered" || true)
+
+		if grep -qF -- 'func Complexity(' <<<"$fragment_missing"; then
+			pass "self-test: required-fragment list detects a removed symbol"
+		else
+			fail "self-test: required-fragment list did not detect a removed symbol"
+		fi
 	fi
 
 	# The golden comparator must notice a one-byte change, again on a temp copy
