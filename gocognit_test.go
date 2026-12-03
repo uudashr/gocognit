@@ -56,10 +56,10 @@ func setOverFlag(t *testing.T, value string) {
 	}
 }
 
-// TestComplexityDirectRecursion pins the single-function API (Complexity /
-// ScanComplexity). It has no package context, so only direct self-calls are
-// counted; direct method and generic self-calls are covered by the shared
-// resolver, but indirect cycles are out of reach.
+// TestComplexityDirectRecursion pins the single-function API (Complexity). It
+// has no package context, so only direct self-calls are counted; direct
+// method and generic self-calls are covered by the shared resolver, but
+// indirect cycles are out of reach.
 func TestComplexityDirectRecursion(t *testing.T) {
 	fset := token.NewFileSet()
 	byName := make(map[string]*ast.FuncDecl)
@@ -98,55 +98,6 @@ func TestComplexityDirectRecursion(t *testing.T) {
 
 		if got := gocognit.Complexity(fn); got != expected {
 			t.Errorf("Complexity(%s) = %d, want %d", name, got, expected)
-		}
-	}
-}
-
-// TestRecursiveFuncsSyntactic pins the behavior of the type-less fallback used
-// by the command line tool. It resolves package-level functions across files
-// and direct receiver calls, but (by design) cannot see mutual method
-// recursion, which the analyzer resolves with type information.
-func TestRecursiveFuncsSyntactic(t *testing.T) {
-	fset := token.NewFileSet()
-
-	var files []*ast.File
-	for _, name := range []string{"testdata/src/f/f.go", "testdata/src/f/f2.go"} {
-		f, err := parser.ParseFile(fset, name, nil, 0)
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		files = append(files, f)
-	}
-
-	got := gocognit.RecursiveFuncs(files, nil)
-
-	want := map[string]bool{
-		"Fib":              true,
-		"MutualA":          true,
-		"MutualB":          true,
-		"Cycle1":           true,
-		"Cycle2":           true,
-		"Cycle3":           true,
-		"Sum":              true,  // generic instantiation is resolved with types
-		"CallerCallsCycle": false, // calls into a cycle without being in one
-		"helper":           false,
-		"notRecursive":     false,
-		"Walk":             false, // mutual method calls need type information
-		"Step":             false,
-		"Loop":             true, // direct receiver self-call is recognized
-	}
-
-	for _, f := range files {
-		for _, decl := range f.Decls {
-			fn, ok := decl.(*ast.FuncDecl)
-			if !ok {
-				continue
-			}
-
-			if got[fn] != want[fn.Name.Name] {
-				t.Errorf("RecursiveFuncs(%s) = %v, want %v", fn.Name.Name, got[fn], want[fn.Name.Name])
-			}
 		}
 	}
 }

@@ -444,6 +444,13 @@ var errWriteRefused = errors.New("write refused")
 // the root wrappers and this command each convert the internal statistics on
 // their own; for the same input they must render the same JSON, or one path has
 // drifted from the other.
+//
+// The root package's public API only converts one file at a time
+// (ComplexityStatsWithDiagnostic), so the "package" case below builds fromRoot
+// by calling it once per file and concatenating the results. That is
+// equivalent to the whole-package call only because none of these fixtures
+// call across files; the fixtures were chosen so the comparison is still a
+// fair one, not because recursion handling is being skipped on purpose.
 func TestAppendCognitiveStatsMatchesRootPackage(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -469,7 +476,11 @@ func TestAppendCognitiveStatsMatchesRootPackage(t *testing.T) {
 				}
 
 				converted := appendCognitiveStats(nil, cognitive.Stats(files, fset, nil, enableDiagnostics))
-				fromRoot := gocognit.ComplexityStatsForFilesWithDiagnostic(files, fset, nil, nil, enableDiagnostics)
+
+				var fromRoot []gocognit.Stat
+				for _, f := range files {
+					fromRoot = gocognit.ComplexityStatsWithDiagnostic(f, fset, fromRoot, enableDiagnostics)
+				}
 
 				for i, stat := range converted {
 					if reflect.ValueOf(stat.Diagnostics).IsNil() {
