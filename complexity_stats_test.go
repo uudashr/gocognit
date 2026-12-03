@@ -118,7 +118,7 @@ func TestComplexityStatsForFilesExactRecursion(t *testing.T) {
 	// cycle (+1) the syntactic pass cannot see.
 	wantExact := map[string]int{
 		"(Alpha).Step": 2,
-		"(Beta).Step":  1,
+		"(Beta).Step":  2,
 	}
 
 	for name := range wantExact {
@@ -127,10 +127,10 @@ func TestComplexityStatsForFilesExactRecursion(t *testing.T) {
 		} else if got >= exact[name] {
 			t.Errorf("%s: syntactic score %d, exact score %d, want the exact score strictly higher", name, got, exact[name])
 		}
-	}
 
-	if got := exact["(Alpha).Step"]; got != wantExact["(Alpha).Step"] {
-		t.Errorf("exact (Alpha).Step = %d, want %d", got, wantExact["(Alpha).Step"])
+		if got := exact[name]; got != wantExact[name] {
+			t.Errorf("exact %s = %d, want %d", name, got, wantExact[name])
+		}
 	}
 }
 

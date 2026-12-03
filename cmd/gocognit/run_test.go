@@ -306,6 +306,24 @@ func TestRunRecursionHintOncePerRun(t *testing.T) {
 	}
 }
 
+// TestRunRecursionHintOncePerMultiPathRun covers the case the guard actually
+// exists for: several paths in ONE run, each of which may trigger the note. The
+// guard is per run, not per path, so the note must still appear exactly once.
+func TestRunRecursionHintOncePerMultiPathRun(t *testing.T) {
+	const note = "recursion may be under-counted"
+
+	// Two copies of the same path is the cheapest way to keep the run within one
+	// package while giving the scan two chances to trigger the note.
+	_, stderr, code := runCLI(t, "-over", "0", fixturesDir(), fixturesDir())
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	if got := strings.Count(stderr, note); got != 1 {
+		t.Errorf("a two-path run printed the note %d times, want once: %q", got, stderr)
+	}
+}
+
 // TestRunExactRecursionFallback covers the fallback path: when a path cannot be
 // loaded with types, -exact-recursion says so on stderr and still reports the
 // syntactic result on stdout.
