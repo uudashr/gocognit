@@ -17,8 +17,11 @@ fixtures_dir="$root/testdata/fixtures"
 # Coverage is measured for the whole module, not per package: the refactor moves
 # code into internal/ packages, which keeps the module total meaningful while a
 # per-package root floor would measure a different statement set. Measured value
-# on this tree: 56.3%. Raise it when coverage grows; a drop is a regression.
-coverage_floor_module=56.3
+# on this tree: 92.0%. Raise it when coverage grows; a drop is a regression.
+#
+# The only statements left uncovered are main() itself (it calls os.Exit) and the
+# five rangeiter.go fixtures, which T4 deletes.
+coverage_floor_module=92.0
 
 # Exactly the goldens testdata/golden must contain: capture-cli-golden.sh writes
 # these eight artifacts from the frozen fixture tree.

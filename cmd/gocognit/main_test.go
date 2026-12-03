@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"errors"
+	"flag"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -170,9 +171,9 @@ func TestDocumentedSchemasMatchTypes(t *testing.T) {
 var flagLineRe = regexp.MustCompile(`^  -([a-z][a-z0-9-]*)`)
 
 // TestDocumentedFlagsMatchRegistered keeps every documented flag list in step
-// with the flags main actually registers. The schema drifted in four separate
-// copies before anything noticed, so the flag list is pinned the same way: the
-// registrations in main.go are the only authority.
+// with the flags the command actually registers. The schema drifted in four
+// separate copies before anything noticed, so the flag list is pinned the same
+// way: the flags registered on run()'s own FlagSet are the only authority.
 func TestDocumentedFlagsMatchRegistered(t *testing.T) {
 	want := registeredFlagNames(t)
 
@@ -189,55 +190,27 @@ func TestDocumentedFlagsMatchRegistered(t *testing.T) {
 	}
 }
 
-// registeredFlagNames returns the flag names main registers, in sorted order.
-// The name is the first string literal argument of each `flag.XxxVar(...)` or
-// `flag.Xxx(...)` call, so both the Var and the value-returning forms work.
+// registeredFlagNames returns the names registerFlags registers, in sorted
+// order. It registers into a real FlagSet and asks that FlagSet, so the pinned
+// list cannot drift from the flags run() actually offers, and a flag registered
+// but documented nowhere shows up as an extra name.
 func registeredFlagNames(t *testing.T) []string {
 	t.Helper()
 
-	file, err := parser.ParseFile(token.NewFileSet(), "main.go", nil, 0)
-	if err != nil {
-		t.Fatalf("parse main.go: %v", err)
-	}
+	fs := flag.NewFlagSet("gocognit", flag.ContinueOnError)
+
+	var opts cliOptions
+
+	registerFlags(fs, &opts)
 
 	var names []string
 
-	ast.Inspect(file, func(n ast.Node) bool {
-		call, isCall := n.(*ast.CallExpr)
-		if !isCall {
-			return true
-		}
-
-		sel, isSelector := call.Fun.(*ast.SelectorExpr)
-		if !isSelector {
-			return true
-		}
-
-		if pkg, isIdent := sel.X.(*ast.Ident); !isIdent || pkg.Name != "flag" {
-			return true
-		}
-
-		for _, arg := range call.Args {
-			lit, isLiteral := arg.(*ast.BasicLit)
-			if !isLiteral || lit.Kind != token.STRING {
-				continue
-			}
-
-			name, unquoteErr := strconv.Unquote(lit.Value)
-			if unquoteErr != nil {
-				t.Fatalf("unquote flag name %s: %v", lit.Value, unquoteErr)
-			}
-
-			names = append(names, name)
-
-			break
-		}
-
-		return true
+	fs.VisitAll(func(f *flag.Flag) {
+		names = append(names, f.Name)
 	})
 
 	if len(names) == 0 {
-		t.Fatal("found no flag registrations in main.go")
+		t.Fatal("registerFlags registered no flags")
 	}
 
 	sort.Strings(names)
