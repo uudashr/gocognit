@@ -199,6 +199,18 @@ JSON schema are identical.
 `internal/cognitive`, they are just no longer exported: recursion is reported as
 part of the score, which is what callers used them for.
 
+#### Caveat for multi-file callers
+
+`ComplexityStatsForFiles` took a whole package, so it detected recursion that
+crosses file boundaries. `ComplexityStats` takes a single `*ast.File`, so it only
+sees recursion inside that file. Two functions in different files that call each
+other score `1` each when the files are analysed together, and `0` with
+`ComplexityStats` on one file alone.
+
+If you need package-wide recursion detection, drive `Analyzer`, which uses type
+information and covers the whole package. For single-file use the two are
+identical.
+
 The last row is not a loss. Those five were demo functions in `rangeiter.go`
 that showed how range-over-func loops are scored, and they printed to stdout;
 they were exported by accident and nothing replaces them.

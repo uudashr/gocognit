@@ -32,4 +32,10 @@ The command line flags, the default text output, the `-f` template fields, the
 `-json` schema, the `ComplexityStats` accumulator signature, and the recursion
 scoring including `-exact-recursion`.
 
+## Caveat for multi-file callers
+
+`ComplexityStatsForFiles` analysed a whole package and so detected recursion
+across file boundaries. `ComplexityStats` takes a single `*ast.File` and only sees
+recursion inside it. If you relied on package-wide detection, drive `Analyzer`.
+
 See "Migrating from v1" in the README for the symbol-by-symbol replacements.
