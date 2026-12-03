@@ -24,7 +24,8 @@ fixtures_dir="$root/testdata/fixtures"
 # 91.86%) or losing cover for one statement (563/613 = 91.83%) trips the gate,
 # which turns an ordinary one-line change into an opaque coverage failure and
 # invites someone to just lower the number. The budget absorbs that noise while
-# still failing on a genuine regression (five or more statements losing cover).
+# still failing on a genuine regression (seven or more statements losing cover:
+# 6 lost gives 558/613 = 91.0% and passes, 7 gives 557/613 = 90.9% and fails).
 #
 # Policy: raise the floor when coverage grows materially; never lower it to make
 # a change pass. The only statements left uncovered here are main() itself (it
