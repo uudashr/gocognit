@@ -6,7 +6,7 @@ import (
 	"go/token"
 	"testing"
 
-	"github.com/uudashr/gocognit"
+	"github.com/uudashr/gocognit/v2"
 	"golang.org/x/tools/go/analysis/analysistest"
 )
 

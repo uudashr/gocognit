@@ -65,8 +65,8 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/uudashr/gocognit"
-	"github.com/uudashr/gocognit/internal/cognitive"
+	"github.com/uudashr/gocognit/v2"
+	"github.com/uudashr/gocognit/v2/internal/cognitive"
 	"golang.org/x/tools/go/packages"
 )
 

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uudashr/gocognit"
+	"github.com/uudashr/gocognit/v2"
 )
 
 // fixturesDir is the frozen CLI fixture module. It is a module of its own, so

@@ -10,7 +10,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/uudashr/gocognit"
+	"github.com/uudashr/gocognit/v2"
 )
 
 // parseFixture parses one file of the repository's frozen fixture corpus.

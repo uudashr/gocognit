@@ -4,7 +4,7 @@ import (
 	"go/ast"
 	"go/types"
 
-	"github.com/uudashr/gocognit/internal/cognitive"
+	"github.com/uudashr/gocognit/v2/internal/cognitive"
 )
 
 // RecursiveFuncs reports which top-level functions and methods in files take

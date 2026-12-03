@@ -20,8 +20,8 @@ import (
 	"testing"
 	"text/template"
 
-	"github.com/uudashr/gocognit"
-	"github.com/uudashr/gocognit/internal/cognitive"
+	"github.com/uudashr/gocognit/v2"
+	"github.com/uudashr/gocognit/v2/internal/cognitive"
 )
 
 func testStat(filename string, line int, name string) gocognit.Stat {
@@ -397,7 +397,7 @@ func documentedStructBlock(source, typeName string) (string, bool) {
 // gocognit package qualifier is dropped so the names line up with usageDoc,
 // which shows types the way a template user sees them.
 func structFieldTypes(typ reflect.Type) map[string]string {
-	qualifier := path.Base(typ.PkgPath()) + "."
+	qualifier := path.Base(majorVersionSuffixRe.ReplaceAllString(typ.PkgPath(), "")) + "."
 
 	fields := make(map[string]string, typ.NumField())
 	for i := 0; i < typ.NumField(); i++ {
@@ -407,6 +407,12 @@ func structFieldTypes(typ reflect.Type) map[string]string {
 
 	return fields
 }
+
+// majorVersionSuffixRe strips a Go modules major-version suffix ("/v2", "/v3",
+// ...) from an import path: path.Base alone would otherwise yield "v2" instead
+// of the package's actual name, since a package's declared name is not derived
+// from its import path.
+var majorVersionSuffixRe = regexp.MustCompile(`/v[2-9][0-9]*$`)
 
 func sortedKeys(m map[string]string) []string {
 	keys := make([]string, 0, len(m))

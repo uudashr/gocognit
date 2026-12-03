@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uudashr/gocognit"
+	"github.com/uudashr/gocognit/v2"
 )
 
 // TestDiagnosticPositionString pins how a diagnostic position renders: an

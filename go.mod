@@ -1,4 +1,4 @@
-module github.com/uudashr/gocognit
+module github.com/uudashr/gocognit/v2
 
 go 1.24.0
 
@@ -8,5 +8,3 @@ require (
 	golang.org/x/mod v0.33.0 // indirect
 	golang.org/x/sync v0.19.0 // indirect
 )
-
-retract v1.1.1 // Accidentally published.
