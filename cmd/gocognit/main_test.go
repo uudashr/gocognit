@@ -20,8 +20,8 @@ import (
 	"testing"
 	"text/template"
 
-	"github.com/uudashr/gocognit"
-	"github.com/uudashr/gocognit/internal/cognitive"
+	"github.com/uudashr/gocognit/v2"
+	"github.com/uudashr/gocognit/v2/internal/cognitive"
 )
 
 func testStat(filename string, line int, name string) gocognit.Stat {
@@ -397,7 +397,7 @@ func documentedStructBlock(source, typeName string) (string, bool) {
 // gocognit package qualifier is dropped so the names line up with usageDoc,
 // which shows types the way a template user sees them.
 func structFieldTypes(typ reflect.Type) map[string]string {
-	qualifier := path.Base(typ.PkgPath()) + "."
+	qualifier := path.Base(majorVersionSuffixRe.ReplaceAllString(typ.PkgPath(), "")) + "."
 
 	fields := make(map[string]string, typ.NumField())
 	for i := 0; i < typ.NumField(); i++ {
@@ -407,6 +407,12 @@ func structFieldTypes(typ reflect.Type) map[string]string {
 
 	return fields
 }
+
+// majorVersionSuffixRe strips a Go modules major-version suffix ("/v2", "/v3",
+// ...) from an import path: path.Base alone would otherwise yield "v2" instead
+// of the package's actual name, since a package's declared name is not derived
+// from its import path.
+var majorVersionSuffixRe = regexp.MustCompile(`/v[2-9][0-9]*$`)
 
 func sortedKeys(m map[string]string) []string {
 	keys := make([]string, 0, len(m))
@@ -438,6 +444,13 @@ var errWriteRefused = errors.New("write refused")
 // the root wrappers and this command each convert the internal statistics on
 // their own; for the same input they must render the same JSON, or one path has
 // drifted from the other.
+//
+// The root package's public API only converts one file at a time
+// (ComplexityStatsWithDiagnostic), so the "package" case below builds fromRoot
+// by calling it once per file and concatenating the results. That is
+// equivalent to the whole-package call only because none of these fixtures
+// call across files; the fixtures were chosen so the comparison is still a
+// fair one, not because recursion handling is being skipped on purpose.
 func TestAppendCognitiveStatsMatchesRootPackage(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -463,7 +476,11 @@ func TestAppendCognitiveStatsMatchesRootPackage(t *testing.T) {
 				}
 
 				converted := appendCognitiveStats(nil, cognitive.Stats(files, fset, nil, enableDiagnostics))
-				fromRoot := gocognit.ComplexityStatsForFilesWithDiagnostic(files, fset, nil, nil, enableDiagnostics)
+
+				var fromRoot []gocognit.Stat
+				for _, f := range files {
+					fromRoot = gocognit.ComplexityStatsWithDiagnostic(f, fset, fromRoot, enableDiagnostics)
+				}
 
 				for i, stat := range converted {
 					if reflect.ValueOf(stat.Diagnostics).IsNil() {

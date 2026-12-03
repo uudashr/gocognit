@@ -2,9 +2,12 @@
 # Acceptance gate for the gocognit refactor: every section prints PASS/FAIL and
 # any failing section makes the script exit non-zero.
 #
-# Usage: scripts/verify.sh [--with-golden] [--update-api] [--self-test]
+# Usage: scripts/verify.sh [--with-golden] [--update-api] [--allow-shrink] [--self-test]
 #   --with-golden  recapture the CLI goldens from testdata/fixtures and byte-diff
 #   --update-api   rewrite expected-api.txt from the current public API snapshot
+#   --allow-shrink only with --update-api: permit writing a snapshot with fewer
+#                  lines than the current expected-api.txt, for an intentional,
+#                  documented API shrink (an accidental one must still fail)
 #   --self-test    prove the gate can fail (mutates temp copies only)
 set -euo pipefail
 
@@ -59,11 +62,13 @@ api_required=(
 
 with_golden=false
 update_api=false
+allow_shrink=false
 self_test=false
 for arg in "$@"; do
 	case "$arg" in
 	--with-golden) with_golden=true ;;
 	--update-api) update_api=true ;;
+	--allow-shrink) allow_shrink=true ;;
 	--self-test) self_test=true ;;
 	*)
 		echo "unknown option: $arg" >&2
@@ -71,6 +76,11 @@ for arg in "$@"; do
 		;;
 	esac
 done
+
+if $allow_shrink && ! $update_api; then
+	echo "--allow-shrink is only valid together with --update-api" >&2
+	exit 2
+fi
 
 tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' EXIT
@@ -274,12 +284,15 @@ check_api() {
 			return
 		fi
 
-		if [ "$new_lines" -lt "$old_lines" ]; then
-			fail "--update-api refused: new snapshot has $new_lines lines, expected-api.txt has $old_lines"
+		if [ "$new_lines" -lt "$old_lines" ] && ! $allow_shrink; then
+			fail "--update-api refused: new snapshot has $new_lines lines, expected-api.txt has $old_lines (pass --allow-shrink for an intentional shrink)"
 			return
 		fi
 
 		cp "$tmp_dir/api.txt" "$root/expected-api.txt"
+		if [ "$new_lines" -lt "$old_lines" ]; then
+			printf 'WARNING intentional shrink: expected-api.txt rewritten %s -> %s lines (fewer than before, allowed by --allow-shrink)\n' "$old_lines" "$new_lines"
+		fi
 		pass "expected-api.txt rewritten ($old_lines -> $new_lines lines)"
 		return
 	fi

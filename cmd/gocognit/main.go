@@ -65,8 +65,8 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/uudashr/gocognit"
-	"github.com/uudashr/gocognit/internal/cognitive"
+	"github.com/uudashr/gocognit/v2"
+	"github.com/uudashr/gocognit/v2/internal/cognitive"
 	"golang.org/x/tools/go/packages"
 )
 
@@ -476,11 +476,12 @@ func (r *runner) analyzeFile(fname string, stats []gocognit.Stat, suggestExactRe
 }
 
 // appendCognitiveStats converts internal statistics to the public form and
-// appends them to stats. The command converts on its own instead of going
-// through gocognit.ComplexityStatsForFiles so the package-aware and diagnostic
-// paths use the internal results directly; ADR D12 keeps the public types real
-// types in the root package, so the two conversions are deliberately separate
-// and pinned together by TestAppendCognitiveStatsMatchesRootPackage.
+// appends them to stats. The command converts on its own, calling
+// internal/cognitive directly, so the package-aware and diagnostic paths use
+// the internal results without going through the root package's single-file
+// API; ADR D12 keeps the public types real types in the root package, so the
+// two conversions are deliberately separate and pinned together by
+// TestAppendCognitiveStatsMatchesRootPackage.
 func appendCognitiveStats(stats []gocognit.Stat, internal []cognitive.Stat) []gocognit.Stat {
 	for _, stat := range internal {
 		diagnostics := make([]gocognit.Diagnostic, 0, len(stat.Diagnostics))

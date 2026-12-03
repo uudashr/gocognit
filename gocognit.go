@@ -4,10 +4,9 @@ import (
 	"fmt"
 	"go/ast"
 	"go/token"
-	"go/types"
 	"strconv"
 
-	"github.com/uudashr/gocognit/internal/cognitive"
+	"github.com/uudashr/gocognit/v2/internal/cognitive"
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/passes/inspect"
 	"golang.org/x/tools/go/ast/inspector"
@@ -80,21 +79,7 @@ func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat {
 
 // ComplexityStatsWithDiagnostic builds the complexity statistics with diagnostic.
 func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Stat, enableDiagnostics bool) []Stat {
-	return ComplexityStatsForFilesWithDiagnostic([]*ast.File{f}, fset, nil, stats, enableDiagnostics)
-}
-
-// ComplexityStatsForFiles builds the complexity statistics for a package made
-// up of the given files. Recursion is detected across the whole set, so
-// indirect recursion is counted. When info is non-nil it is used to resolve
-// calls precisely; otherwise a syntactic approximation is used.
-func ComplexityStatsForFiles(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat) []Stat {
-	return ComplexityStatsForFilesWithDiagnostic(files, fset, info, stats, false)
-}
-
-// ComplexityStatsForFilesWithDiagnostic builds the complexity statistics for a
-// package made up of the given files, optionally with diagnostic output.
-func ComplexityStatsForFilesWithDiagnostic(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat, enableDiagnostics bool) []Stat {
-	return appendStats(stats, cognitive.Stats(files, fset, info, enableDiagnostics))
+	return appendStats(stats, cognitive.Stats([]*ast.File{f}, fset, nil, enableDiagnostics))
 }
 
 // appendStats converts the internal statistics to their public form and appends
@@ -138,54 +123,17 @@ func convertDiagnostics(diags []cognitive.Diagnostic) []Diagnostic {
 	return out
 }
 
-// Complexity calculates the cognitive complexity of a function.
+// Complexity calculates the cognitive complexity of a function. Recursion is
+// detected for direct self-calls only: a lone declaration carries no
+// information about the surrounding package, so indirect cycles cannot be
+// seen.
 func Complexity(fn *ast.FuncDecl) int {
-	res := ScanComplexity(fn, false)
+	res := cognitive.Scan(fn, cognitive.ScanOptions{
+		Recursive: cognitive.DirectRecursive(fn),
+	})
 
 	return res.Complexity
 }
-
-// ScanComplexity scans the function declaration. Recursion is detected for
-// direct self-calls only: a lone declaration carries no information about the
-// surrounding package, so indirect cycles cannot be seen. Prefer a
-// package-aware entry point such as [ComplexityStatsForFiles], or combine
-// [RecursiveFuncs] with [ScanComplexityWithRecursion].
-func ScanComplexity(fn *ast.FuncDecl, includeDiagnostics bool) ScanResult {
-	return scanComplexity(fn, cognitive.ScanOptions{
-		IncludeDiagnostics: includeDiagnostics,
-		Recursive:          cognitive.DirectRecursive(fn),
-	})
-}
-
-// ScanComplexityWithRecursion scans the function declaration with recursion
-// information from a package-level analysis (see [RecursiveFuncs]). When
-// recursive is true, exactly one fundamental increment is added for the
-// recursion cycle, regardless of how many recursive calls the function makes.
-func ScanComplexityWithRecursion(fn *ast.FuncDecl, recursive bool, includeDiagnostics bool) ScanResult {
-	return scanComplexity(fn, cognitive.ScanOptions{
-		IncludeDiagnostics: includeDiagnostics,
-		Recursive:          recursive,
-	})
-}
-
-func scanComplexity(fn *ast.FuncDecl, opts cognitive.ScanOptions) ScanResult {
-	res := cognitive.Scan(fn, opts)
-
-	return ScanResult{
-		Diagnostics: res.Diagnostics,
-		Complexity:  res.Complexity,
-	}
-}
-
-type ScanResult struct {
-	Diagnostics []diagnostic
-	Complexity  int
-}
-
-// diagnostic is the internal record of one increment. It keeps the unresolved
-// token.Pos: this package's single-function API exposes positions that way and
-// has no *token.FileSet to resolve them with.
-type diagnostic = cognitive.PosDiagnostic
 
 const Doc = `Find complex function using cognitive complexity calculation.
 
@@ -231,7 +179,9 @@ func run(pass *analysis.Pass) (interface{}, error) {
 
 		fnName := cognitive.FuncName(funcDecl)
 
-		fnComplexity := ScanComplexityWithRecursion(funcDecl, recursive[funcDecl], false).Complexity
+		fnComplexity := cognitive.Scan(funcDecl, cognitive.ScanOptions{
+			Recursive: recursive[funcDecl],
+		}).Complexity
 
 		if fnComplexity > limit {
 			pass.Reportf(funcDecl.Pos(), "cognitive complexity %d of func %s is high (> %d)", fnComplexity, fnName, limit)
