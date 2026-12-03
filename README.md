@@ -1,4 +1,4 @@
-[![Go Reference](https://pkg.go.dev/badge/github.com/uudashr/gocognit.svg)](https://pkg.go.dev/github.com/uudashr/gocognit)
+[![Go Reference](https://pkg.go.dev/badge/github.com/uudashr/gocognit/v2.svg)](https://pkg.go.dev/github.com/uudashr/gocognit/v2)
 [![go-recipes](https://raw.githubusercontent.com/nikolaydubina/go-recipes/main/badge.svg?raw=true)](https://github.com/nikolaydubina/go-recipes)
 
 # Gocognit
@@ -148,14 +148,92 @@ The following structures receive a nesting increment commensurate with their nes
 ## Installation
 
 ```shell
-go install github.com/uudashr/gocognit/cmd/gocognit@latest
+go install github.com/uudashr/gocognit/v2/cmd/gocognit@latest
 ```
 
 or 
 
 ```shell
-go get github.com/uudashr/gocognit/cmd/gocognit
+go get github.com/uudashr/gocognit/v2/cmd/gocognit
 ```
+
+## Using the library
+
+```go
+import "github.com/uudashr/gocognit/v2"
+```
+
+`Analyzer` plugs into
+[`golang.org/x/tools/go/analysis`](https://pkg.go.dev/golang.org/x/tools/go/analysis),
+which is how the command and golangci-lint drive it. `Complexity` scores one
+`*ast.FuncDecl`, and `ComplexityStats` scores a whole `*ast.File` when you have
+already parsed the source.
+
+## Migrating from v1
+
+v2 is the same tool with a smaller library surface. The module path gained a
+major-version suffix, and the v1 helpers that only wrapped `Complexity`,
+`ComplexityStats` or `Analyzer` were dropped. If you only use the command,
+nothing changed beyond the install path: the flags, the output formats and the
+JSON schema are identical.
+
+### The import
+
+```diff
+-import "github.com/uudashr/gocognit"
++import "github.com/uudashr/gocognit/v2"
+```
+
+### Removed symbols
+
+| Removed in v2 | Use instead |
+|---|---|
+| `ComplexityStatsForFiles` | `ComplexityStats` per file, or `Analyzer` |
+| `ComplexityStatsForFilesWithDiagnostic` | `ComplexityStatsWithDiagnostic`, or `Analyzer` |
+| `ScanComplexity`, `ScanComplexityWithRecursion` | `Complexity` |
+| `ScanResult` | `Complexity`, or the `[]Stat` that `ComplexityStats` returns |
+| `RecursiveFuncs`, `PossibleMethodRecursion` | not public in v2; score through `Complexity` or `ComplexityStats` |
+| `ForRangeIter`, `CountDown`, `DoCount`, `FilteredMap`, `DoFilter` | removed, they were never library API |
+
+`RecursiveFuncs` and `PossibleMethodRecursion` still drive the scoring inside
+`internal/cognitive`, they are just no longer exported: recursion is reported as
+part of the score, which is what callers used them for.
+
+#### Caveat for multi-file callers
+
+`ComplexityStatsForFiles` took a whole package, so it detected recursion that
+crosses file boundaries. `ComplexityStats` takes a single `*ast.File`, so it only
+sees recursion inside that file. Two functions in different files that call each
+other score `1` each when the files are analysed together, and `0` with
+`ComplexityStats` on one file alone.
+
+If you need package-wide recursion detection, drive `Analyzer`, which uses type
+information and covers the whole package. For single-file use the two are
+identical.
+
+The last row is not a loss. Those five were demo functions in `rangeiter.go`
+that showed how range-over-func loops are scored, and they printed to stdout;
+they were exported by accident and nothing replaces them.
+
+### What did not change
+
+- `Complexity`, `ComplexityStats`, `ComplexityStatsWithDiagnostic`
+- `Stat`, `Diagnostic`, `DiagnosticPosition`, and their `String()` methods
+- `Analyzer` and `Doc`
+- the command line flags, the default text output, the `-f` template fields, and
+  the `-json` schema
+- the recursion scoring, including the `-exact-recursion` mode
+
+### `ComplexityStats`'s accumulator is unchanged on purpose
+
+```go
+func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat
+```
+
+It still takes and returns the accumulator slice instead of allocating the
+result itself. golangci-lint and five other consumers call it that way, so
+changing the shape would break them for no behavioural gain. Pass `nil` when you
+have no earlier statistics to append to.
 
 ## Usage
 
