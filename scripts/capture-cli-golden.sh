@@ -10,7 +10,7 @@
 # Every invocation receives the absolute fixture path. The syntactic path emits
 # the path exactly as given and the -exact-recursion path emits absolute paths,
 # so passing an absolute path keeps both modes consistent; the fixture root is
-# then rewritten to the literal token <ROOT>.
+# then rewritten to the literal token <FIXTURES>.
 #
 # Usage: scripts/capture-cli-golden.sh [output-dir]   (default: testdata/golden)
 set -euo pipefail
@@ -43,7 +43,7 @@ capture() {
 	shift 2
 
 	local status=0
-	"$bin" "$@" "$fixtures_dir" 2>/dev/null | sed "s|$esc|<ROOT>|g" >"$tmp_dir/$name" || status=$?
+	"$bin" "$@" "$fixtures_dir" 2>/dev/null | sed "s|$esc|<FIXTURES>|g" >"$tmp_dir/$name" || status=$?
 
 	if [ "$status" -ne 0 ] && [ "$status" -ne "$allowed" ]; then
 		echo "capture $name: CLI exited $status (allowed: $allowed)" >&2

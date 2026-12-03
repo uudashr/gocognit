@@ -4,7 +4,7 @@
         "FuncName": "Labels",
         "Complexity": 11,
         "Pos": {
-            "Filename": "<ROOT>/loops.go",
+            "Filename": "<FIXTURES>/loops.go",
             "Offset": 499,
             "Line": 36,
             "Column": 1
@@ -74,7 +74,7 @@
         "FuncName": "Nest",
         "Complexity": 8,
         "Pos": {
-            "Filename": "<ROOT>/nest.go",
+            "Filename": "<FIXTURES>/nest.go",
             "Offset": 168,
             "Line": 5,
             "Column": 1
@@ -143,7 +143,7 @@
         "FuncName": "Parenthesized",
         "Complexity": 6,
         "Pos": {
-            "Filename": "<ROOT>/logic.go",
+            "Filename": "<FIXTURES>/logic.go",
             "Offset": 377,
             "Line": 19,
             "Column": 1
@@ -210,7 +210,7 @@
         "FuncName": "Mixed",
         "Complexity": 3,
         "Pos": {
-            "Filename": "<ROOT>/logic.go",
+            "Filename": "<FIXTURES>/logic.go",
             "Offset": 223,
             "Line": 13,
             "Column": 1
@@ -250,7 +250,7 @@
         "FuncName": "MutualA",
         "Complexity": 2,
         "Pos": {
-            "Filename": "<ROOT>/recursion.go",
+            "Filename": "<FIXTURES>/recursion.go",
             "Offset": 205,
             "Line": 13,
             "Column": 1
@@ -281,7 +281,7 @@
         "FuncName": "SelfRecursive",
         "Complexity": 2,
         "Pos": {
-            "Filename": "<ROOT>/recursion.go",
+            "Filename": "<FIXTURES>/recursion.go",
             "Offset": 58,
             "Line": 4,
             "Column": 1
@@ -312,7 +312,7 @@
         "FuncName": "(*Counter).Step",
         "Complexity": 2,
         "Pos": {
-            "Filename": "<ROOT>/recursion.go",
+            "Filename": "<FIXTURES>/recursion.go",
             "Offset": 553,
             "Line": 36,
             "Column": 1
@@ -343,7 +343,7 @@
         "FuncName": "GenericRecursive",
         "Complexity": 2,
         "Pos": {
-            "Filename": "<ROOT>/recursion.go",
+            "Filename": "<FIXTURES>/recursion.go",
             "Offset": 711,
             "Line": 47,
             "Column": 1
@@ -374,7 +374,7 @@
         "FuncName": "Chained",
         "Complexity": 2,
         "Pos": {
-            "Filename": "<ROOT>/logic.go",
+            "Filename": "<FIXTURES>/logic.go",
             "Offset": 74,
             "Line": 4,
             "Column": 1
@@ -405,7 +405,7 @@
         "FuncName": "MutualB",
         "Complexity": 2,
         "Pos": {
-            "Filename": "<ROOT>/recursion.go",
+            "Filename": "<FIXTURES>/recursion.go",
             "Offset": 324,
             "Line": 22,
             "Column": 1
@@ -436,7 +436,7 @@
         "FuncName": "GoFunc",
         "Complexity": 2,
         "Pos": {
-            "Filename": "<ROOT>/loops.go",
+            "Filename": "<FIXTURES>/loops.go",
             "Offset": 755,
             "Line": 58,
             "Column": 1
@@ -459,7 +459,7 @@
         "FuncName": "TypeSwitch",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/switch.go",
+            "Filename": "<FIXTURES>/switch.go",
             "Offset": 200,
             "Line": 14,
             "Column": 1
@@ -481,7 +481,7 @@
         "FuncName": "Documented",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/ignore.go",
+            "Filename": "<FIXTURES>/ignore.go",
             "Offset": 242,
             "Line": 16,
             "Column": 1
@@ -503,7 +503,7 @@
         "FuncName": "Value",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/vendor/example.com/dep/dep.go",
+            "Filename": "<FIXTURES>/vendor/example.com/dep/dep.go",
             "Offset": 82,
             "Line": 4,
             "Column": 1
@@ -525,7 +525,7 @@
         "FuncName": "For",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/loops.go",
+            "Filename": "<FIXTURES>/loops.go",
             "Offset": 65,
             "Line": 6,
             "Column": 1
@@ -547,7 +547,7 @@
         "FuncName": "RangeInt",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/loops.go",
+            "Filename": "<FIXTURES>/loops.go",
             "Offset": 199,
             "Line": 16,
             "Column": 1
@@ -569,7 +569,7 @@
         "FuncName": "RangeFunc",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/loops.go",
+            "Filename": "<FIXTURES>/loops.go",
             "Offset": 345,
             "Line": 26,
             "Column": 1
@@ -591,7 +591,7 @@
         "FuncName": "Hidden",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/.hidden/hidden.go",
+            "Filename": "<FIXTURES>/.hidden/hidden.go",
             "Offset": 88,
             "Line": 4,
             "Column": 1
@@ -613,7 +613,7 @@
         "FuncName": "TypeSwitchInit",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/switch.go",
+            "Filename": "<FIXTURES>/switch.go",
             "Offset": 411,
             "Line": 27,
             "Column": 1
@@ -635,7 +635,7 @@
         "FuncName": "Select",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/switch.go",
+            "Filename": "<FIXTURES>/switch.go",
             "Offset": 618,
             "Line": 40,
             "Column": 1
@@ -657,7 +657,7 @@
         "FuncName": "BuildTag",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/buildtag_windows.go",
+            "Filename": "<FIXTURES>/buildtag_windows.go",
             "Offset": 102,
             "Line": 6,
             "Column": 1
@@ -679,7 +679,7 @@
         "FuncName": "TestX",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/x_test.go",
+            "Filename": "<FIXTURES>/x_test.go",
             "Offset": 36,
             "Line": 5,
             "Column": 1
@@ -701,7 +701,7 @@
         "FuncName": "BuildTag",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/buildtag_linux.go",
+            "Filename": "<FIXTURES>/buildtag_linux.go",
             "Offset": 100,
             "Line": 6,
             "Column": 1
@@ -723,7 +723,7 @@
         "FuncName": "Switch",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<ROOT>/switch.go",
+            "Filename": "<FIXTURES>/switch.go",
             "Offset": 61,
             "Line": 4,
             "Column": 1

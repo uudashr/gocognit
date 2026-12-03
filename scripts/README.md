@@ -55,7 +55,7 @@ extra artifact is reported instead of silently ignored.
 ## Eight golden artifacts
 
 `bash scripts/capture-cli-golden.sh` writes these, all captured with the
-absolute fixture path and normalized to `<ROOT>`:
+absolute fixture path and normalized to `<FIXTURES>`:
 
 - `cli-json-d.json` — `-over 0 -json -d`
 - `cli-json.json` — `-over 0 -json`
@@ -73,7 +73,7 @@ The fixture root is escaped before it is interpolated into `sed`, so a checkout
 path containing `[ ] \ . * ^ $ & |` cannot break the BRE or over-match, and the
 goldens never contain absolute paths.
 
-Portability: the `<ROOT>` rewrite makes goldens reproducible on POSIX systems
+Portability: the `<FIXTURES>` rewrite makes goldens reproducible on POSIX systems
 regardless of checkout location. They are **not** byte-identical on Windows,
 where `Pos.Filename` uses `\`, and the tie order among equal complexities
 follows the Go `sort` implementation because `byComplexity.Less` uses `>=`
