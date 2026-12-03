@@ -1,0 +1,152 @@
+# Regression harness
+
+`bash scripts/verify.sh` is the acceptance gate: build, `go vet` (empty output),
+`gofmt`, `go test -race`, module coverage, a public-API diff against
+`expected-api.txt`, the CLI exit-code contract, lint (report-only), and with
+`--with-golden` a byte-diff of the captured CLI output. Every section prints
+PASS/FAIL; the script exits non-zero on any failure. The header records
+`go version` and the workspace path.
+
+## Frozen fixture tree
+
+The CLI goldens are captured from `testdata/fixtures/` and only from there.
+That directory is a small, self-contained Go module (`go.mod` says
+`module fixtures`, `go 1.24`, no requirements) that is **frozen**: no refactor
+task may edit it.
+
+Why: capturing from the repository root, as the first version of this harness
+did, makes the goldens describe the repository's own source text instead of CLI
+behavior. The refactor moves code (`internal/cognitive`), which shifts every
+line number and byte offset, deletes `rangeiter.go` and `recv_pre118.go`, and
+adds tests. "Goldens unchanged" would then be unsatisfiable exactly when it
+matters, and re-baselining at that moment would erase the parity evidence. A
+frozen input tree keeps the goldens invariant across refactors.
+
+Every construct the goldens must pin lives in the fixture module:
+
+| File                       | Pins                                                       |
+| -------------------------- | ---------------------------------------------------------- |
+| `nest.go`                  | nested `if`, `else if`, `else`, `else { if ... }` nesting  |
+| `recursion.go`             | direct, mutual, receiver-method, and generic-instantiation recursion |
+| `switch.go`                | `switch`, type switch with Init/Assign, `select`           |
+| `loops.go`                 | `for`, range over ints, range over a func, labelled break/continue, `go func(){}()` |
+| `logic.go`                 | chained, mixed, and parenthesized `&&`/`||`                |
+| `ignore.go`                | bare `//gocognit:ignore` vs a doc comment mentioning gocognit |
+| `stub.go`                  | body-less `func Stub()` (the `-avg` denominator)          |
+| `buildtag_included.go` / `buildtag_excluded.go` | duplicated `BuildTag` under an exclusive *custom* build tag (`fixtures_buildtag`, never set) so the file set is GOOS-neutral while the syntactic double count stays pinned |
+| `methodrec.go`            | cross-type mutual method recursion (`Alpha.Step`/`Beta.Step`) the syntactic resolver cannot see; exact mode scores both 2 instead of 1 and the syntactic run emits the `-exact-recursion` hint |
+| `x_test.go`                | `-test` / `-test=false`                                    |
+| `vendor/example.com/dep/dep.go` | current vendor-inclusion behavior                     |
+| `.hidden/hidden.go`        | current dot-directory behavior                             |
+
+`stub.go` needs a `//go:linkname` directive because gc rejects a body-less
+declaration in a pure-Go package; the declaration, not its implementation, is
+what the syntactic walk scores.
+
+The module type-checks on its own: `cd testdata/fixtures && go build ./... &&
+go vet ./...`. It is under `testdata/`, so the repository's `./...` patterns
+ignore it.
+
+`check_golden` refuses to run when `git status --porcelain -uall --
+testdata/fixtures` is non-empty: an untracked or edited fixture would make the
+goldens describe a local change instead of the committed frozen corpus. It also
+requires `testdata/golden/` to contain exactly the eight expected files, so an
+extra artifact is reported instead of silently ignored.
+
+## Eight golden artifacts
+
+`bash scripts/capture-cli-golden.sh` writes these, all captured with the
+absolute fixture path and normalized to `<FIXTURES>`:
+
+- `cli-json-d.json` — `-over 0 -json -d`
+- `cli-json.json` — `-over 0 -json`
+- `cli-text.txt` — `-over 0 -top 1000 -avg`
+- `cli-exact-json-d.json` — `-over 0 -exact-recursion -json -d`
+- `cli-ignore.json` — `-over 0 -json -d -ignore hidden`
+- `cli-notest.json` — `-over 0 -json -d -test=false`
+- `cli-format.txt` — `-over 0 -f '{{.Complexity}}|{{.PkgName}}|{{.FuncName}}|{{.Pos}}'`
+- `cli-over.text` — `-over 2` (plain format; legitimately exits 1)
+
+`-json -avg` is deliberately not captured: it emits invalid JSON today (a
+separate known bug), and the harness must not enshrine a bug.
+
+The fixture root is escaped before it is interpolated into `sed`, so a checkout
+path containing `[ ] \ . * ^ $ & |` cannot break the BRE or over-match. A
+checkout path containing `&`, `<` or `>` is additionally rewritten in its
+JSON-escaped form (`\u0026`, `\u003c`, `\u003e`), because `json.Encoder` emits
+those and the raw form never appears in a JSON artifact. After every capture the
+script asserts that neither the raw nor the escaped checkout path occurs in the
+artifact and fails loudly if it does, so a machine-specific golden cannot be
+committed silently.
+
+Portability: the `<FIXTURES>` rewrite makes goldens reproducible on POSIX systems
+regardless of checkout location. The fixture file set is GOOS-neutral: the only
+build-tagged files are selected by `fixtures_buildtag`, which nobody sets, so
+`GOOS=darwin|linux|windows go list -f '{{.GoFiles}}' .` from `testdata/fixtures`
+returns the same files and `cli-exact-json-d.json` (which goes through
+`packages.Load` and therefore honours build tags) does not encode the capture
+host's OS. The syntactic goldens still contain both `BuildTag` entries, the
+exact golden exactly one. Goldens are **not** byte-identical on Windows, where
+`Pos.Filename` uses `\`, and the tie order among equal complexities follows the
+Go `sort` implementation because `byComplexity.Less` uses `>=` (it is an
+inconsistent comparator; fixing it is a later task). The gate prints
+`go version` and `go env GOOS GOARCH` so the recording platform is visible.
+
+## Exit-code contract
+
+`check_exit_codes` builds the CLI once and asserts, without any golden, that
+`-over 1 testdata/fixtures` exits 1 (non-empty output), `-over 100000
+testdata/fixtures` exits 0 (empty output), and a nonexistent path exits
+non-zero.
+
+## Recursion engines
+
+`check_recursion_hint` runs the CLI twice on the frozen fixtures without any
+golden: a plain run must print `recursion may be under-counted` on stderr — the
+mutual method pair in `methodrec.go` cannot be attributed from the source alone
+— and the `-exact-recursion` run must not print it, because type information
+resolves the cycle. Combined with the two JSON goldens this pins exact-mode
+*scoring*, not just that a type-aware load happened: `(Alpha).Step` and
+`(Beta).Step` score 1 syntactically and 2 exactly, while every other shared
+entry keeps the same score.
+
+On a golden mismatch `check_golden` prints the capped raw `diff -u` plus a
+`sorted-line diff` of the two files. A one-entry change in tie order produces a
+huge raw diff but an empty sorted-line diff, so a reviewer can tell order churn
+from a real value change.
+
+## Module coverage
+
+Coverage is one module-level measurement,
+`go test -count=1 -coverpkg=./... -coverprofile=... ./...` plus
+`go tool cover -func | tail -1`, with a single floor (today `56.3%`). A
+per-package root floor breaks as soon as code moves into `internal/`; the module
+total stays meaningful. Raise the floor when coverage grows; a drop is a
+regression.
+
+## API snapshot
+
+`expected-api.txt` is generated, never hand-written: `bash scripts/verify.sh
+--update-api`. It is rebuilt from `go doc -all .` (not `go doc .`) so long
+signatures are not elided, and it includes exported methods and exported struct
+fields. Blocks are kept intact and sorted, and the package/import header is
+dropped, so the snapshot is path- and module-path-agnostic. `check_api` asserts
+the fragments that the old snapshot was blind to unconditionally, and
+`--update-api` refuses to write a snapshot with fewer lines than the current
+file (or with missing required fragments).
+
+## Self-test
+
+`bash scripts/verify.sh --self-test` proves the gate is able to fail: it checks
+that the snapshot carries full signatures and exported methods, asserts that
+`expected-api.txt` and `testdata/golden/cli-json.json` exist and are non-empty,
+deletes a symbol and a method from temp copies of `expected-api.txt` (asserting
+each copy really lost exactly one line) and asserts the API comparator fails,
+appends a byte to a temp copy of a golden and asserts the golden comparator
+fails, asserts the coverage comparison rejects a floor of 100, and asserts two
+consecutive captures are byte-identical. No negative control can pass because
+its input was missing. Run it after touching any of this machinery; a comparator
+that cannot fail turns the gate into a no-op.
+
+`golangci-lint` is report-only: it is not installed on every machine, and master
+already reports errcheck findings, so it never decides whether the gate passes.
