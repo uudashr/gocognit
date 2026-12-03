@@ -1,0 +1,20 @@
+    func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat
+    func ComplexityStatsForFiles(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat) []Stat
+    func ComplexityStatsForFilesWithDiagnostic(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat, ...) []Stat
+    func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Stat, enableDiagnostics bool) []Stat
+    func ScanComplexity(fn *ast.FuncDecl, includeDiagnostics bool) ScanResult
+    func ScanComplexityWithRecursion(fn *ast.FuncDecl, recursive bool, includeDiagnostics bool) ScanResult
+const Doc = ...
+func Complexity(fn *ast.FuncDecl) int
+func CountDown(start int) iter.Seq[int]
+func DoCount()
+func DoFilter()
+func FilteredMap(m map[string]int, threshold int) iter.Seq2[string, int]
+func ForRangeIter(all iter.Seq[int])
+func PossibleMethodRecursion(files []*ast.File) bool
+func RecursiveFuncs(files []*ast.File, info *types.Info) map[*ast.FuncDecl]bool
+type Diagnostic struct{ ... }
+type DiagnosticPosition struct{ ... }
+type ScanResult struct{ ... }
+type Stat struct{ ... }
+var Analyzer = &analysis.Analyzer{ ... }
