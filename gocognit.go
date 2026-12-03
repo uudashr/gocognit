@@ -94,54 +94,44 @@ func ComplexityStatsForFiles(files []*ast.File, fset *token.FileSet, info *types
 // ComplexityStatsForFilesWithDiagnostic builds the complexity statistics for a
 // package made up of the given files, optionally with diagnostic output.
 func ComplexityStatsForFilesWithDiagnostic(files []*ast.File, fset *token.FileSet, info *types.Info, stats []Stat, enableDiagnostics bool) []Stat {
-	recursive := cognitive.RecursiveFuncs(files, info)
-
-	for _, f := range files {
-		for _, decl := range f.Decls {
-			fn, ok := decl.(*ast.FuncDecl)
-			if !ok {
-				continue
-			}
-
-			d := cognitive.ParseDirective(fn.Doc)
-			if d.Ignore {
-				continue
-			}
-
-			res := cognitive.Scan(fn, cognitive.ScanOptions{
-				IncludeDiagnostics: enableDiagnostics,
-				Recursive:          recursive[fn],
-			})
-
-			stats = append(stats, Stat{
-				PkgName:     f.Name.Name,
-				FuncName:    cognitive.FuncName(fn),
-				Complexity:  res.Complexity,
-				Diagnostics: generateDiagnostics(fset, res.Diagnostics),
-				Pos:         fset.Position(fn.Pos()),
-			})
-		}
-	}
-
-	return stats
+	return appendStats(stats, cognitive.Stats(files, fset, info, enableDiagnostics))
 }
 
-func generateDiagnostics(fset *token.FileSet, diags []cognitive.PosDiagnostic) []Diagnostic {
+// appendStats converts the internal statistics to their public form and appends
+// them to out. The internal package cannot build Stat itself: that would make
+// the public types aliases of internal ones and move their String methods out
+// of this package, so the conversion lives here. cmd/gocognit keeps its own
+// copy of it rather than importing this one.
+func appendStats(out []Stat, stats []cognitive.Stat) []Stat {
+	for _, stat := range stats {
+		out = append(out, Stat{
+			PkgName:     stat.PkgName,
+			FuncName:    stat.FuncName,
+			Complexity:  stat.Complexity,
+			Pos:         stat.Pos,
+			Diagnostics: convertDiagnostics(stat.Diagnostics),
+		})
+	}
+
+	return out
+}
+
+// convertDiagnostics converts the internal diagnostics, keeping the field
+// non-nil when there are none: omitempty hides it in JSON, but a template's
+// {{if .Diagnostics}} must still see an empty slice rather than nil.
+func convertDiagnostics(diags []cognitive.Diagnostic) []Diagnostic {
 	out := make([]Diagnostic, 0, len(diags))
 
 	for _, diag := range diags {
-		pos := fset.Position(diag.Pos)
-		diagPos := DiagnosticPosition{
-			Offset: pos.Offset,
-			Line:   pos.Line,
-			Column: pos.Column,
-		}
-
 		out = append(out, Diagnostic{
 			Inc:     diag.Inc,
 			Nesting: diag.Nesting,
 			Text:    diag.Text,
-			Pos:     diagPos,
+			Pos: DiagnosticPosition{
+				Offset: diag.Pos.Offset,
+				Line:   diag.Pos.Line,
+				Column: diag.Pos.Column,
+			},
 		})
 	}
 
