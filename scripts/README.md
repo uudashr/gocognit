@@ -30,7 +30,7 @@ Every construct the goldens must pin lives in the fixture module:
 | `recursion.go`             | direct, mutual, receiver-method, and generic-instantiation recursion |
 | `switch.go`                | `switch`, type switch with Init/Assign, `select`           |
 | `loops.go`                 | `for`, range over ints, range over a func, labelled break/continue, `go func(){}()` |
-| `logic.go`                 | chained, mixed, and parenthesized `&&`/`||`                |
+| `logic.go`                 | chained, mixed, and parenthesized `&&`/`\|\|`                |
 | `ignore.go`                | bare `//gocognit:ignore` vs a doc comment mentioning gocognit |
 | `stub.go`                  | body-less `func Stub()` (the `-avg` denominator)          |
 | `buildtag_included.go` / `buildtag_excluded.go` | duplicated `BuildTag` under an exclusive *custom* build tag (`fixtures_buildtag`, never set) so the file set is GOOS-neutral while the syntactic double count stays pinned |
