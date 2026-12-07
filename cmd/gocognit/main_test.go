@@ -166,23 +166,25 @@ func TestDocumentedSchemasMatchTypes(t *testing.T) {
 	}
 }
 
-// flagLineRe matches one entry of a documented "Flags:" block, e.g.
-// "  -ignore expr      ignore files matching the given regexp".
-var flagLineRe = regexp.MustCompile(`^  -([a-z][a-z0-9-]*)`)
+// flagLineRe matches one entry of a documented "Flags:" block. The two copies
+// are indented differently — usageDoc and README with two spaces, the package
+// doc comment with a tab after `//` — so accept any leading whitespace and
+// require the dash immediately after it, which continuation lines never have.
+var flagLineRe = regexp.MustCompile(`^[[:space:]]+-([a-z][a-z0-9-]*)`)
 
 // TestDocumentedFlagsMatchRegistered keeps every documented flag list in step
-// with the flags the command actually registers. The schema drifted in four
+// with the flags the command actually registers. The schema drifted across four
 // separate copies before anything noticed, so the flag list is pinned the same
 // way: the flags registered on run()'s own FlagSet are the only authority.
+//
+// All three copies are checked, including the package doc comment. An earlier
+// version of this test skipped that one on the assumption that the package
+// comment documented types only; it documented flags too, and was the worst of
+// the three (missing -ignore and -exact-recursion entirely).
 func TestDocumentedFlagsMatchRegistered(t *testing.T) {
 	want := registeredFlagNames(t)
 
 	for _, src := range schemaSources(t) {
-		if src.name == "package doc comment" {
-			// The package comment documents types, not flags.
-			continue
-		}
-
 		t.Run(src.name, func(t *testing.T) {
 			got := documentedFlagNames(t, src.name, src.text)
 			assertSameStrings(t, src.name+" flags", got, want)
