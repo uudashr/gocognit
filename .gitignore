@@ -1,0 +1,7 @@
+# Binary produced by `go build ./cmd/gocognit` at the repo root.
+/gocognit
+
+# Test and coverage artefacts.
+*.test
+/coverage.out
+/cover.out
