@@ -467,7 +467,16 @@ func dedupeStats(stats []gocognit.Stat) []gocognit.Stat {
 	return out
 }
 
+// analyzeFile analyzes the file at fname. The other files of its package in the
+// same directory are parsed as recursion context only, so a single-file argument
+// scores indirect recursion the way a directory argument does. Only the
+// requested file's functions are reported.
 func (r *runner) analyzeFile(fname string, stats []gocognit.Stat, suggestExactRecursion bool) ([]gocognit.Stat, error) {
+	absTarget, err := filepath.Abs(fname)
+	if err != nil {
+		return nil, err
+	}
+
 	fset := token.NewFileSet()
 
 	f, err := parser.ParseFile(fset, fname, nil, parser.ParseComments)
@@ -475,11 +484,88 @@ func (r *runner) analyzeFile(fname string, stats []gocognit.Stat, suggestExactRe
 		return nil, err
 	}
 
-	if suggestExactRecursion {
-		r.suggestExactRecursionFor([]*ast.File{f})
+	files := []*ast.File{f}
+
+	for _, sibling := range r.packageSiblings(fname, absTarget) {
+		siblingFile, err := parser.ParseFile(fset, sibling, nil, parser.ParseComments)
+		if err != nil {
+			// Best effort: one unparsable sibling must not stop a run that was
+			// pointed at a file which parses on its own.
+			continue
+		}
+
+		if siblingFile.Name.Name != f.Name.Name {
+			continue
+		}
+
+		files = append(files, siblingFile)
 	}
 
-	return appendCognitiveStats(stats, cognitive.Stats([]*ast.File{f}, fset, nil, r.opts.enableDiagnostics)), nil
+	if suggestExactRecursion {
+		r.suggestExactRecursionFor(files)
+	}
+
+	fileStats := appendCognitiveStats(nil, cognitive.Stats(files, fset, nil, r.opts.enableDiagnostics))
+
+	return append(stats, filterStatFilesForFile(fileStats, absTarget)...), nil
+}
+
+// packageSiblings returns, sorted, the Go files in fname's directory that can be
+// part of the same package. The package clause is checked by the caller, which
+// parses them anyway; the requested file (absTarget) is left out so its
+// statistics are never built twice.
+func (r *runner) packageSiblings(fname, absTarget string) []string {
+	dir := filepath.Dir(fname)
+
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+
+	var paths []string
+
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") {
+			continue
+		}
+
+		if !r.opts.includeTests && strings.HasSuffix(entry.Name(), "_test.go") {
+			continue
+		}
+
+		path := filepath.Join(dir, entry.Name())
+
+		absPath, err := filepath.Abs(path)
+		if err != nil || absPath == absTarget {
+			continue
+		}
+
+		paths = append(paths, path)
+	}
+
+	sort.Strings(paths)
+
+	return paths
+}
+
+// filterStatFilesForFile keeps only the statistics for the file at absFile. The
+// statistics carry the file names they were parsed under, which may be relative,
+// so each is made absolute before the comparison.
+func filterStatFilesForFile(stats []gocognit.Stat, absFile string) []gocognit.Stat {
+	out := stats[:0]
+
+	for _, stat := range stats {
+		absFilename, err := filepath.Abs(stat.Pos.Filename)
+		if err != nil {
+			continue
+		}
+
+		if statFileWithinTarget(absFilename, absFile, true) {
+			out = append(out, stat)
+		}
+	}
+
+	return out
 }
 
 // appendCognitiveStats converts internal statistics to the public form and
