@@ -316,7 +316,61 @@ The output fields for each line are:
 <complexity> <package> <function> <file:row:column>
 ```
 
-> **Recursion and `-exact-recursion`.** To score recursion, gocognit has to know which function each call actually goes to. By default it works that out from the source alone: fast, no build required, and fine for direct recursion and for cycles between top-level functions. It is not enough when methods call each other indirectly — for example `Walk` calls `n.Step()` and `Step` calls `n.next.Walk()` — because the type of `n` is not visible in the syntax, so that cycle can be under-counted. When that might be happening, the CLI prints a one-time note on stderr. Pass `-exact-recursion` to have gocognit work out call targets the way the compiler does, giving exact recursion scores; it is slower and needs the code to build, and it falls back to the default mode with a warning if it cannot load.
+### Conformance to the specification
+
+gocognit implements the SonarSource *Cognitive Complexity* whitepaper (G. Ann
+Campbell, v1.7). The recursion rule is in §"Recursion" and Appendix B1:
+
+> "a fundamental increment for **each method in a recursion cycle, whether direct
+> or indirect**"
+
+and the v1.1 change log records the moment indirect recursion was added to it. The
+author restated it at SATURN 2017: *"we're going to increment once for each method
+in a recursion cycle… a recursion cycle of two methods would be plus one on each
+method."* gocognit charges **one** increment per method in a cycle, not one per
+recursive call, which is what the specification asks for.
+
+Detecting a cycle needs a call graph, so how much of the rule can be honoured
+depends on what is statically resolvable:
+
+| Cycle | gocognit |
+|---|---|
+| A function calls itself | yes |
+| A method calls itself through its receiver | yes |
+| Functions in one package calling each other across files | yes |
+| Methods calling each other, resolved by type | with `-exact-recursion` |
+| Recursion through a generic instantiation | with `-exact-recursion` |
+| A cycle that closes through an **interface** | no — dispatch is dynamic |
+| A cycle crossing **package** boundaries | no — needs whole-program analysis |
+| Recursion through a **function value or closure** | no — not statically decidable |
+
+So gocognit is conformant for every cycle that is statically resolvable within a
+single package, and deliberately not for the last three. Those are not gaps a
+later release will close; they are undecidable for any analyzer that works a
+package at a time.
+
+When you pass a single file, gocognit still reads the rest of that file's package
+as context, so cross-file cycles are scored the same way as when you pass the
+directory. Only the file you named is reported.
+
+#### Why `-exact-recursion` is not the default
+
+`-exact-recursion` asks the type checker to resolve call targets. That buys the
+method-cycle cases above, but it also means:
+
+- **the code must compile** — gocognit is routinely run on work in progress;
+- **the set of scored files changes**, because build tags are honoured: a file
+  behind `//go:build ignore` is scored by default and skipped under
+  `-exact-recursion`.
+
+A metric used as a CI gate should not change because a dependency is missing or
+because `GOOS` differs. So the default resolves what the syntax allows, and the
+flag is there for when exactness matters more than robustness. When the default
+may be under-counting, the command says so once on stderr.
+
+Note that several implementations of this metric — including the reference
+analyzers it was published with — do not implement the recursion increment at all.
+gocognit implements it for everything a package-scoped analyzer can see.
 
 ## Ignore individual functions
 Ignore individual functions by specifying `gocognit:ignore` directive.
