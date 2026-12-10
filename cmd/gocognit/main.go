@@ -216,18 +216,13 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return r.execute(paths)
 }
 
-// runner is the state of one invocation: where the report and the notes go,
-// the flags it was given, and the one-time note guard. Keeping that state per
-// run rather than per process is what makes two in-process runs behave like two
-// process runs.
+// runner is the state of one invocation: where the report and the warnings go,
+// and the flags it was given. Keeping that state per run rather than per process
+// is what makes two in-process runs behave like two process runs.
 type runner struct {
 	stdout io.Writer
 	log    *log.Logger
 	opts   cliOptions
-
-	// recursionHintShown guards the note suggesting -exact-recursion, which is
-	// printed at most once per run.
-	recursionHintShown bool
 }
 
 // execute analyses paths, writes the report, and returns the exit code. Fatal
@@ -291,20 +286,17 @@ func (r *runner) analyzePath(path string) ([]gocognit.Stat, error) {
 		}
 
 		r.log.Printf("warning: %s: type-aware analysis failed, falling back to syntax: %v", path, err)
-
-		// The user already asked for type-aware analysis; do not suggest it again.
-		return r.analyzeSyntacticPath(path, false)
 	}
 
-	return r.analyzeSyntacticPath(path, true)
+	return r.analyzeSyntacticPath(path)
 }
 
-func (r *runner) analyzeSyntacticPath(path string, suggestExactRecursion bool) ([]gocognit.Stat, error) {
+func (r *runner) analyzeSyntacticPath(path string) ([]gocognit.Stat, error) {
 	if isDir(path) {
-		return r.analyzeDir(path, nil, suggestExactRecursion)
+		return r.analyzeDir(path, nil)
 	}
 
-	return r.analyzeFile(path, nil, suggestExactRecursion)
+	return r.analyzeFile(path, nil)
 }
 
 func (r *runner) analyze(paths []string) ([]gocognit.Stat, error) {
@@ -471,7 +463,7 @@ func dedupeStats(stats []gocognit.Stat) []gocognit.Stat {
 // same directory are parsed as recursion context only, so a single-file argument
 // scores indirect recursion the way a directory argument does. Only the
 // requested file's functions are reported.
-func (r *runner) analyzeFile(fname string, stats []gocognit.Stat, suggestExactRecursion bool) ([]gocognit.Stat, error) {
+func (r *runner) analyzeFile(fname string, stats []gocognit.Stat) ([]gocognit.Stat, error) {
 	absTarget, err := filepath.Abs(fname)
 	if err != nil {
 		return nil, err
@@ -499,10 +491,6 @@ func (r *runner) analyzeFile(fname string, stats []gocognit.Stat, suggestExactRe
 		}
 
 		files = append(files, siblingFile)
-	}
-
-	if suggestExactRecursion {
-		r.suggestExactRecursionFor(files)
 	}
 
 	fileStats := appendCognitiveStats(nil, cognitive.Stats(files, fset, nil, r.opts.enableDiagnostics))
@@ -603,7 +591,7 @@ func appendCognitiveStats(stats []gocognit.Stat, internal []cognitive.Stat) []go
 	return stats
 }
 
-func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat, suggestExactRecursion bool) ([]gocognit.Stat, error) {
+func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat) ([]gocognit.Stat, error) {
 	byDir := make(map[string][]string)
 
 	err := filepath.Walk(dirname, func(path string, info os.FileInfo, err error) error {
@@ -640,7 +628,7 @@ func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat, suggestExactR
 	sort.Strings(dirs)
 
 	for _, dir := range dirs {
-		stats, err = r.analyzeDirFiles(byDir[dir], stats, suggestExactRecursion)
+		stats, err = r.analyzeDirFiles(byDir[dir], stats)
 		if err != nil {
 			return nil, err
 		}
@@ -652,7 +640,7 @@ func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat, suggestExactR
 // analyzeDirFiles parses and analyzes the Go files that live in one directory.
 // Files are grouped by package so that recursion can be detected across the
 // files of a package instead of one file at a time.
-func (r *runner) analyzeDirFiles(filenames []string, stats []gocognit.Stat, suggestExactRecursion bool) ([]gocognit.Stat, error) {
+func (r *runner) analyzeDirFiles(filenames []string, stats []gocognit.Stat) ([]gocognit.Stat, error) {
 	sort.Strings(filenames)
 
 	fset := token.NewFileSet()
@@ -675,26 +663,10 @@ func (r *runner) analyzeDirFiles(filenames []string, stats []gocognit.Stat, sugg
 	}
 
 	for _, name := range order {
-		if suggestExactRecursion {
-			r.suggestExactRecursionFor(byPkg[name])
-		}
-
 		stats = appendCognitiveStats(stats, cognitive.Stats(byPkg[name], fset, nil, r.opts.enableDiagnostics))
 	}
 
 	return stats, nil
-}
-
-// suggestExactRecursionFor prints, at most once per run, a note when the
-// type-less analysis may have under-counted method recursion. The note goes to
-// stderr so that JSON output on stdout stays clean.
-func (r *runner) suggestExactRecursionFor(files []*ast.File) {
-	if r.recursionHintShown || !cognitive.PossibleMethodRecursion(files) {
-		return
-	}
-
-	r.recursionHintShown = true
-	r.log.Print("note: some calls could not be resolved from the source alone; recursion may be under-counted. Re-run with -exact-recursion for exact results")
 }
 
 func writeTextStats(w io.Writer, stats []gocognit.Stat, tmpl *template.Template) (int, error) {

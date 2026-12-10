@@ -195,9 +195,9 @@ JSON schema are identical.
 | `RecursiveFuncs`, `PossibleMethodRecursion` | not public in v2; score through `Complexity` or `ComplexityStats` |
 | `ForRangeIter`, `CountDown`, `DoCount`, `FilteredMap`, `DoFilter` | removed, they were never library API |
 
-`RecursiveFuncs` and `PossibleMethodRecursion` still drive the scoring inside
-`internal/cognitive`, they are just no longer exported: recursion is reported as
-part of the score, which is what callers used them for.
+`RecursiveFuncs` still drives the scoring inside `internal/cognitive`, it is just
+no longer exported: recursion is reported as part of the score, which is what
+callers used it for.
 
 #### Caveat for multi-file callers
 
@@ -365,8 +365,9 @@ method-cycle cases above, but it also means:
 
 A metric used as a CI gate should not change because a dependency is missing or
 because `GOOS` differs. So the default resolves what the syntax allows, and the
-flag is there for when exactness matters more than robustness. When the default
-may be under-counting, the command says so once on stderr.
+flag is there for when exactness matters more than robustness. The default stays
+silent about the cycles it cannot see; the limitation is documented here, in the
+table above, instead of on every run.
 
 Note that several implementations of this metric — including the reference
 analyzers it was published with — do not implement the recursion increment at all.

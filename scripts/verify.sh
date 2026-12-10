@@ -373,46 +373,48 @@ check_exit_codes() {
 	fi
 }
 
-# check_recursion_hint pins the two recursion engines apart without goldens.
+# check_recursion_engines pins the two recursion engines apart without goldens.
 # testdata/fixtures/methodrec.go holds a mutually recursive method pair that the
-# syntactic pass cannot attribute, so a plain run must print the "may be
-# under-counted" note on stderr, while -exact-recursion resolves the cycle and
-# must stay silent. The goldens then pin the score difference (syntactic 1,
-# exact 2 for both methods).
-check_recursion_hint() {
-	section "recursion engines (syntactic hint vs -exact-recursion)"
+# syntactic pass cannot attribute, so a plain run scores both methods lower than
+# -exact-recursion, which resolves the cycle. The two JSON goldens pin the same
+# numbers; this section holds even when --with-golden is not given.
+check_recursion_engines() {
+	section "recursion engines (syntactic vs -exact-recursion)"
 
 	local bin="$tmp_dir/gocognit-recursion"
 	if ! go build -o "$bin" ./cmd/gocognit >"$tmp_dir/recursion-build.log" 2>&1; then
-		fail "recursion hint: build failed"
+		fail "recursion engines: build failed"
 		cat "$tmp_dir/recursion-build.log"
 		return
 	fi
 
-	local syntactic_err="$tmp_dir/recursion-syntactic.err" exact_err="$tmp_dir/recursion-exact.err"
-	if ! "$bin" -over 0 "$fixtures_dir" >/dev/null 2>"$syntactic_err"; then
-		fail "recursion hint: syntactic run failed"
-		cat "$syntactic_err"
+	local fmt_flag='{{.Complexity}} {{.FuncName}}'
+	local syntactic_out="$tmp_dir/recursion-syntactic.out" exact_out="$tmp_dir/recursion-exact.out"
+	if ! "$bin" -over 0 -f "$fmt_flag" "$fixtures_dir" >"$syntactic_out" 2>&1; then
+		fail "recursion engines: syntactic run failed"
+		cat "$syntactic_out"
 		return
 	fi
 
-	if grep -qF 'recursion may be under-counted' "$syntactic_err"; then
-		pass "syntactic run reports the under-counted recursion note"
-	else
-		fail "syntactic run did not report the under-counted recursion note"
-	fi
-
-	if ! "$bin" -over 0 -exact-recursion "$fixtures_dir" >/dev/null 2>"$exact_err"; then
-		fail "recursion hint: -exact-recursion run failed"
-		cat "$exact_err"
+	if ! "$bin" -over 0 -f "$fmt_flag" -exact-recursion "$fixtures_dir" >"$exact_out" 2>&1; then
+		fail "recursion engines: -exact-recursion run failed"
+		cat "$exact_out"
 		return
 	fi
 
-	if grep -qF 'recursion may be under-counted' "$exact_err"; then
-		fail "-exact-recursion still reports the under-counted recursion note"
-	else
-		pass "-exact-recursion resolves the method cycle and stays silent"
-	fi
+	local method syntactic exact
+	for method in '(Alpha).Step' '(Beta).Step'; do
+		syntactic=$(awk -v m="$method" '$2 == m { print $1 }' "$syntactic_out")
+		exact=$(awk -v m="$method" '$2 == m { print $1 }' "$exact_out")
+
+		if [ -z "$syntactic" ] || [ -z "$exact" ]; then
+			fail "recursion engines: $method is missing from a report"
+		elif [ "$syntactic" -lt "$exact" ]; then
+			pass "recursion engines: $method scores $syntactic syntactically, $exact exactly"
+		else
+			fail "recursion engines: $method scores $syntactic syntactically, $exact exactly (want syntactic lower)"
+		fi
+	done
 }
 
 # check_golden compares the captured CLI output against testdata/golden. The
@@ -621,7 +623,7 @@ check_tests
 check_coverage
 check_api
 check_exit_codes
-check_recursion_hint
+check_recursion_engines
 check_golden
 check_lint
 check_self_test

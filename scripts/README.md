@@ -101,14 +101,13 @@ non-zero.
 
 ## Recursion engines
 
-`check_recursion_hint` runs the CLI twice on the frozen fixtures without any
-golden: a plain run must print `recursion may be under-counted` on stderr — the
-mutual method pair in `methodrec.go` cannot be attributed from the source alone
-— and the `-exact-recursion` run must not print it, because type information
-resolves the cycle. Combined with the two JSON goldens this pins exact-mode
-*scoring*, not just that a type-aware load happened: `(Alpha).Step` and
-`(Beta).Step` score 1 syntactically and 2 exactly, while every other shared
-entry keeps the same score.
+`check_recursion_engines` runs the CLI twice on the frozen fixtures without any
+golden and compares the two scores: the mutual method pair in `methodrec.go`
+cannot be attributed from the source alone, so `(Alpha).Step` and `(Beta).Step`
+score lower syntactically than under `-exact-recursion`, which resolves the
+cycle. Combined with the two JSON goldens this pins exact-mode *scoring*, not
+just that a type-aware load happened: both methods score 1 syntactically and 2
+exactly, while every other shared entry keeps the same score.
 
 On a golden mismatch `check_golden` prints the capped raw `diff -u` plus a
 `sorted-line diff` of the two files. A one-entry change in tie order produces a
