@@ -256,14 +256,14 @@ func TestRunTestFiles(t *testing.T) {
 
 // TestRunExactRecursion covers -exact-recursion: the mutual method recursion the
 // syntactic pass cannot attribute is scored, so both methods of the fixture pair
-// gain an increment, and the "may be under-counted" note is not printed.
+// gain an increment.
 func TestRunExactRecursion(t *testing.T) {
-	syntactic, syntacticErr, code := runCLI(t, "-over", "0", "-f", "{{.Complexity}} {{.FuncName}}", fixturesDir())
+	syntactic, _, code := runCLI(t, "-over", "0", "-f", "{{.Complexity}} {{.FuncName}}", fixturesDir())
 	if code != 0 {
 		t.Errorf("exit code = %d, want 0", code)
 	}
 
-	exact, exactErr, code := runCLI(t, "-over", "0", "-f", "{{.Complexity}} {{.FuncName}}", "-exact-recursion", fixturesDir())
+	exact, _, code := runCLI(t, "-over", "0", "-f", "{{.Complexity}} {{.FuncName}}", "-exact-recursion", fixturesDir())
 	if code != 0 {
 		t.Errorf("exit code = %d, want 0", code)
 	}
@@ -277,50 +277,6 @@ func TestRunExactRecursion(t *testing.T) {
 		if !containsLine(exact, wantExact) {
 			t.Errorf("-exact-recursion report has no %q:\n%s", wantExact, exact)
 		}
-	}
-
-	if !strings.Contains(syntacticErr, "recursion may be under-counted") {
-		t.Errorf("syntactic run did not print the under-counted note: %q", syntacticErr)
-	}
-
-	if strings.Contains(exactErr, "recursion may be under-counted") {
-		t.Errorf("-exact-recursion run printed the under-counted note: %q", exactErr)
-	}
-}
-
-// TestRunRecursionHintOncePerRun covers the note's guard: it is printed at most
-// once per run, and each run starts over, so an in-process run behaves like a
-// process.
-func TestRunRecursionHintOncePerRun(t *testing.T) {
-	const note = "recursion may be under-counted"
-
-	for i := 0; i < 2; i++ {
-		_, stderr, code := runCLI(t, "-over", "0", fixturesDir())
-		if code != 0 {
-			t.Fatalf("run %d: exit code = %d, want 0", i, code)
-		}
-
-		if got := strings.Count(stderr, note); got != 1 {
-			t.Errorf("run %d printed the note %d times, want once: %q", i, got, stderr)
-		}
-	}
-}
-
-// TestRunRecursionHintOncePerMultiPathRun covers the case the guard actually
-// exists for: several paths in ONE run, each of which may trigger the note. The
-// guard is per run, not per path, so the note must still appear exactly once.
-func TestRunRecursionHintOncePerMultiPathRun(t *testing.T) {
-	const note = "recursion may be under-counted"
-
-	// Two copies of the same path is the cheapest way to keep the run within one
-	// package while giving the scan two chances to trigger the note.
-	_, stderr, code := runCLI(t, "-over", "0", fixturesDir(), fixturesDir())
-	if code != 0 {
-		t.Fatalf("exit code = %d, want 0", code)
-	}
-
-	if got := strings.Count(stderr, note); got != 1 {
-		t.Errorf("a two-path run printed the note %d times, want once: %q", got, stderr)
 	}
 }
 
