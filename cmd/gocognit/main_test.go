@@ -517,3 +517,68 @@ func statsJSON(t *testing.T, stats []gocognit.Stat) string {
 
 	return buf.String()
 }
+
+func TestAnalyzeFileIgnoreErrorChecks(t *testing.T) {
+	const content = `package test
+
+func Do(err error) error {
+	if err != nil {
+		return err
+	}
+	return nil
+}
+`
+	tmpDir := t.TempDir()
+	filePath := filepath.Join(tmpDir, "test.go")
+	if err := os.WriteFile(filePath, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	rDefault := &runner{}
+	statsDefault, err := rDefault.analyzeFile(filePath, nil)
+	if err != nil {
+		t.Fatalf("analyzeFile failed: %v", err)
+	}
+	if len(statsDefault) != 1 || statsDefault[0].Complexity != 1 {
+		t.Fatalf("expected complexity 1 by default, got %v", statsDefault)
+	}
+
+	rIgnored := &runner{opts: cliOptions{ignoreErrorChecks: true}}
+	statsIgnored, err := rIgnored.analyzeFile(filePath, nil)
+	if err != nil {
+		t.Fatalf("analyzeFile failed: %v", err)
+	}
+	if len(statsIgnored) != 1 || statsIgnored[0].Complexity != 0 {
+		t.Fatalf("expected complexity 0 with ignoreErrorChecks, got %v", statsIgnored)
+	}
+}
+
+func TestRunIgnoreErrorChecksFlags(t *testing.T) {
+	const content = `package test
+
+func Do(err error) error {
+	if err != nil {
+		return err
+	}
+	return nil
+}
+`
+	tmpDir := t.TempDir()
+	filePath := filepath.Join(tmpDir, "test.go")
+	if err := os.WriteFile(filePath, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, flagName := range []string{"-ignore-error-checks", "-ignore-err"} {
+		t.Run(flagName, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			code := run([]string{flagName, "-over", "0", filePath}, &stdout, &stderr)
+			if code != 0 {
+				t.Fatalf("run(%s) exit = %d, stderr = %q, stdout = %q, want 0", flagName, code, stderr.String(), stdout.String())
+			}
+			if stdout.Len() != 0 {
+				t.Fatalf("run(%s) stdout = %q, want empty", flagName, stdout.String())
+			}
+		})
+	}
+}
