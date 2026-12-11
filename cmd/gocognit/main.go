@@ -23,6 +23,9 @@
 //	-f format         string the format to use
 //	                  (default "{{.Complexity}} {{.PkgName}} {{.FuncName}} {{.Pos}}")
 //	-ignore expr      ignore files matching the given regexp
+//	-ignore-error-checks
+//	                  ignore idiomatic error checks
+//	-ignore-err       ignore idiomatic error checks (shorthand)
 //	-exact-recursion  work out what each call points to, the way the compiler
 //	                  does, so recursion is scored exactly. Slower, and the code
 //	                  must build; without it, mutually recursive methods may be
@@ -104,6 +107,9 @@ Flags:
   -f format         string the format to use
                     (default "{{.Complexity}} {{.PkgName}} {{.FuncName}} {{.Pos}}")
   -ignore expr      ignore files matching the given regexp
+  -ignore-error-checks
+                    ignore idiomatic error checks
+  -ignore-err       ignore idiomatic error checks (shorthand)
   -exact-recursion  work out what each call points to, the way the compiler
                     does, so recursion is scored exactly. Slower, and the code
                     must build; without it, mutually recursive methods may be
@@ -157,6 +163,7 @@ type cliOptions struct {
 	jsonEncode        bool
 	enableDiagnostics bool
 	ignoreExpr        string
+	ignoreErrorChecks bool
 	exactRecursion    bool
 }
 
@@ -171,6 +178,8 @@ func registerFlags(fs *flag.FlagSet, opts *cliOptions) {
 	fs.BoolVar(&opts.jsonEncode, "json", false, "encode the output as JSON")
 	fs.BoolVar(&opts.enableDiagnostics, "d", false, "enable diagnostic output")
 	fs.StringVar(&opts.ignoreExpr, "ignore", "", "ignore files matching the given regexp")
+	fs.BoolVar(&opts.ignoreErrorChecks, "ignore-error-checks", false, "ignore idiomatic error checks")
+	fs.BoolVar(&opts.ignoreErrorChecks, "ignore-err", false, "ignore idiomatic error checks (shorthand)")
 	fs.BoolVar(&opts.exactRecursion, "exact-recursion", false, "work out what each call points to, like the compiler, so recursion is scored exactly (slower; the code must build)")
 }
 
@@ -433,7 +442,10 @@ func (r *runner) exactRecursionStats(pkgs []*packages.Package, tgt scanTarget) (
 		}
 
 		usable = true
-		stats = appendCognitiveStats(stats, cognitive.Stats(pkg.Syntax, pkg.Fset, pkg.TypesInfo, r.opts.enableDiagnostics))
+		stats = appendCognitiveStats(stats, cognitive.StatsWithOptions(pkg.Syntax, pkg.Fset, pkg.TypesInfo, cognitive.StatsOptions{
+			IncludeDiagnostics: r.opts.enableDiagnostics,
+			IgnoreErrorChecks:  r.opts.ignoreErrorChecks,
+		}))
 	}
 
 	return stats, usable, hadErrors
@@ -589,7 +601,10 @@ func (r *runner) analyzeFile(fname string, stats []gocognit.Stat) ([]gocognit.St
 		files = append(files, siblingFile)
 	}
 
-	fileStats := appendCognitiveStats(nil, cognitive.Stats(files, fset, nil, r.opts.enableDiagnostics))
+	fileStats := appendCognitiveStats(nil, cognitive.StatsWithOptions(files, fset, nil, cognitive.StatsOptions{
+		IncludeDiagnostics: r.opts.enableDiagnostics,
+		IgnoreErrorChecks:  r.opts.ignoreErrorChecks,
+	}))
 
 	return append(stats, filterStatFilesForFile(fileStats, absTarget)...), nil
 }
@@ -790,7 +805,10 @@ func (r *runner) analyzeDirFiles(filenames []string, stats []gocognit.Stat) ([]g
 	}
 
 	for _, name := range order {
-		stats = appendCognitiveStats(stats, cognitive.Stats(byPkg[name], fset, nil, r.opts.enableDiagnostics))
+		stats = appendCognitiveStats(stats, cognitive.StatsWithOptions(byPkg[name], fset, nil, cognitive.StatsOptions{
+			IncludeDiagnostics: r.opts.enableDiagnostics,
+			IgnoreErrorChecks:  r.opts.ignoreErrorChecks,
+		}))
 	}
 
 	return stats, nil

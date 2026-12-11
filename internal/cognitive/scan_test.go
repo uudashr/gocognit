@@ -62,3 +62,129 @@ func Fib(n int) int {
 		t.Errorf("non-recursive Complexity = %d, want 1", got)
 	}
 }
+
+func TestScanIgnoreErrorChecks(t *testing.T) {
+	const src = `package p
+
+func simple(err error) error {
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func withInit(do func() error) error {
+	if err := do(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func reversed(err error) error {
+	if nil != err {
+		return err
+	}
+	return nil
+}
+
+func parenthesized(err error) error {
+	if (err) != (nil) {
+		return err
+	}
+	return nil
+}
+
+func namedVariants(errFoo, myErr, custom_err error) error {
+	if errFoo != nil {
+		return errFoo
+	}
+	if myErr != nil {
+		return myErr
+	}
+	if custom_err != nil {
+		return custom_err
+	}
+	return nil
+}
+
+func withElse(err error) int {
+	if err != nil {
+		return 1
+	} else {
+		return 0
+	}
+}
+
+func withElseIf(cond bool, err error) int {
+	if cond {
+		return 1
+	} else if err != nil {
+		return 2
+	}
+	return 0
+}
+
+func nestedInsideErrCheck(err error, flag bool) int {
+	if err != nil {
+		if flag {
+			return 2
+		}
+		return 1
+	}
+	return 0
+}
+
+func nonErrNilCheck(x *int) int {
+	if x != nil {
+		return *x
+	}
+	return 0
+}
+`
+
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "errchecks.go", src, 0)
+	if err != nil {
+		t.Fatalf("parse source: %v", err)
+	}
+
+	funcs := make(map[string]*ast.FuncDecl)
+	for _, decl := range f.Decls {
+		if fn, ok := decl.(*ast.FuncDecl); ok {
+			funcs[fn.Name.Name] = fn
+		}
+	}
+
+	cases := []struct {
+		name        string
+		wantDefault int
+		wantIgnored int
+	}{
+		{name: "simple", wantDefault: 1, wantIgnored: 0},
+		{name: "withInit", wantDefault: 1, wantIgnored: 0},
+		{name: "reversed", wantDefault: 1, wantIgnored: 0},
+		{name: "parenthesized", wantDefault: 1, wantIgnored: 0},
+		{name: "namedVariants", wantDefault: 3, wantIgnored: 0},
+		{name: "withElse", wantDefault: 2, wantIgnored: 2},
+		{name: "withElseIf", wantDefault: 2, wantIgnored: 2},
+		{name: "nestedInsideErrCheck", wantDefault: 3, wantIgnored: 2},
+		{name: "nonErrNilCheck", wantDefault: 1, wantIgnored: 1},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			fn, ok := funcs[tc.name]
+			if !ok {
+				t.Fatalf("function %s not found", tc.name)
+			}
+
+			if got := Scan(fn, ScanOptions{}).Complexity; got != tc.wantDefault {
+				t.Errorf("default Complexity = %d, want %d", got, tc.wantDefault)
+			}
+
+			if got := Scan(fn, ScanOptions{IgnoreErrorChecks: true}).Complexity; got != tc.wantIgnored {
+				t.Errorf("IgnoreErrorChecks Complexity = %d, want %d", got, tc.wantIgnored)
+			}
+		})
+	}
+}

@@ -46,6 +46,16 @@ func TestAnalyzerRecursion(t *testing.T) {
 	analysistest.Run(t, testdata, gocognit.Analyzer, "f")
 }
 
+func TestAnalyzerWithIgnoreErrorChecks(t *testing.T) {
+	testdata := analysistest.TestData()
+	setOverFlag(t, "0")
+	setIgnoreErrorChecksFlag(t, "true")
+	t.Cleanup(func() {
+		setIgnoreErrorChecksFlag(t, "false")
+	})
+	analysistest.Run(t, testdata, gocognit.Analyzer, "g")
+}
+
 // setOverFlag sets the analyzer's -over flag, which is shared by every test in
 // this file, so a rejected value must fail the test instead of being ignored.
 func setOverFlag(t *testing.T, value string) {
@@ -53,6 +63,54 @@ func setOverFlag(t *testing.T, value string) {
 
 	if err := gocognit.Analyzer.Flags.Set("over", value); err != nil {
 		t.Fatalf("set -over=%s: %v", value, err)
+	}
+}
+
+func setIgnoreErrorChecksFlag(t *testing.T, value string) {
+	t.Helper()
+
+	if err := gocognit.Analyzer.Flags.Set("ignore-error-checks", value); err != nil {
+		t.Fatalf("set -ignore-error-checks=%s: %v", value, err)
+	}
+}
+
+func TestComplexityWithOptions(t *testing.T) {
+	const src = `package p
+
+func handle(err error, flag bool) int {
+	if err != nil {
+		return 1
+	}
+	if flag {
+		return 2
+	}
+	return 0
+}
+`
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "opts.go", src, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	fn := f.Decls[0].(*ast.FuncDecl)
+
+	if got := gocognit.ComplexityWithOptions(fn, gocognit.ComplexityOptions{}); got != 2 {
+		t.Errorf("default ComplexityWithOptions = %d, want 2", got)
+	}
+	if got := gocognit.ComplexityWithOptions(fn, gocognit.ComplexityOptions{IgnoreErrorChecks: true}); got != 1 {
+		t.Errorf("IgnoreErrorChecks ComplexityWithOptions = %d, want 1", got)
+	}
+
+	stats := gocognit.ComplexityStatsWithOptions(f, fset, nil, gocognit.ComplexityOptions{
+		Diagnostics:       true,
+		IgnoreErrorChecks: true,
+	})
+	if len(stats) != 1 || stats[0].Complexity != 1 {
+		t.Fatalf("ComplexityStatsWithOptions = %+v, want 1 stat with Complexity 1", stats)
+	}
+	if len(stats[0].Diagnostics) != 1 {
+		t.Fatalf("ComplexityStatsWithOptions diagnostics = %d, want 1", len(stats[0].Diagnostics))
 	}
 }
 

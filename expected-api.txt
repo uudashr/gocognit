@@ -8,6 +8,12 @@ func (s Stat) String() string
 func Complexity(fn *ast.FuncDecl) int
 func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat
 func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Stat, enableDiagnostics bool) []Stat
+func ComplexityStatsWithOptions(f *ast.File, fset *token.FileSet, stats []Stat, opts ComplexityOptions) []Stat
+func ComplexityWithOptions(fn *ast.FuncDecl, opts ComplexityOptions) int
+type ComplexityOptions struct {
+	Diagnostics       bool
+	IgnoreErrorChecks bool
+}
 type Diagnostic struct {
 	Inc     int
 	Nesting int `json:",omitempty"`
