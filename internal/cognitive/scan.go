@@ -6,12 +6,17 @@ package cognitive
 import (
 	"go/ast"
 	"go/token"
+	"strings"
 )
 
 // ScanOptions controls how a function declaration is scored.
 type ScanOptions struct {
 	// IncludeDiagnostics records one diagnostic per increment.
 	IncludeDiagnostics bool
+
+	// IgnoreErrorChecks skips complexity increments for idiomatic Go error
+	// checks (such as `if err != nil`).
+	IgnoreErrorChecks bool
 
 	// Recursive reports whether fn takes part in a recursion cycle. The
 	// increment is a property of the function, not of each call, so it is
@@ -43,6 +48,7 @@ type PosResult struct {
 func Scan(fn *ast.FuncDecl, opts ScanOptions) PosResult {
 	v := complexityVisitor{
 		diagnosticsEnabled: opts.IncludeDiagnostics,
+		ignoreErrorChecks:  opts.IgnoreErrorChecks,
 	}
 
 	ast.Walk(&v, fn)
@@ -65,6 +71,8 @@ type complexityVisitor struct {
 
 	diagnosticsEnabled bool
 	diagnostics        []PosDiagnostic
+
+	ignoreErrorChecks bool
 }
 
 func (v *complexityVisitor) incNesting() {
@@ -163,6 +171,20 @@ func (v *complexityVisitor) Visit(n ast.Node) ast.Visitor {
 }
 
 func (v *complexityVisitor) visitIfStmt(n *ast.IfStmt) ast.Visitor {
+	if v.ignoreErrorChecks && v.isIdiomaticErrorCheck(n) {
+		if n := n.Init; n != nil {
+			ast.Walk(v, n)
+		}
+
+		ast.Walk(v, n.Cond)
+
+		v.incNesting()
+		ast.Walk(v, n.Body)
+		v.decNesting()
+
+		return nil
+	}
+
 	v.incIfComplexity(n, "if", n.Pos())
 
 	if n := n.Init; n != nil {
@@ -187,6 +209,57 @@ func (v *complexityVisitor) visitIfStmt(n *ast.IfStmt) ast.Visitor {
 	}
 
 	return nil
+}
+
+func (v *complexityVisitor) isIdiomaticErrorCheck(n *ast.IfStmt) bool {
+	if n.Else != nil || v.markedAsElseNode(n) {
+		return false
+	}
+
+	return isErrCheckCond(n.Cond)
+}
+
+func isErrCheckCond(cond ast.Expr) bool {
+	cond = unwrapParen(cond)
+	bin, ok := cond.(*ast.BinaryExpr)
+	if !ok || bin.Op != token.NEQ {
+		return false
+	}
+
+	x := unwrapParen(bin.X)
+	y := unwrapParen(bin.Y)
+
+	return (isErrIdent(x) && isNilIdent(y)) || (isNilIdent(x) && isErrIdent(y))
+}
+
+func unwrapParen(e ast.Expr) ast.Expr {
+	for {
+		p, ok := e.(*ast.ParenExpr)
+		if !ok {
+			return e
+		}
+		e = p.X
+	}
+}
+
+func isNilIdent(expr ast.Expr) bool {
+	ident, ok := expr.(*ast.Ident)
+	return ok && ident.Name == "nil"
+}
+
+func isErrIdent(expr ast.Expr) bool {
+	ident, ok := expr.(*ast.Ident)
+	if !ok {
+		return false
+	}
+	name := ident.Name
+	if name == "err" {
+		return true
+	}
+	if strings.HasPrefix(name, "err") || strings.HasSuffix(name, "Err") || strings.HasSuffix(name, "_err") {
+		return true
+	}
+	return false
 }
 
 func (v *complexityVisitor) visitSwitchStmt(n *ast.SwitchStmt) ast.Visitor {

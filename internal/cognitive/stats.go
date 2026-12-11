@@ -44,11 +44,25 @@ func resolveDiagnostics(fset *token.FileSet, diags []PosDiagnostic) []Diagnostic
 	return out
 }
 
+// StatsOptions controls how Stats calculates complexity statistics.
+type StatsOptions struct {
+	IncludeDiagnostics bool
+	IgnoreErrorChecks  bool
+}
+
 // Stats builds the statistics for the package made up of files. Recursion is
 // detected across the whole set, so indirect recursion is counted. When info is
 // non-nil it is used to resolve calls precisely; otherwise a syntactic
 // approximation is used.
 func Stats(files []*ast.File, fset *token.FileSet, info *types.Info, enableDiagnostics bool) []Stat {
+	return StatsWithOptions(files, fset, info, StatsOptions{
+		IncludeDiagnostics: enableDiagnostics,
+	})
+}
+
+// StatsWithOptions builds the statistics for the package made up of files
+// using the given options.
+func StatsWithOptions(files []*ast.File, fset *token.FileSet, info *types.Info, opts StatsOptions) []Stat {
 	recursive := RecursiveFuncs(files, info)
 
 	var stats []Stat
@@ -66,7 +80,8 @@ func Stats(files []*ast.File, fset *token.FileSet, info *types.Info, enableDiagn
 			}
 
 			res := Scan(fn, ScanOptions{
-				IncludeDiagnostics: enableDiagnostics,
+				IncludeDiagnostics: opts.IncludeDiagnostics,
+				IgnoreErrorChecks:  opts.IgnoreErrorChecks,
 				Recursive:          recursive[fn],
 			})
 
