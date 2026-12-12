@@ -161,9 +161,7 @@ var Analyzer = &analysis.Analyzer{
 	Run:      run,
 }
 
-var (
-	over int
-)
+var over int
 
 func init() {
 	Analyzer.Flags.IntVar(&over, "over", over, "show functions with complexity > N only")

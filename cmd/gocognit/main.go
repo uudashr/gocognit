@@ -710,7 +710,6 @@ func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat) ([]gocognit.S
 
 		return nil
 	})
-
 	if err != nil {
 		return nil, err
 	}
