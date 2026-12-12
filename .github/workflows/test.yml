@@ -10,23 +10,36 @@ on:
 
 jobs:
   test:
-    name: ${{ matrix.os }} ${{ matrix.go-version}}
+    name: ${{ matrix.os }} ${{ matrix.go-version }}
     runs-on: ${{ matrix.os }}
 
     strategy:
       matrix:
         os: [ubuntu-latest]
-        os-version: ["stable"]
-        go-version: ["1.24", "1.25", "1.26"]
+        go-version: ["1.24", "1.25", "1.26", "1.27"]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Use Go ${{ matrix.go-version }}
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go-version }}
           check-latest: true
           cache: true
       - name: Run tests
-        run: go test ./...
+        run: go test -race ./...
+
+  coverage:
+    name: coverage floor
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Use Go stable
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: true
+      - name: Check the module coverage floor
+        run: bash scripts/check-coverage.sh
