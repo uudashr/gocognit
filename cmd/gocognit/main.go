@@ -742,6 +742,16 @@ func filterStats(sortedStats []gocognit.Stat, ignoreRegexp *regexp.Regexp, top, 
 // showAverage writes the mean complexity. A failed write is dropped, as the
 // report itself is what carries the exit code.
 func showAverage(w io.Writer, stats []gocognit.Stat) {
+	if len(stats) == 0 {
+		// Nothing was scored, so there is no mean to report. Keep the line (the
+		// average is the last line of the report, and scripts read it there)
+		// without inventing a statistic: NaN reads as a defect, and 0 would
+		// claim every function scored zero.
+		_, _ = fmt.Fprintln(w, "Average: n/a")
+
+		return
+	}
+
 	_, _ = fmt.Fprintf(w, "Average: %.3g\n", average(stats))
 }
 

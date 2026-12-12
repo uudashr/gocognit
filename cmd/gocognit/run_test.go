@@ -323,8 +323,8 @@ func Fallback(n int) int {
 // a -json run with -over -1, which is the only setting that reports the
 // zero-complexity functions the default report omits.
 //
-// The empty-input case is known broken (-avg alone prints "Average: NaN") and is
-// deliberately not pinned here; see T7b.
+// The empty-input case is pinned by TestRunAverageEmptyInput: there is no mean
+// to report, so -avg keeps the line and says so instead of printing NaN (T7b).
 func TestRunAverage(t *testing.T) {
 	jsonOut, _, code := runCLI(t, "-over", "-1", "-json", fixturesDir())
 	if code != 0 {
@@ -401,6 +401,53 @@ func TestRunAverageJSONKeepsStdoutParseable(t *testing.T) {
 	want := fmt.Sprintf("Average: %.3g", float64(total)/float64(len(stats)))
 	if !strings.Contains(stderr, want) {
 		t.Errorf("stderr = %q, want it to contain %q", stderr, want)
+	}
+}
+
+// TestRunAverageEmptyInput pins T7b: a path whose only file declares no function
+// yields no statistics, so there is no mean to report. -avg keeps its line (the
+// average is the last line of the report, and scripts read it there) without
+// inventing a statistic: NaN reads as a defect and 0 would claim every function
+// scored zero.
+func TestRunAverageEmptyInput(t *testing.T) {
+	dir := t.TempDir()
+
+	src := "package empty\n\nvar X = 1\n"
+	if err := os.WriteFile(filepath.Join(dir, "empty.go"), []byte(src), 0o600); err != nil {
+		t.Fatalf("write fixture: %v", err)
+	}
+
+	stdout, stderr, code := runCLI(t, "-over", "-1", "-avg", dir)
+	if code != 0 {
+		t.Errorf("exit code = %d, want 0", code)
+	}
+
+	if got := strings.TrimSpace(stdout); got != "Average: n/a" {
+		t.Errorf("-avg output = %q, want %q", got, "Average: n/a")
+	}
+
+	if strings.Contains(stdout+stderr, "NaN") {
+		t.Errorf("output contains NaN:\nstdout: %q\nstderr: %q", stdout, stderr)
+	}
+
+	// With -json the note must not touch stdout, so stdout stays parseable and
+	// the average lands on stderr (the rule T7e established).
+	jsonOut, jsonErr, code := runCLI(t, "-over", "-1", "-json", "-avg", dir)
+	if code != 0 {
+		t.Errorf("exit code = %d, want 0", code)
+	}
+
+	var stats []gocognit.Stat
+	if err := json.Unmarshal([]byte(jsonOut), &stats); err != nil {
+		t.Fatalf("stdout is not one valid JSON document: %v\nstdout:\n%s", err, jsonOut)
+	}
+
+	if len(stats) != 0 {
+		t.Errorf("statistics = %d, want none", len(stats))
+	}
+
+	if !strings.Contains(jsonErr, "Average: n/a") {
+		t.Errorf("stderr = %q, want it to contain %q", jsonErr, "Average: n/a")
 	}
 }
 
