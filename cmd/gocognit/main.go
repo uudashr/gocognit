@@ -336,12 +336,14 @@ func isDir(filename string) bool {
 }
 
 // skipDir reports whether a directory met during a directory walk is left out.
-// vendor/ holds third-party code, and Go's own ./... pattern ignores names
-// starting with "." or "_", so the walk matches that convention. Only walked
-// directories are affected: a path the user names explicitly (gocognit
-// ./vendor/dep) is always analysed.
+// vendor/ holds third-party code, testdata/ holds fixtures, and Go's own ./...
+// pattern ignores names starting with "." or "_" and directories named
+// "testdata", so the walk matches that convention. Only walked directories are
+// affected: a path the user names explicitly (gocognit ./vendor/dep,
+// gocognit testdata/fixtures) is always analysed.
 func skipDir(name string) bool {
-	return name == "vendor" || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_")
+	return name == "vendor" || name == "testdata" ||
+		strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_")
 }
 
 // matchesBuildContext reports whether the file belongs to the build under the
