@@ -73,7 +73,7 @@ captures would otherwise find nothing.
 - `cli-format.txt` — `-over 0 -f '{{.Complexity}}|{{.PkgName}}|{{.FuncName}}|{{.Pos}}'`
 - `cli-over.text` — `-over 2` (plain format; legitimately exits 1)
 
-`-json -avg` is deliberately not captured: since T7e the average goes to
+`-json -avg` is deliberately not captured: the average goes to
 stderr, and the capture script keeps stdout only, so the artifact would be
 byte-identical to `cli-json.json` and pin nothing new. That stdout stays one
 valid JSON document while `-avg` is set is pinned by

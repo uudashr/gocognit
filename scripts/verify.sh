@@ -31,8 +31,7 @@ fixtures_dir="$root/testdata/fixtures"
 # 6 lost gives 558/613 = 91.0% and passes, 7 gives 557/613 = 90.9% and fails).
 #
 # Policy: raise the floor when coverage grows materially; never lower it to make
-# a change pass. The only statements left uncovered here are main() itself (it
-# calls os.Exit) and the five rangeiter.go fixtures, which T4 deletes.
+# a change pass.
 coverage_floor_module=91.0
 
 # Exactly the goldens testdata/golden must contain: capture-cli-golden.sh writes

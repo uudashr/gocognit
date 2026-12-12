@@ -157,8 +157,8 @@ func TestRunExcludedSiblingIsNotRecursionContext(t *testing.T) {
 	}
 }
 
-// TestRunBodylessDeclarationIsNotScored pins T7g: a declaration with no body has
-// nothing to score, so it must not appear and must not enter the -avg
+// TestRunBodylessDeclarationIsNotScored pins the rule that a declaration with no
+// body has nothing to score, so it must not appear and must not enter the -avg
 // denominator. With the stub counted, the average of {2, 0} would be 1.
 func TestRunBodylessDeclarationIsNotScored(t *testing.T) {
 	root := writeGoTree(t, map[string]string{
@@ -180,8 +180,8 @@ func TestRunBodylessDeclarationIsNotScored(t *testing.T) {
 	}
 }
 
-// TestRunBrokenFileInTestdataDoesNotAbort is the scenario that motivated D6 and
-// PR #49: a repository whose testdata holds Go files that do not parse (parser,
+// TestRunBrokenFileInTestdataDoesNotAbort is the scenario PR #49 was written
+// for: a repository whose testdata holds Go files that do not parse (parser,
 // linter and codegen fixtures routinely do). Because testdata is not part of the
 // build, the run must still report the real code and exit 0.
 func TestRunBrokenFileInTestdataDoesNotAbort(t *testing.T) {
