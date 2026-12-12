@@ -33,8 +33,8 @@ type Diagnostic struct {
 	Pos     DiagnosticPosition
 }
 
-// DiagnosticPosition locates a Diagnostic, with the offset, line and column of a
-// token.Position. The file name comes from the enclosing Stat.
+// DiagnosticPosition locates a [Diagnostic], with the offset, line and column of
+// a [token.Position]. The file name comes from the enclosing [Stat].
 type DiagnosticPosition struct {
 	Offset int // offset, starting at 0
 	Line   int // line number, starting at 1
@@ -84,8 +84,8 @@ func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat {
 	return ComplexityStatsWithDiagnostic(f, fset, stats, false)
 }
 
-// ComplexityStatsWithDiagnostic is ComplexityStats that also records the
-// increments in Stat.Diagnostics when enableDiagnostics is true.
+// ComplexityStatsWithDiagnostic is [ComplexityStats] that also records the
+// increments in [Stat]'s Diagnostics field when enableDiagnostics is true.
 func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Stat, enableDiagnostics bool) []Stat {
 	return appendStats(stats, cognitive.Stats([]*ast.File{f}, fset, nil, enableDiagnostics))
 }
