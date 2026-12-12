@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -20,47 +21,108 @@ import (
 // is why the walk below skips it. That match is the denylist naming the shapes it
 // forbids, not a reference to them.
 var privateRefPattern = regexp.MustCompile(
-	`\.work/|briefs/|docs/[a-z0-9_-]+\.md|` +
+	`\.work/|briefs/|(?:^|[^\w./])docs/|` +
 		`\b(?:PLAN|METRICS|LOG|STATE|FINAL-REPORT|ADR)\.md\b|` +
-		`\b(?:ADR )?D\d+\b|\bT\d+[a-z]?\b|\bF\d+\b`)
+		`\b(?:ADR[- ]?)?D\d+[a-z]?\b|\bT\d+[a-z]?\b|\bF\d+[a-z]?\b`)
 
-// skippedDirs are not part of the repository: two are excluded locally, and
-// .git is not source at all.
+// plantedRefs is known-bad text covering every alternative in the pattern, so a
+// branch that is deleted or a class that stops matching fails the control.
+const plantedRefs = "x .work/a briefs/b docs/c.md PLAN.md METRICS.md ADR D12 T4e F1"
+
+// skippedDirs are the root-level directories that are not part of the
+// repository: two are excluded from version control and .git is not source.
+// Only direct children of the scanned root are skipped, so a future directory
+// that merely shares a name is still scanned.
 var skippedDirs = map[string]bool{".git": true, ".work": true, "docs": true}
 
-// scannedExt lists the file kinds that carry prose or comments.
+// scannedExt lists the file kinds that carry prose, comments or snapshots.
 var scannedExt = map[string]bool{
-	".go": true, ".md": true, ".sh": true, ".txt": true, ".yml": true, ".yaml": true,
+	".go": true, ".md": true, ".sh": true, ".txt": true, ".text": true,
+	".yml": true, ".yaml": true, ".json": true,
 }
 
 // TestNoPrivateDocumentReferences keeps tracked text free of references an
 // outside reader cannot follow. When it fails, say the thing inline instead of
 // citing it: "the public types are real types rather than aliases, so go doc
 // still documents their String methods" rather than a decision number.
+//
+// The test assumes the working directory is the module root, which holds for
+// `go test ./` and `go test ./...` while this file stays in the root package.
+// The scanned-count assertion below fails loudly if that ever stops being true,
+// rather than reporting a clean tree it never looked at.
 func TestNoPrivateDocumentReferences(t *testing.T) {
-	// Positive control. A pattern that does not match known-bad text makes the
-	// rest of this test worthless: it would report "clean" forever. A previous
-	// sweep in this repository used a word-boundary pattern that git grep does
-	// not implement, and it matched nothing while reporting success.
-	const planted = "x .work/a PLAN.md ADR D12 T4 F1"
-	if got := len(uniqueStrings(privateRefPattern.FindAllString(planted, -1))); got != 5 {
-		t.Fatalf("pattern matched %d of 5 planted references; the check is broken, so a clean result means nothing", got)
-	}
+	assertPatternHasTeeth(t)
 
 	self, err := filepath.Abs("private_refs_test.go")
 	if err != nil {
 		t.Fatalf("resolve own path: %v", err)
 	}
 
-	var findings []string
+	findings, scanned := scanTree(".", self)
 
-	walkErr := filepath.WalkDir(".", func(path string, d os.DirEntry, err error) error {
+	if scanned == 0 {
+		t.Fatal("scanned no files: the walk root or the extension list is wrong, so a clean result would be meaningless")
+	}
+
+	for _, f := range findings {
+		t.Errorf("private reference that an outside reader cannot resolve: %s", f)
+	}
+}
+
+// TestPrivateRefScannerFindsPlantedReferences proves the scanner discovers and
+// reports, not merely that the pattern compiles. Without this, a walk that
+// scanned nothing would look exactly like a clean tree — the failure mode that
+// made three earlier searches in this repository report success while matching
+// nothing.
+func TestPrivateRefScannerFindsPlantedReferences(t *testing.T) {
+	root := t.TempDir()
+
+	write := func(name, content string) {
+		path := filepath.Join(root, name)
+
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatalf("mkdir for %s: %v", name, err)
+		}
+
+		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+			t.Fatalf("write %s: %v", name, err)
+		}
+	}
+
+	write("doc.md", "see .work/x for the brief\n")
+	write("code.go", "package p\n\n// cites ADR D12 and T4e\n")
+	write("clean.txt", "nothing private here\n")
+	write("ignored.bin", "see .work/x\n") // unscanned extension
+
+	findings, scanned := scanTree(root, "")
+
+	if scanned != 3 {
+		t.Errorf("scanned %d files, want 3 (the scanned extensions only)", scanned)
+	}
+
+	if len(findings) != 2 {
+		t.Fatalf("findings = %v, want one for doc.md and one for code.go", findings)
+	}
+}
+
+// scanTree walks root, skipping the excluded root-level directories and self,
+// and returns a "path:line: reference" description per match plus the number of
+// files it actually read.
+func scanTree(root, self string) ([]string, int) {
+	var (
+		findings []string
+		scanned  int
+	)
+
+	walkErr := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 
 		if d.IsDir() {
-			if path != "." && skippedDirs[d.Name()] {
+			// Root only: a nested directory that happens to share a name is
+			// real source and must still be scanned.
+			if path != root && filepath.Dir(path) == root && skippedDirs[d.Name()] {
 				return filepath.SkipDir
 			}
 
@@ -71,8 +133,6 @@ func TestNoPrivateDocumentReferences(t *testing.T) {
 			return nil
 		}
 
-		// This file holds the pattern and the planted control; scanning it would
-		// report itself.
 		if abs, absErr := filepath.Abs(path); absErr == nil && abs == self {
 			return nil
 		}
@@ -82,52 +142,37 @@ func TestNoPrivateDocumentReferences(t *testing.T) {
 			return readErr
 		}
 
+		scanned++
+
 		for i, line := range strings.Split(string(content), "\n") {
 			if m := privateRefPattern.FindString(line); m != "" {
-				findings = append(findings, filepath.ToSlash(path)+":"+itoa(i+1)+": "+strings.TrimSpace(m))
+				findings = append(findings, filepath.ToSlash(path)+":"+strconv.Itoa(i+1)+": "+strings.TrimSpace(m))
 			}
 		}
 
 		return nil
 	})
 	if walkErr != nil {
-		t.Fatalf("walk repository: %v", walkErr)
+		return []string{"walk failed: " + walkErr.Error()}, scanned
 	}
 
-	for _, f := range findings {
-		t.Errorf("private reference that an outside reader cannot resolve: %s", f)
-	}
+	return findings, scanned
 }
 
-// uniqueStrings returns the distinct values, so the positive control counts
-// kinds of reference rather than occurrences.
-func uniqueStrings(in []string) []string {
-	seen := make(map[string]bool, len(in))
+// assertPatternHasTeeth fails when the pattern stops matching the planted
+// references. A pattern that matches nothing reports a clean tree forever, so
+// every clean result in this file depends on this assertion passing.
+func assertPatternHasTeeth(t *testing.T) {
+	t.Helper()
 
-	var out []string
+	got := make(map[string]bool)
 
-	for _, s := range in {
-		if !seen[s] {
-			seen[s] = true
-			out = append(out, s)
-		}
+	for _, m := range privateRefPattern.FindAllString(plantedRefs, -1) {
+		got[strings.TrimLeft(m, " ")] = true
 	}
 
-	return out
-}
-
-// itoa avoids pulling strconv into a test that only needs a line number.
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
+	const want = 8
+	if len(got) != want {
+		t.Fatalf("pattern matched %d of %d planted references (%v); the check is broken, so a clean result means nothing", len(got), want, got)
 	}
-
-	var digits []byte
-
-	for n > 0 {
-		digits = append([]byte{byte('0' + n%10)}, digits...)
-		n /= 10
-	}
-
-	return string(digits)
 }
