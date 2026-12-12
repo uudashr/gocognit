@@ -1,7 +1,7 @@
 const Doc = `Find complex functions using cognitive complexity calculation.
 
 The gocognit analysis reports functions or methods whose cognitive complexity
-exceeds the specified limit.`
+exceeds the -over limit, except those marked //gocognit:ignore.`
 func (d Diagnostic) String() string
 func (pos DiagnosticPosition) String() string
 func (s Stat) String() string
