@@ -17,22 +17,10 @@ cd "$root"
 
 fixtures_dir="$root/testdata/fixtures"
 
-# Coverage is measured for the whole module, not per package: the refactor moves
-# code into internal/ packages, which keeps the module total meaningful while a
-# per-package root floor would measure a different statement set.
-#
-# The floor is the measured value minus a ONE POINT budget, deliberately. At the
-# measured 92.0% the tree has 613 statements with 564 covered, so a floor of
-# exactly 92.0 leaves zero slack: adding a single uncovered line (564/614 =
-# 91.86%) or losing cover for one statement (563/613 = 91.83%) trips the gate,
-# which turns an ordinary one-line change into an opaque coverage failure and
-# invites someone to just lower the number. The budget absorbs that noise while
-# still failing on a genuine regression (seven or more statements losing cover:
-# 6 lost gives 558/613 = 91.0% and passes, 7 gives 557/613 = 90.9% and fails).
-#
-# Policy: raise the floor when coverage grows materially; never lower it to make
-# a change pass.
-coverage_floor_module=91.0
+# Coverage is measured for the whole module, not per package: code moving into
+# internal/ keeps the module total meaningful, while a per-package floor would
+# measure a different statement set. The floor itself lives in
+# scripts/check-coverage.sh, which CI calls too, so the number has one home.
 
 # Exactly the goldens testdata/golden must contain: capture-cli-golden.sh writes
 # these eight artifacts from the frozen fixture tree.
@@ -156,11 +144,6 @@ compare_api() { diff -u "$1" "$2"; }
 # compare_file <expected> <actual>: unified diff of two golden files.
 compare_file() { diff -u "$1" "$2"; }
 
-# compare_coverage <got-percent> <floor-percent>: true when got >= floor.
-compare_coverage() {
-	awk -v got="$1" -v floor="$2" 'BEGIN { exit !(got + 0 >= floor + 0) }'
-}
-
 # tamper_remove_line <source> <pattern> <out> <expected-lines>: copy source to
 # out and drop the single line matching pattern. Returns non-zero unless the
 # copy really lost exactly one line, so a missing or empty source cannot be
@@ -212,21 +195,21 @@ check_tests() {
 check_coverage() {
 	section "module coverage"
 
-	local profile="$tmp_dir/cover.out"
-	if ! go test -count=1 -coverpkg=./... -coverprofile="$profile" ./... >"$tmp_dir/cover.log" 2>&1; then
+	local out status=0
+	out=$(bash "$script_dir/check-coverage.sh" 2>&1) || status=$?
+
+	case "$status" in
+	0)
+		pass "$out"
+		;;
+	1)
+		fail "$out"
+		;;
+	*)
 		fail "coverage: tests failed"
-		cat "$tmp_dir/cover.log"
-		return
-	fi
-
-	local total
-	total=$(go tool cover -func="$profile" | tail -1 | awk '{print $NF}' | tr -d '%')
-
-	if compare_coverage "$total" "$coverage_floor_module"; then
-		pass "module coverage: ${total}% >= ${coverage_floor_module}%"
-	else
-		fail "module coverage: ${total}% < ${coverage_floor_module}%"
-	fi
+		printf '%s\n' "$out"
+		;;
+	esac
 }
 
 # check_api asserts the snapshot's required fragments unconditionally (not only
@@ -539,11 +522,15 @@ check_self_test() {
 		pass "self-test: golden comparator detects a byte change"
 	fi
 
-	# The coverage comparison must be able to fail.
-	if compare_coverage "$coverage_floor_module" 100; then
-		fail "self-test: coverage comparator accepted a floor of 100"
+	# The coverage check must be able to fail on the floor, not only on a broken
+	# run: exit 1 means "below the floor", exit 2 would mean the tests failed.
+	local status=0
+	bash "$script_dir/check-coverage.sh" 100 >/dev/null 2>&1 || status=$?
+
+	if [ "$status" -eq 1 ]; then
+		pass "self-test: coverage check rejects a floor of 100"
 	else
-		pass "self-test: coverage comparator rejects a floor of 100"
+		fail "self-test: coverage check exited ${status}, want 1 (floor rejected)"
 	fi
 
 	# Goldens must be reproducible; two captures must agree byte for byte.
