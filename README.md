@@ -322,6 +322,10 @@ file-selection rules instead of parsing every `.go` file it finds:
 - **`vendor/` and directories whose names begin with `.` or `_` are skipped**,
   matching what Go's own `./...` pattern does. Functions from vendored packages
   and dot-directories therefore do not inflate a codebase's numbers.
+- **a declaration with no body is not scored.** An assembly or `//go:linkname`
+  stub has nothing to measure, so it neither appears in the report nor counts
+  towards `-avg`; counting it would report a function nobody can read and drag
+  the average down. This is the same rule `//gocognit:ignore` applies.
 
 A path you name **explicitly** is always analysed, whatever its constraints or
 location: `gocognit vendor/example.com/dep/dep.go` scores that file, and

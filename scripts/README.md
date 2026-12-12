@@ -32,7 +32,7 @@ Every construct the goldens must pin lives in the fixture module:
 | `loops.go`                 | `for`, range over ints, range over a func, labelled break/continue, `go func(){}()` |
 | `logic.go`                 | chained, mixed, and parenthesized `&&`/`\|\|`                |
 | `ignore.go`                | bare `//gocognit:ignore` vs a doc comment mentioning gocognit |
-| `stub.go`                  | body-less `func Stub()` (the `-avg` denominator)          |
+| `stub.go`                  | body-less `func Stub()`: not scored, so it neither appears nor counts towards `-avg` |
 | `buildtag_included.go` / `buildtag_excluded.go` | duplicated `BuildTag` under an exclusive *custom* build tag (`fixtures_buildtag`, never set): exactly one survives, and the pair keeps the file set GOOS-neutral |
 | `methodrec.go`            | cross-type mutual method recursion (`Alpha.Step`/`Beta.Step`) the syntactic resolver cannot see; exact mode scores both 2 instead of 1 and the syntactic run emits the `-exact-recursion` hint |
 | `x_test.go`                | `-test` / `-test=false`                                    |
