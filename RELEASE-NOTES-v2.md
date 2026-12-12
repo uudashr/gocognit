@@ -24,11 +24,44 @@ v1 symbols are gone:
 - `ScanComplexity`, `ScanComplexityWithRecursion`, `ScanResult` → `Complexity`
 - `RecursiveFuncs`, `PossibleMethodRecursion` → not public in v2
 
+## Command line changes
+
+No flag was added or removed, but four behaviours changed. All of them fix output
+that was wrong or misleading.
+
+**`-json` output is one JSON document.** With `-avg`, the average used to be
+appended to stdout after the closing `]`, so the stream was not parseable. The
+average is now written to stderr and stdout stays a single JSON array. Nothing
+else about the `-json` schema changed.
+
+**`-avg` reports `n/a` when nothing was scored**, instead of `NaN`. An empty path,
+or a path whose files declare no functions, has no mean to report.
+
+**File selection follows the compiler.** A directory walk now skips `vendor/`,
+`testdata/`, and directories whose names begin with `.` or `_`, and it honours
+`//go:build` constraints instead of parsing every `.go` file. Previously a
+function behind an excluded build tag could be counted twice, and vendored and
+fixture code counted as if it were yours. A path you name explicitly is still
+analysed whatever its constraints or location, so
+`gocognit testdata/fixtures` still works.
+
+Two consequences are worth knowing before upgrading:
+
+- numbers drop for repositories with vendored code or fixtures. On this project
+  itself, `gocognit .` used to report 107 of 234 functions from `testdata/`.
+- results now depend on the build context, as a build does: a `_windows.go` file is
+  skipped on Linux and analysed on Windows, and `//go:build cgo` follows whether
+  cgo is enabled. `-exact-recursion` already behaved this way.
+
+**`-avg` no longer counts declarations without a body.** Assembly and
+`//go:linkname` stubs have nothing to score, so they neither appear in the report
+nor enter the average. This is the same rule `//gocognit:ignore` applies.
+
 ## Unchanged
 
-The command line flags, the default text output, the `-f` template fields, the
-`-json` schema, the `ComplexityStats` accumulator signature, and the recursion
-scoring including `-exact-recursion`.
+The flags themselves, the text output format, the `-f` template fields, the `-json`
+schema, the `ComplexityStats` accumulator signature, and the recursion scoring
+including `-exact-recursion`.
 
 ## Caveat for multi-file callers
 
