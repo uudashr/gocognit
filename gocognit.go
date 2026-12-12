@@ -12,7 +12,8 @@ import (
 	"golang.org/x/tools/go/ast/inspector"
 )
 
-// Stat is statistic of the complexity.
+// Stat is the cognitive complexity of one function, with the position it was
+// found at and, when diagnostics are enabled, the increments that produced it.
 type Stat struct {
 	PkgName     string
 	FuncName    string
@@ -21,7 +22,8 @@ type Stat struct {
 	Diagnostics []Diagnostic `json:",omitempty"`
 }
 
-// Diagnostic contains information how the complexity increase.
+// Diagnostic is one increment in a function's score: what was counted, how
+// deeply it was nested, and where.
 type Diagnostic struct {
 	Inc     int
 	Nesting int `json:",omitempty"`
@@ -29,7 +31,8 @@ type Diagnostic struct {
 	Pos     DiagnosticPosition
 }
 
-// DiagnosticPosition is the position of the diagnostic.
+// DiagnosticPosition locates a Diagnostic, with the same fields as
+// token.Position.
 type DiagnosticPosition struct {
 	Offset int // offset, starting at 0
 	Line   int // line number, starting at 1
@@ -72,12 +75,15 @@ func (s Stat) String() string {
 	return fmt.Sprintf("%d %s %s %s", s.Complexity, s.PkgName, s.FuncName, s.Pos)
 }
 
-// ComplexityStats builds the complexity statistics.
+// ComplexityStats adds the functions of one file to stats and returns the
+// result. It accumulates, so passing the previous slice collects a whole package
+// one file at a time.
 func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat {
 	return ComplexityStatsWithDiagnostic(f, fset, stats, false)
 }
 
-// ComplexityStatsWithDiagnostic builds the complexity statistics with diagnostic.
+// ComplexityStatsWithDiagnostic is ComplexityStats that also records the
+// increments in Stat.Diagnostics when enableDiagnostics is true.
 func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Stat, enableDiagnostics bool) []Stat {
 	return appendStats(stats, cognitive.Stats([]*ast.File{f}, fset, nil, enableDiagnostics))
 }

@@ -647,6 +647,8 @@ func filterStatFilesForFile(stats []gocognit.Stat, absFile string) []gocognit.St
 // conversions in step.
 func appendCognitiveStats(stats []gocognit.Stat, internal []cognitive.Stat) []gocognit.Stat {
 	for _, stat := range internal {
+		// An empty result must stay an empty slice rather than nil: a template's
+		// {{if .Diagnostics}} depends on it, and JSON's omitempty is what hides it.
 		diagnostics := make([]gocognit.Diagnostic, 0, len(stat.Diagnostics))
 		for _, diagnostic := range stat.Diagnostics {
 			diagnostics = append(diagnostics, gocognit.Diagnostic{
