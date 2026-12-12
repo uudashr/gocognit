@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"testing"
 )
 
@@ -70,6 +71,7 @@ func TestRunSkipsVendorDotAndUnderscoreDirs(t *testing.T) {
 		"vendor/x/dep.go":     "package dep\n\nfunc Vendored() int { return 0 }\n",
 		".hidden/h.go":        "package hidden\n\nfunc Dotted() int { return 0 }\n",
 		"_skip/u.go":          "package skipped\n\nfunc Underscored() int { return 0 }\n",
+		"testdata/t.go":       "package fixtures\n\nfunc Fixture() int { return 0 }\n",
 		"nested/deep/deep.go": "package deep\n\nfunc Nested() int { return 0 }\n",
 		"nested/_skip/bad.go": "package bad\n\nfunc DeepUnderscored() int { return 0 }\n",
 	})
@@ -86,6 +88,7 @@ func TestRunExplicitPathBeatsDirectorySkip(t *testing.T) {
 		"vendor/x/dep.go": "package dep\n\nfunc Vendored() int { return 0 }\n",
 		".hidden/h.go":    "package hidden\n\nfunc Dotted() int { return 0 }\n",
 		"_skip/u.go":      "package skipped\n\nfunc Underscored() int { return 0 }\n",
+		"testdata/t.go":   "package fixtures\n\nfunc Fixture() int { return 0 }\n",
 	})
 
 	cases := []struct {
@@ -95,6 +98,7 @@ func TestRunExplicitPathBeatsDirectorySkip(t *testing.T) {
 		{path: "vendor/x/dep.go", want: []string{"Vendored"}},
 		{path: ".hidden/h.go", want: []string{"Dotted"}},
 		{path: "_skip/u.go", want: []string{"Underscored"}},
+		{path: "testdata/t.go", want: []string{"Fixture"}},
 	}
 
 	for _, tt := range cases {
@@ -173,5 +177,48 @@ func TestRunBodylessDeclarationIsNotScored(t *testing.T) {
 
 	if got := nonEmptyLines(out); len(got) != 2 || got[1] != "Average: 2" {
 		t.Errorf("report = %v, want a single stat and \"Average: 2\" (the stub must not halve it)", got)
+	}
+}
+
+// TestRunBrokenFileInTestdataDoesNotAbort is the scenario that motivated D6 and
+// PR #49: a repository whose testdata holds Go files that do not parse (parser,
+// linter and codegen fixtures routinely do). Because testdata is not part of the
+// build, the run must still report the real code and exit 0.
+func TestRunBrokenFileInTestdataDoesNotAbort(t *testing.T) {
+	root := writeGoTree(t, map[string]string{
+		"real.go":              "package p\n\nfunc Real(n int) int {\n\tif n > 0 {\n\t\treturn 1\n\t}\n\n\treturn 0\n}\n",
+		"testdata/bad.go":      "package fixtures\n\nfunc Broken( {\n",
+		"testdata/nested/x.go": "package nested\n\nfunc Nested( {\n",
+	})
+
+	assertFuncNames(t, runFuncNames(t, root), []string{"Real"})
+
+	// A broken fixture must not turn a clean run into a failure.
+	if _, stderr, code := runCLI(t, "-over", "-1", root); code != 0 {
+		t.Errorf("exit code = %d, want 0: testdata is not part of the build\nstderr: %s", code, stderr)
+	}
+
+	// The same tree with -exact-recursion must agree.
+	if _, stderr, code := runCLI(t, "-over", "-1", "-exact-recursion", root); code != 0 {
+		t.Errorf("-exact-recursion exit code = %d, want 0\nstderr: %s", code, stderr)
+	}
+}
+
+// TestRunBrokenSourceFileStillFails is the counterpart the maintainer insisted
+// on: skipping testdata must not be mistaken for tolerating errors. A file that
+// IS part of the build and does not parse has to fail, loudly, with exit 1.
+func TestRunBrokenSourceFileStillFails(t *testing.T) {
+	root := writeGoTree(t, map[string]string{
+		"good.go":   "package p\n\nfunc Good() int { return 0 }\n",
+		"broken.go": "package p\n\nfunc Broken( {\n",
+	})
+
+	_, stderr, code := runCLI(t, "-over", "-1", root)
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1: a broken source file must not be tolerated", code)
+	}
+
+	if !strings.Contains(stderr, "expected") {
+		t.Errorf("stderr = %q, want the parse error", stderr)
 	}
 }
