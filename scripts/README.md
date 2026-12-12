@@ -168,6 +168,7 @@ that cannot fail turns the gate into a no-op.
 
 `golangci-lint` carries three checks that used to be separate steps: the linters,
 the `go vet` passes and the formatters (`gofumpt` and `goimports`). It is
-configured by `.golangci.yml`, which writes only non-default settings. Because a
-machine without the tool would silently lose all three, its absence fails the
-gate rather than skipping it.
+configured by `.golangci.yml`, which pins the linter set explicitly — `default:
+none` plus the five names — so a linter added to golangci-lint's own standard set
+cannot change this gate without an edit here. Because a machine without the tool
+would silently lose all three, its absence fails the gate rather than skipping it.
