@@ -105,9 +105,13 @@ func TestRunOverWithTop(t *testing.T) {
 // TestRunJSON covers -json: the report is one JSON array of statistics with the
 // documented fields, and the exit code contract is unchanged.
 func TestRunJSON(t *testing.T) {
-	stdout, _, code := runCLI(t, "-over", "0", "-json", fixturesDir())
+	stdout, stderr, code := runCLI(t, "-over", "0", "-json", fixturesDir())
 	if code != 0 {
 		t.Errorf("exit code = %d, want 0", code)
+	}
+
+	if stderr != "" {
+		t.Errorf("stderr = %q, want nothing: -json alone writes only the report", stderr)
 	}
 
 	var stats []gocognit.Stat
@@ -359,6 +363,44 @@ func TestRunAverage(t *testing.T) {
 
 	if strings.Contains(stdout, "NaN") {
 		t.Errorf("-avg report contains NaN:\n%s", stdout)
+	}
+}
+
+// TestRunAverageJSONKeepsStdoutParseable pins T7e: -json must leave stdout as one
+// valid JSON document, so -avg moves its human-readable line to stderr. The value
+// is unchanged and the report array is untouched; only the stream changes,
+// because a consumer piping stdout into a JSON parser must never meet
+// "Average: ..." after the closing bracket.
+func TestRunAverageJSONKeepsStdoutParseable(t *testing.T) {
+	// -over -1 is the only setting that reports the zero-complexity functions
+	// the default report omits, so the JSON array's length matches the
+	// denominator -avg uses over the unfiltered statistics (see T7g).
+	stdout, stderr, code := runCLI(t, "-over", "-1", "-json", "-avg", fixturesDir())
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	var stats []gocognit.Stat
+	if err := json.Unmarshal([]byte(stdout), &stats); err != nil {
+		t.Fatalf("stdout is not one valid JSON document: %v\nstdout:\n%s", err, stdout)
+	}
+
+	if len(stats) == 0 {
+		t.Fatal("the fixture report is empty, so the average cannot be checked")
+	}
+
+	if strings.Contains(stdout, "Average") {
+		t.Errorf("stdout contains the average, so it is not pure JSON:\n%s", stdout)
+	}
+
+	total := 0
+	for _, stat := range stats {
+		total += stat.Complexity
+	}
+
+	want := fmt.Sprintf("Average: %.3g", float64(total)/float64(len(stats)))
+	if !strings.Contains(stderr, want) {
+		t.Errorf("stderr = %q, want it to contain %q", stderr, want)
 	}
 }
 

@@ -11,7 +11,9 @@
 //	                  and return exit code 1 if the output is non-empty
 //	-top N            show the top N most complex functions only
 //	-avg              show the average complexity over all functions,
-//	                  not depending on whether -over or -top are set
+//	                  not depending on whether -over or -top are set;
+//	                  with -json the average goes to stderr so stdout stays
+//	                  one valid JSON document
 //	-test             whether test files are included (default true)
 //	-json             encode the output as JSON
 //	-d                include the per-function diagnostics in each Stat; they are
@@ -89,7 +91,9 @@ Flags:
                     and return exit code 1 if the output is non-empty
   -top N            show the top N most complex functions only
   -avg              show the average complexity over all functions,
-                    not depending on whether -over or -top are set
+                    not depending on whether -over or -top are set;
+                    with -json the average goes to stderr so stdout stays
+                    one valid JSON document
   -test             whether test files are included (default true)
   -json             encode the output as JSON
   -d                include the per-function diagnostics in each Stat; they are
@@ -209,6 +213,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 	r := &runner{
 		stdout: stdout,
+		stderr: stderr,
 		log:    log.New(stderr, logPrefix, 0),
 		opts:   opts,
 	}
@@ -221,6 +226,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 // is what makes two in-process runs behave like two process runs.
 type runner struct {
 	stdout io.Writer
+	stderr io.Writer
 	log    *log.Logger
 	opts   cliOptions
 }
@@ -268,7 +274,15 @@ func (r *runner) execute(paths []string) int {
 	}
 
 	if r.opts.avg {
-		showAverage(r.stdout, stats)
+		// With -json, stdout must stay a single valid JSON document, so the
+		// human-readable average joins the other notes on stderr. Without it,
+		// all output is human-readable and the report keeps one stream.
+		avgOut := r.stdout
+		if r.opts.jsonEncode {
+			avgOut = r.stderr
+		}
+
+		showAverage(avgOut, stats)
 	}
 
 	if r.opts.over > 0 && written > 0 {
