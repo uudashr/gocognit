@@ -295,6 +295,19 @@ func (r *runner) execute(paths []string) int {
 
 func (r *runner) analyzePath(path string) ([]gocognit.Stat, error) {
 	if r.opts.exactRecursion {
+		// A named file is checked for existence before the loader is asked about
+		// it. The loader reports a missing file as "no packages load", which
+		// would leave the command exiting 0 having analysed nothing; opening it
+		// yields the same *os.PathError text the parser path produces.
+		if !isDir(path) {
+			f, err := os.Open(path)
+			if err != nil {
+				return nil, err
+			}
+
+			_ = f.Close()
+		}
+
 		stats, err := r.analyzeExactRecursionPath(path)
 		if err == nil {
 			return stats, nil
@@ -405,6 +418,14 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 	}
 
 	if len(pkgs) == 0 {
+		// A file= pattern yields no packages when the named file is excluded, by
+		// its own build constraints or by -test=false. Nothing loaded means
+		// nothing to score, and saying so is the difference between "clean" and
+		// "never looked at".
+		if isFile {
+			r.warnNotInBuild(path)
+		}
+
 		return nil, nil
 	}
 
@@ -439,6 +460,14 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 	}
 
 	return filterStatFiles(dedupeStats(stats), absPath, isFile), nil
+}
+
+// warnNotInBuild explains a named file that produced no statistics because it was
+// not loaded: its build constraints excluded it, or -test=false excluded a test
+// file. A directory argument never reaches here, since excluding files is the
+// point of the walk.
+func (r *runner) warnNotInBuild(path string) {
+	r.log.Printf("%s: excluded by build constraints or -test, nothing to report", path)
 }
 
 // packageWithinTarget reports whether pkg owns a file inside the requested

@@ -58,7 +58,8 @@ Two consequences are worth knowing before upgrading:
 
 One exception to the explicit-path rule: it holds in the default mode. With
 `-exact-recursion` the type checker decides which files exist, so naming a file
-that its own build constraints exclude reports nothing.
+that its own build constraints exclude reports nothing — and now says so, instead
+of exiting silently. A named file that does not exist is an error in both modes.
 
 **`-avg` no longer counts declarations without a body.** Assembly and
 `//go:linkname` stubs have nothing to score, so they neither appear in the report

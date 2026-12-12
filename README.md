@@ -330,6 +330,10 @@ location: `gocognit vendor/example.com/dep/dep.go` scores that file,
 `gocognit testdata/fixtures` scores the fixtures, and `gocognit ./...` does not
 pick either up on its own.
 
+The one exception is `-exact-recursion`, where the type checker decides which
+files exist: naming a file that its own build constraints exclude reports nothing
+and says so. A named file that does not exist is an error in both modes.
+
 ### Conformance to the specification
 
 gocognit implements the SonarSource *Cognitive Complexity* whitepaper (G. Ann
