@@ -25,10 +25,10 @@ type Stat struct {
 	Diagnostics []Diagnostic
 }
 
-// resolveDiagnostics resolves the walk's increments against fset. The result is
-// non-nil even when there are no increments: the public Stat.Diagnostics keeps
-// that property, so a template's {{if .Diagnostics}} sees an empty slice rather
-// than nil, and only JSON's omitempty hides the field.
+// resolveDiagnostics resolves the walk's increments against fset. The slice is
+// non-nil even when empty, which keeps the two conversions of these statistics
+// identical as Go values; templates and JSON cannot tell nil from empty, since
+// {{if}} is length-based and omitempty drops both.
 func resolveDiagnostics(fset *token.FileSet, diags []PosDiagnostic) []Diagnostic {
 	out := make([]Diagnostic, 0, len(diags))
 

@@ -647,6 +647,10 @@ func filterStatFilesForFile(stats []gocognit.Stat, absFile string) []gocognit.St
 // conversions in step.
 func appendCognitiveStats(stats []gocognit.Stat, internal []cognitive.Stat) []gocognit.Stat {
 	for _, stat := range internal {
+		// An empty result must stay an empty slice rather than nil, so this
+		// conversion produces the same Go value as the root package's; the test
+		// compares them with reflection. Templates and JSON cannot tell the two
+		// apart.
 		diagnostics := make([]gocognit.Diagnostic, 0, len(stat.Diagnostics))
 		for _, diagnostic := range stat.Diagnostics {
 			diagnostics = append(diagnostics, gocognit.Diagnostic{
