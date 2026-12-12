@@ -13,8 +13,8 @@ import (
 
 // TestDiagnosticPositionString pins how a diagnostic position renders: an
 // unset position renders as "-", a position with only a line renders as the
-// line, and a column adds a ":N" suffix. isValid is unexported, so its
-// boundaries are pinned through the rendering they produce.
+// line, and a column adds a ":N" suffix. The boundary between set and unset is
+// decided by the line number, so it is pinned through the rendering it produces.
 func TestDiagnosticPositionString(t *testing.T) {
 	tests := []struct {
 		name string

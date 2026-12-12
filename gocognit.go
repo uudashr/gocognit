@@ -41,20 +41,13 @@ type DiagnosticPosition struct {
 	Column int // column number, starting at 1 (byte count)
 }
 
-func (pos DiagnosticPosition) isValid() bool {
-	return pos.Line > 0
-}
-
 // String renders the position as "line" or "line:column", and as "-" when it
 // has none.
 func (pos DiagnosticPosition) String() string {
 	var s string
-	if pos.isValid() {
-		if s != "" {
-			s += ":"
-		}
+	if pos.Line > 0 {
+		s = strconv.Itoa(pos.Line)
 
-		s += strconv.Itoa(pos.Line)
 		if pos.Column != 0 {
 			s += fmt.Sprintf(":%d", pos.Column)
 		}
@@ -152,10 +145,10 @@ func Complexity(fn *ast.FuncDecl) int {
 }
 
 // Doc is the analyzer's documentation string, shown by analysis drivers.
-const Doc = `Find complex function using cognitive complexity calculation.
+const Doc = `Find complex functions using cognitive complexity calculation.
 
-The gocognit analysis reports functions or methods which the complexity is over 
-than the specified limit.`
+The gocognit analysis reports functions or methods whose cognitive complexity
+exceeds the -over limit, except those marked //gocognit:ignore.`
 
 // Analyzer reports a diagnostic for every function or method whose complexity
 // exceeds the -over limit, except those marked //gocognit:ignore.

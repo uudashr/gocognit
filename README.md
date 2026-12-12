@@ -214,7 +214,7 @@ identical.
 
 - `Complexity`, `ComplexityStats`, `ComplexityStatsWithDiagnostic`
 - `Stat`, `Diagnostic`, `DiagnosticPosition`, and their `String()` methods
-- `Analyzer` and `Doc`
+- `Analyzer` and `Doc` (the `Doc` symbol; its text was corrected in v2)
 - the command line flags, the default text output, the `-f` template fields, and
   the `-json` schema
 - the recursion scoring, including the `-exact-recursion` mode
