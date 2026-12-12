@@ -222,3 +222,71 @@ func TestRunBrokenSourceFileStillFails(t *testing.T) {
 		t.Errorf("stderr = %q, want the parse error", stderr)
 	}
 }
+
+// writeGoModule builds a temp module, so -exact-recursion has a package for the
+// type checker to load. Without a go.mod the loader fails and the command falls
+// back to the syntactic path, which would hide what these tests check.
+func writeGoModule(t *testing.T, files map[string]string) string {
+	t.Helper()
+
+	all := map[string]string{"go.mod": "module example.com/m\n\ngo 1.21\n"}
+	for name, content := range files {
+		all[name] = content
+	}
+
+	return writeGoTree(t, all)
+}
+
+// TestRunExactRecursionMissingFileFails pins that a named file must exist before
+// the type checker is asked about it. The loader reports a missing file as "no
+// packages load", which used to leave the command exiting 0 having analysed
+// nothing — a CI job would pass while measuring zero files.
+func TestRunExactRecursionMissingFileFails(t *testing.T) {
+	root := writeGoModule(t, map[string]string{
+		"plain.go": "package m\n\nfunc Plain() int { return 0 }\n",
+	})
+
+	_, stderr, code := runCLI(t, "-exact-recursion", filepath.Join(root, "does-not-exist.go"))
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1: a named file that does not exist must not pass", code)
+	}
+
+	if !strings.Contains(stderr, "no such file or directory") {
+		t.Errorf("stderr = %q, want the underlying file error", stderr)
+	}
+}
+
+// TestRunExactRecursionWarnsWhenFileNotInBuild pins the other silence: a named
+// file that exists but whose own build constraints exclude it. Reporting nothing
+// and exiting 0 is indistinguishable from a clean file, so the command says so.
+// A directory walk must stay quiet, because excluding files is the point of it.
+func TestRunExactRecursionWarnsWhenFileNotInBuild(t *testing.T) {
+	root := writeGoModule(t, map[string]string{
+		"plain.go":  "package m\n\nfunc Plain() int { return 0 }\n",
+		"tagged.go": "//go:build fixtures_never_set\n\npackage m\n\nfunc Tagged() int { return 0 }\n",
+	})
+
+	stdout, stderr, code := runCLI(t, "-over", "-1", "-exact-recursion", "-f", "{{.FuncName}}", filepath.Join(root, "tagged.go"))
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	if strings.TrimSpace(stdout) != "" {
+		t.Errorf("stdout = %q, want nothing: the file is not part of the build", stdout)
+	}
+
+	if !strings.Contains(stderr, "not part of the build") {
+		t.Errorf("stderr = %q, want the not-in-build warning", stderr)
+	}
+
+	// The same directory, walked: the excluded file is expected there, so no
+	// warning may be printed.
+	_, dirStderr, code := runCLI(t, "-over", "-1", "-exact-recursion", root)
+	if code != 0 {
+		t.Fatalf("directory exit code = %d, want 0", code)
+	}
+
+	if strings.Contains(dirStderr, "not part of the build") {
+		t.Errorf("directory stderr = %q, want no not-in-build warning for a walk", dirStderr)
+	}
+}

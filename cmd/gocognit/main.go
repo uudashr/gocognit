@@ -295,6 +295,19 @@ func (r *runner) execute(paths []string) int {
 
 func (r *runner) analyzePath(path string) ([]gocognit.Stat, error) {
 	if r.opts.exactRecursion {
+		// A named file is checked for existence before the loader is asked about
+		// it. The loader reports a missing file as "no packages load", which
+		// would leave the command exiting 0 having analysed nothing; opening it
+		// yields the same *os.PathError text the parser path produces.
+		if !isDir(path) {
+			f, err := os.Open(path)
+			if err != nil {
+				return nil, err
+			}
+
+			_ = f.Close()
+		}
+
 		stats, err := r.analyzeExactRecursionPath(path)
 		if err == nil {
 			return stats, nil
@@ -405,6 +418,10 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 	}
 
 	if len(pkgs) == 0 {
+		if isFile {
+			r.warnNotInBuild(path)
+		}
+
 		return nil, nil
 	}
 
@@ -412,11 +429,16 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		stats     []gocognit.Stat
 		usable    bool
 		hadErrors bool
+		inBuild   bool
 	)
 
 	for _, pkg := range pkgs {
 		if len(pkg.Errors) > 0 {
 			hadErrors = true
+		}
+
+		if isFile && packageWithinTarget(pkg, absPath, true) {
+			inBuild = true
 		}
 
 		// Skip packages without full type information, dependency packages,
@@ -438,7 +460,21 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		r.log.Printf("warning: %s: some packages have type errors, results may be incomplete", path)
 	}
 
+	// A named file that no loaded package owns is not part of the build: its own
+	// constraints excluded it. Say so, because reporting nothing and exiting 0 is
+	// indistinguishable from a clean file. A directory argument is not warned
+	// about, since excluding files is the point of the walk.
+	if isFile && !inBuild {
+		r.warnNotInBuild(path)
+	}
+
 	return filterStatFiles(dedupeStats(stats), absPath, isFile), nil
+}
+
+// warnNotInBuild explains a named file that produced no statistics because the
+// build does not include it.
+func (r *runner) warnNotInBuild(path string) {
+	r.log.Printf("%s: not part of the build, nothing to report", path)
 }
 
 // packageWithinTarget reports whether pkg owns a file inside the requested
