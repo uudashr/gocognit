@@ -438,9 +438,8 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 			hadErrors = true
 		}
 
-		// Skip packages without full type information, dependency packages,
-		// and the generated test-main package (whose only file lives in the
-		// build cache, outside the requested path).
+		// Skip a package with no type information, and any that the target does
+		// not own.
 		if pkg.TypesInfo == nil || pkg.Types == nil || !packageWithinTarget(pkg, tgt) {
 			continue
 		}
@@ -641,17 +640,11 @@ func filterStatFilesForFile(stats []gocognit.Stat, absFile string) []gocognit.St
 	return out
 }
 
-// appendCognitiveStats converts internal statistics to the public form and
-// appends them to stats. The command converts on its own, calling
-// internal/cognitive directly, so the package-aware and diagnostic paths use
-// the internal results without going through the root package's single-file
-// API. The public types are real types in the root package rather than aliases
-// of the internal ones, so the two conversions are deliberately separate and
-// pinned together by TestAppendCognitiveStatsMatchesRootPackage.
-//
-// Why real types instead of aliases: an alias would move the public types'
-// String methods into internal/cognitive, so `go doc` would stop documenting
-// them for external users.
+// appendCognitiveStats converts internal statistics to the public form. The
+// command converts on its own rather than importing the root package's helper,
+// because it reaches internal/cognitive directly for the package-aware and
+// diagnostic paths; TestAppendCognitiveStatsMatchesRootPackage keeps the two
+// conversions in step.
 func appendCognitiveStats(stats []gocognit.Stat, internal []cognitive.Stat) []gocognit.Stat {
 	for _, stat := range internal {
 		diagnostics := make([]gocognit.Diagnostic, 0, len(stat.Diagnostics))
