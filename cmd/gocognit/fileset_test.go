@@ -1,0 +1,154 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"sort"
+	"testing"
+)
+
+// writeGoTree writes src under a fresh temp dir and returns its root. Keys are
+// slash-separated paths relative to the root, so a test can build the directory
+// shapes the walker has to judge (vendor/, dot-dirs, build-tagged files).
+func writeGoTree(t *testing.T, files map[string]string) string {
+	t.Helper()
+
+	dir := t.TempDir()
+
+	for name, src := range files {
+		path := filepath.Join(dir, filepath.FromSlash(name))
+
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatalf("mkdir for %s: %v", name, err)
+		}
+
+		if err := os.WriteFile(path, []byte(src), 0o600); err != nil {
+			t.Fatalf("write %s: %v", name, err)
+		}
+	}
+
+	return dir
+}
+
+// runFuncNames runs the CLI with a function-name template and returns the
+// reported names sorted, so a test can compare whole sets. -over -1 reports
+// every statistic, including zero-complexity ones.
+func runFuncNames(t *testing.T, args ...string) []string {
+	t.Helper()
+
+	out, stderr, code := runCLI(t, append([]string{"-over", "-1", "-f", "{{.FuncName}}"}, args...)...)
+	if code != 0 {
+		t.Fatalf("exit code = %d, stderr = %q", code, stderr)
+	}
+
+	names := nonEmptyLines(out)
+	sort.Strings(names)
+
+	return names
+}
+
+func assertFuncNames(t *testing.T, got, want []string) {
+	t.Helper()
+
+	if len(got) != len(want) {
+		t.Fatalf("reported functions = %v, want %v", got, want)
+	}
+
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("reported functions = %v, want %v", got, want)
+		}
+	}
+}
+
+// TestRunSkipsVendorDotAndUnderscoreDirs pins the directory-walk rule: vendor/
+// holds third-party code and Go's own ./... ignores names beginning with "." or
+// "_", so gocognit must not score functions from any of them.
+func TestRunSkipsVendorDotAndUnderscoreDirs(t *testing.T) {
+	root := writeGoTree(t, map[string]string{
+		"normal.go":           "package p\n\nfunc Normal(n int) int {\n\tif n > 0 {\n\t\treturn 1\n\t}\n\n\treturn 0\n}\n",
+		"vendor/x/dep.go":     "package dep\n\nfunc Vendored() int { return 0 }\n",
+		".hidden/h.go":        "package hidden\n\nfunc Dotted() int { return 0 }\n",
+		"_skip/u.go":          "package skipped\n\nfunc Underscored() int { return 0 }\n",
+		"nested/deep/deep.go": "package deep\n\nfunc Nested() int { return 0 }\n",
+		"nested/_skip/bad.go": "package bad\n\nfunc DeepUnderscored() int { return 0 }\n",
+	})
+
+	assertFuncNames(t, runFuncNames(t, root), []string{"Nested", "Normal"})
+}
+
+// TestRunExplicitPathBeatsDirectorySkip pins the other half of the rule: the
+// skips apply to what the walk discovers, not to what the user names. Naming a
+// vendored, dot-directory or underscore-path file must still score it, otherwise
+// there is no way to inspect such code deliberately.
+func TestRunExplicitPathBeatsDirectorySkip(t *testing.T) {
+	root := writeGoTree(t, map[string]string{
+		"vendor/x/dep.go": "package dep\n\nfunc Vendored() int { return 0 }\n",
+		".hidden/h.go":    "package hidden\n\nfunc Dotted() int { return 0 }\n",
+		"_skip/u.go":      "package skipped\n\nfunc Underscored() int { return 0 }\n",
+	})
+
+	cases := []struct {
+		path string
+		want []string
+	}{
+		{path: "vendor/x/dep.go", want: []string{"Vendored"}},
+		{path: ".hidden/h.go", want: []string{"Dotted"}},
+		{path: "_skip/u.go", want: []string{"Underscored"}},
+	}
+
+	for _, tt := range cases {
+		t.Run(tt.path, func(t *testing.T) {
+			assertFuncNames(t, runFuncNames(t, filepath.Join(root, filepath.FromSlash(tt.path))), tt.want)
+		})
+	}
+
+	// Naming the skipped directory itself must work too, not just a file in it.
+	assertFuncNames(t, runFuncNames(t, filepath.Join(root, "_skip")), []string{"Underscored"})
+}
+
+// TestRunHonoursBuildConstraints pins that a file excluded by its //go:build
+// line is not scored by a directory walk, while naming it explicitly still
+// scores it. The constraint is a custom tag, so the result does not depend on
+// the host's GOOS.
+func TestRunHonoursBuildConstraints(t *testing.T) {
+	root := writeGoTree(t, map[string]string{
+		"always.go": "package p\n\nfunc Always() int { return 0 }\n",
+		"tagged.go": "//go:build fixtures_never_set\n\npackage p\n\nfunc Tagged() int { return 0 }\n",
+	})
+
+	assertFuncNames(t, runFuncNames(t, root), []string{"Always"})
+	assertFuncNames(t, runFuncNames(t, filepath.Join(root, "tagged.go")), []string{"Tagged"})
+}
+
+// TestRunMalformedBuildConstraintFailsOpen pins the error path of
+// matchesBuildContext: when the constraint cannot be parsed MatchFile reports an
+// error, and the file is analysed anyway. Reporting a file is better than
+// dropping it silently because its header is unparsable.
+func TestRunMalformedBuildConstraintFailsOpen(t *testing.T) {
+	root := writeGoTree(t, map[string]string{
+		"bad.go": "//go:build (((\n\npackage p\n\nfunc Bad() int { return 0 }\n",
+	})
+
+	assertFuncNames(t, runFuncNames(t, root), []string{"Bad"})
+}
+
+// TestRunExcludedSiblingIsNotRecursionContext pins that the build-context filter
+// also applies to the sibling files read as recursion context. A and B call each
+// other, but B lives in a build-excluded file, so A is not part of a cycle and
+// must not receive the recursion increment: 1 from its single if, not 2.
+func TestRunExcludedSiblingIsNotRecursionContext(t *testing.T) {
+	root := writeGoTree(t, map[string]string{
+		"a.go": "package p\n\nfunc A(n int) int {\n\tif n > 0 {\n\t\treturn B(n - 1)\n\t}\n\n\treturn 0\n}\n",
+		"b.go": "//go:build fixtures_never_set\n\npackage p\n\nfunc B(n int) int {\n\tif n > 0 {\n\t\treturn A(n - 1)\n\t}\n\n\treturn 0\n}\n",
+	})
+
+	out, stderr, code := runCLI(t, "-over", "-1", "-f", "{{.FuncName}}={{.Complexity}}", filepath.Join(root, "a.go"))
+	if code != 0 {
+		t.Fatalf("exit code = %d, stderr = %q", code, stderr)
+	}
+
+	if got := nonEmptyLines(out); len(got) != 1 || got[0] != "A=1" {
+		t.Errorf("single-file report = %v, want [A=1]: an excluded sibling must not form a recursion cycle", got)
+	}
+}

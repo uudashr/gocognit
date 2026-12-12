@@ -63,6 +63,7 @@ import (
 	"flag"
 	"fmt"
 	"go/ast"
+	"go/build"
 	"go/parser"
 	"go/token"
 	"io"
@@ -334,6 +335,36 @@ func isDir(filename string) bool {
 	return err == nil && fi.IsDir()
 }
 
+// skipDir reports whether a directory met during a directory walk is left out.
+// vendor/ holds third-party code, and Go's own ./... pattern ignores names
+// starting with "." or "_", so the walk matches that convention. Only walked
+// directories are affected: a path the user names explicitly (gocognit
+// ./vendor/dep) is always analysed.
+func skipDir(name string) bool {
+	return name == "vendor" || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_")
+}
+
+// matchesBuildContext reports whether the file belongs to the build under the
+// host's build context, so //go:build constraints are honoured instead of every
+// .go file being parsed. This is what the compiler does, and what
+// -exact-recursion already did, so the two modes agree on the file set.
+//
+// The context is the host's: a _windows.go file is skipped on darwin and
+// analysed on windows, and //go:build cgo follows whether cgo is enabled. That
+// is the compiler's own rule, and it is why a result may differ between
+// machines even though the sources are identical.
+//
+// An error means the constraints could not be evaluated; the file is then
+// analysed, because reporting a file is better than dropping it silently.
+func matchesBuildContext(path string) bool {
+	ok, err := build.Default.MatchFile(filepath.Dir(path), filepath.Base(path))
+	if err != nil {
+		return true
+	}
+
+	return ok
+}
+
 // exactRecursionLoadMode is what go/packages needs to hand out a usable types.Info.
 // NeedImports and NeedDeps matter: without them, loading a package that imports
 // anything fails with `package "fmt" without types was imported`.
@@ -542,6 +573,12 @@ func (r *runner) packageSiblings(fname, absTarget string) []string {
 			continue
 		}
 
+		// A sibling is implicit recursion context, not a path the user named,
+		// so it follows the compiler's file set the way the directory walk does.
+		if !matchesBuildContext(path) {
+			continue
+		}
+
 		paths = append(paths, path)
 	}
 
@@ -614,6 +651,10 @@ func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat) ([]gocognit.S
 		}
 
 		if info.IsDir() {
+			if path != dirname && skipDir(info.Name()) {
+				return filepath.SkipDir
+			}
+
 			return nil
 		}
 
@@ -622,6 +663,10 @@ func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat) ([]gocognit.S
 		}
 
 		if !r.opts.includeTests && strings.HasSuffix(path, "_test.go") {
+			return nil
+		}
+
+		if !matchesBuildContext(path) {
 			return nil
 		}
 
@@ -768,6 +813,24 @@ type byComplexity []gocognit.Stat
 
 func (s byComplexity) Len() int      { return len(s) }
 func (s byComplexity) Swap(i, j int) { s[i], s[j] = s[j], s[i] }
+
+// Less orders by descending complexity and breaks ties by source position, so
+// the order is total: two statistics never compare both ways, which is what
+// sort.Interface requires. The previous ">=" made Less(i, j) and Less(j, i)
+// both true for equal complexities and left equal scores in an order that
+// depended on the input, so removing a function could reshuffle unrelated ones.
 func (s byComplexity) Less(i, j int) bool {
-	return s[i].Complexity >= s[j].Complexity
+	if s[i].Complexity != s[j].Complexity {
+		return s[i].Complexity > s[j].Complexity
+	}
+
+	if s[i].Pos.Filename != s[j].Pos.Filename {
+		return s[i].Pos.Filename < s[j].Pos.Filename
+	}
+
+	if s[i].Pos.Line != s[j].Pos.Line {
+		return s[i].Pos.Line < s[j].Pos.Line
+	}
+
+	return s[i].Pos.Column < s[j].Pos.Column
 }

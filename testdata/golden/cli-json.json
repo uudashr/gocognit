@@ -45,67 +45,12 @@
     },
     {
         "PkgName": "fixtures",
-        "FuncName": "MutualA",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<FIXTURES>/recursion.go",
-            "Offset": 205,
-            "Line": 13,
-            "Column": 1
-        }
-    },
-    {
-        "PkgName": "fixtures",
-        "FuncName": "(*Counter).Step",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<FIXTURES>/recursion.go",
-            "Offset": 553,
-            "Line": 36,
-            "Column": 1
-        }
-    },
-    {
-        "PkgName": "fixtures",
-        "FuncName": "SelfRecursive",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<FIXTURES>/recursion.go",
-            "Offset": 58,
-            "Line": 4,
-            "Column": 1
-        }
-    },
-    {
-        "PkgName": "fixtures",
-        "FuncName": "MutualB",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<FIXTURES>/recursion.go",
-            "Offset": 324,
-            "Line": 22,
-            "Column": 1
-        }
-    },
-    {
-        "PkgName": "fixtures",
         "FuncName": "Chained",
         "Complexity": 2,
         "Pos": {
             "Filename": "<FIXTURES>/logic.go",
             "Offset": 74,
             "Line": 4,
-            "Column": 1
-        }
-    },
-    {
-        "PkgName": "fixtures",
-        "FuncName": "GenericRecursive",
-        "Complexity": 2,
-        "Pos": {
-            "Filename": "<FIXTURES>/recursion.go",
-            "Offset": 711,
-            "Line": 47,
             "Column": 1
         }
     },
@@ -122,12 +67,56 @@
     },
     {
         "PkgName": "fixtures",
-        "FuncName": "TypeSwitchInit",
-        "Complexity": 1,
+        "FuncName": "SelfRecursive",
+        "Complexity": 2,
         "Pos": {
-            "Filename": "<FIXTURES>/switch.go",
-            "Offset": 411,
-            "Line": 27,
+            "Filename": "<FIXTURES>/recursion.go",
+            "Offset": 58,
+            "Line": 4,
+            "Column": 1
+        }
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "MutualA",
+        "Complexity": 2,
+        "Pos": {
+            "Filename": "<FIXTURES>/recursion.go",
+            "Offset": 205,
+            "Line": 13,
+            "Column": 1
+        }
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "MutualB",
+        "Complexity": 2,
+        "Pos": {
+            "Filename": "<FIXTURES>/recursion.go",
+            "Offset": 324,
+            "Line": 22,
+            "Column": 1
+        }
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "(*Counter).Step",
+        "Complexity": 2,
+        "Pos": {
+            "Filename": "<FIXTURES>/recursion.go",
+            "Offset": 553,
+            "Line": 36,
+            "Column": 1
+        }
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "GenericRecursive",
+        "Complexity": 2,
+        "Pos": {
+            "Filename": "<FIXTURES>/recursion.go",
+            "Offset": 711,
+            "Line": 47,
             "Column": 1
         }
     },
@@ -138,39 +127,6 @@
         "Pos": {
             "Filename": "<FIXTURES>/buildtag_excluded.go",
             "Offset": 199,
-            "Line": 7,
-            "Column": 1
-        }
-    },
-    {
-        "PkgName": "fixtures",
-        "FuncName": "(Alpha).Step",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<FIXTURES>/methodrec.go",
-            "Offset": 589,
-            "Line": 16,
-            "Column": 1
-        }
-    },
-    {
-        "PkgName": "dep",
-        "FuncName": "Value",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<FIXTURES>/vendor/example.com/dep/dep.go",
-            "Offset": 82,
-            "Line": 4,
-            "Column": 1
-        }
-    },
-    {
-        "PkgName": "fixtures",
-        "FuncName": "BuildTag",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<FIXTURES>/buildtag_included.go",
-            "Offset": 198,
             "Line": 7,
             "Column": 1
         }
@@ -199,34 +155,12 @@
     },
     {
         "PkgName": "fixtures",
-        "FuncName": "TestX",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<FIXTURES>/x_test.go",
-            "Offset": 36,
-            "Line": 5,
-            "Column": 1
-        }
-    },
-    {
-        "PkgName": "fixtures",
         "FuncName": "RangeInt",
         "Complexity": 1,
         "Pos": {
             "Filename": "<FIXTURES>/loops.go",
             "Offset": 199,
             "Line": 16,
-            "Column": 1
-        }
-    },
-    {
-        "PkgName": "hidden",
-        "FuncName": "Hidden",
-        "Complexity": 1,
-        "Pos": {
-            "Filename": "<FIXTURES>/.hidden/hidden.go",
-            "Offset": 88,
-            "Line": 4,
             "Column": 1
         }
     },
@@ -243,12 +177,23 @@
     },
     {
         "PkgName": "fixtures",
-        "FuncName": "Select",
+        "FuncName": "(Alpha).Step",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<FIXTURES>/switch.go",
-            "Offset": 618,
-            "Line": 40,
+            "Filename": "<FIXTURES>/methodrec.go",
+            "Offset": 589,
+            "Line": 16,
+            "Column": 1
+        }
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "(Beta).Step",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<FIXTURES>/methodrec.go",
+            "Offset": 714,
+            "Line": 25,
             "Column": 1
         }
     },
@@ -276,12 +221,34 @@
     },
     {
         "PkgName": "fixtures",
-        "FuncName": "(Beta).Step",
+        "FuncName": "TypeSwitchInit",
         "Complexity": 1,
         "Pos": {
-            "Filename": "<FIXTURES>/methodrec.go",
-            "Offset": 714,
-            "Line": 25,
+            "Filename": "<FIXTURES>/switch.go",
+            "Offset": 411,
+            "Line": 27,
+            "Column": 1
+        }
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "Select",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<FIXTURES>/switch.go",
+            "Offset": 618,
+            "Line": 40,
+            "Column": 1
+        }
+    },
+    {
+        "PkgName": "fixtures",
+        "FuncName": "TestX",
+        "Complexity": 1,
+        "Pos": {
+            "Filename": "<FIXTURES>/x_test.go",
+            "Offset": 36,
+            "Line": 5,
             "Column": 1
         }
     }

@@ -73,7 +73,7 @@ capture cli-json-d.json 0 -over 0 -json -d
 capture cli-json.json 0 -over 0 -json
 capture cli-text.txt 0 -over 0 -top 1000 -avg
 capture cli-exact-json-d.json 0 -over 0 -exact-recursion -json -d
-capture cli-ignore.json 0 -over 0 -json -d -ignore hidden
+capture cli-ignore.json 0 -over 0 -json -d -ignore loops
 capture cli-notest.json 0 -over 0 -json -d -test=false
 capture cli-format.txt 0 -over 0 -f '{{.Complexity}}|{{.PkgName}}|{{.FuncName}}|{{.Pos}}'
 capture cli-over.text 1 -over 2
