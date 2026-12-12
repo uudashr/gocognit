@@ -22,8 +22,9 @@ type Stat struct {
 	Diagnostics []Diagnostic `json:",omitempty"`
 }
 
-// Diagnostic is one increment in a function's score: what was counted, how
-// deeply it was nested, and where.
+// Diagnostic is one increment in a function's score: what was counted, the depth
+// that weighted it (zero for increments that do not depend on nesting, such as
+// else, logical operators, labelled branches and recursion), and where.
 type Diagnostic struct {
 	Inc     int
 	Nesting int `json:",omitempty"`
@@ -31,8 +32,8 @@ type Diagnostic struct {
 	Pos     DiagnosticPosition
 }
 
-// DiagnosticPosition locates a Diagnostic, with the same fields as
-// token.Position.
+// DiagnosticPosition locates a Diagnostic, with the offset, line and column of a
+// token.Position. The file name comes from the enclosing Stat.
 type DiagnosticPosition struct {
 	Offset int // offset, starting at 0
 	Line   int // line number, starting at 1
@@ -43,6 +44,8 @@ func (pos DiagnosticPosition) isValid() bool {
 	return pos.Line > 0
 }
 
+// String renders the position as "line" or "line:column", and as "-" when it
+// has none.
 func (pos DiagnosticPosition) String() string {
 	var s string
 	if pos.isValid() {
@@ -63,6 +66,8 @@ func (pos DiagnosticPosition) String() string {
 	return s
 }
 
+// String renders the increment as "+N", and as "+N (nesting=D)" when nesting
+// weighted it.
 func (d Diagnostic) String() string {
 	if d.Nesting == 0 {
 		return fmt.Sprintf("+%d", d.Inc)
@@ -71,13 +76,16 @@ func (d Diagnostic) String() string {
 	return fmt.Sprintf("+%d (nesting=%d)", d.Inc, d.Nesting)
 }
 
+// String renders the line format of the default report: complexity, package,
+// function and position.
 func (s Stat) String() string {
 	return fmt.Sprintf("%d %s %s %s", s.Complexity, s.PkgName, s.FuncName, s.Pos)
 }
 
 // ComplexityStats adds the functions of one file to stats and returns the
-// result. It accumulates, so passing the previous slice collects a whole package
-// one file at a time.
+// result. It accumulates, so passing the previous slice collects a package one
+// file at a time; recursion is still detected per file, so a cycle that crosses
+// files needs [Analyzer].
 func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat {
 	return ComplexityStatsWithDiagnostic(f, fset, stats, false)
 }
@@ -107,9 +115,10 @@ func appendStats(out []Stat, stats []cognitive.Stat) []Stat {
 	return out
 }
 
-// convertDiagnostics converts the internal diagnostics, keeping the field
-// non-nil when there are none: omitempty hides it in JSON, but a template's
-// {{if .Diagnostics}} must still see an empty slice rather than nil.
+// convertDiagnostics converts the internal diagnostics, keeping the slice
+// non-nil when it is empty so both conversion paths produce the same Go value.
+// Templates and JSON cannot tell nil from empty: {{if}} is length-based and
+// omitempty drops both.
 func convertDiagnostics(diags []cognitive.Diagnostic) []Diagnostic {
 	out := make([]Diagnostic, 0, len(diags))
 
@@ -141,13 +150,14 @@ func Complexity(fn *ast.FuncDecl) int {
 	return res.Complexity
 }
 
+// Doc is the analyzer's documentation string, shown by analysis drivers.
 const Doc = `Find complex function using cognitive complexity calculation.
 
 The gocognit analysis reports functions or methods which the complexity is over 
 than the specified limit.`
 
-// Analyzer reports a diagnostic for every function or method which is
-// too complex specified by its -over flag.
+// Analyzer reports a diagnostic for every function or method whose complexity
+// exceeds the -over limit, except those marked //gocognit:ignore.
 var Analyzer = &analysis.Analyzer{
 	Name:     "gocognit",
 	Doc:      Doc,

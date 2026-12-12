@@ -13,8 +13,9 @@ import (
 
 // TestComplexityStatsDiagnosticsNonNil pins the nil-vs-empty contract of
 // Stat.Diagnostics: the field is always a non-nil slice, even for a function
-// with no increments, so a template's {{if .Diagnostics}} sees an empty slice
-// rather than nil. JSON's omitempty must keep hiding it.
+// with no increments. Templates and JSON cannot tell nil from empty, so this is
+// a property of the API's shape rather than of its rendering: the reason to hold
+// it is that both conversion paths must produce the same Go value.
 func TestComplexityStatsDiagnosticsNonNil(t *testing.T) {
 	const src = "package p\n\nfunc Plain() {}\n"
 
