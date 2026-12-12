@@ -53,7 +53,7 @@ func RecursiveFuncs(files []*ast.File, info *types.Info) map[*ast.FuncDecl]bool 
 
 	adjacency := make(map[*ast.FuncDecl][]*ast.FuncDecl, len(decls))
 	for _, fn := range decls {
-		adjacency[fn] = callees(fn, info, byName, byObj)
+		adjacency[fn] = calleesInPackage(fn, info, byName, byObj)
 	}
 
 	return recursiveNodes(decls, adjacency)
@@ -75,7 +75,7 @@ func DirectRecursive(fn *ast.FuncDecl) bool {
 		byName[fn.Name.Name] = fn
 	}
 
-	for _, callee := range callees(fn, nil, byName, nil) {
+	for _, callee := range calleesInPackage(fn, nil, byName, nil) {
 		if callee == fn {
 			return true
 		}
@@ -84,9 +84,7 @@ func DirectRecursive(fn *ast.FuncDecl) bool {
 	return false
 }
 
-// callees returns the package-local functions and methods called from the body
-// of fn.
-func callees(fn *ast.FuncDecl, info *types.Info, byName map[string]*ast.FuncDecl, byObj map[*types.Func]*ast.FuncDecl) []*ast.FuncDecl {
+func calleesInPackage(fn *ast.FuncDecl, info *types.Info, byName map[string]*ast.FuncDecl, byObj map[*types.Func]*ast.FuncDecl) []*ast.FuncDecl {
 	var out []*ast.FuncDecl
 
 	ast.Inspect(fn.Body, func(n ast.Node) bool {
@@ -105,8 +103,7 @@ func callees(fn *ast.FuncDecl, info *types.Info, byName map[string]*ast.FuncDecl
 	return out
 }
 
-// resolveCall resolves the function or method invoked by fun, returning nil
-// when it is not a declaration of the analyzed package.
+// resolveCall returns nil when fun is not a declaration in the analysed package.
 func resolveCall(fun ast.Expr, current *ast.FuncDecl, info *types.Info, byName map[string]*ast.FuncDecl, byObj map[*types.Func]*ast.FuncDecl) *ast.FuncDecl {
 	switch f := fun.(type) {
 	case *ast.ParenExpr:

@@ -45,26 +45,25 @@ func TestDedupeStats(t *testing.T) {
 	}
 }
 
-func TestStatFileWithinTarget(t *testing.T) {
+func TestTargetContains(t *testing.T) {
 	cases := []struct {
 		name     string
 		filename string
-		target   string
-		isFile   bool
+		target   scanTarget
 		want     bool
 	}{
-		{name: "dir direct child", filename: "/p/a.go", target: "/p", want: true},
-		{name: "dir nested child", filename: "/p/sub/a.go", target: "/p", want: true},
-		{name: "dir outside", filename: "/q/a.go", target: "/p", want: false},
-		{name: "dir prefix is not membership", filename: "/px/a.go", target: "/p", want: false},
-		{name: "file exact", filename: "/p/a.go", target: "/p/a.go", isFile: true, want: true},
-		{name: "file other", filename: "/p/b.go", target: "/p/a.go", isFile: true, want: false},
+		{name: "dir direct child", filename: "/p/a.go", target: dirTarget("/p"), want: true},
+		{name: "dir nested child", filename: "/p/sub/a.go", target: dirTarget("/p"), want: true},
+		{name: "dir outside", filename: "/q/a.go", target: dirTarget("/p"), want: false},
+		{name: "dir prefix is not membership", filename: "/px/a.go", target: dirTarget("/p"), want: false},
+		{name: "file exact", filename: "/p/a.go", target: fileTarget("/p/a.go"), want: true},
+		{name: "file other", filename: "/p/b.go", target: fileTarget("/p/a.go"), want: false},
 	}
 
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := statFileWithinTarget(tt.filename, tt.target, tt.isFile); got != tt.want {
-				t.Errorf("statFileWithinTarget(%q, %q, %v) = %v, want %v", tt.filename, tt.target, tt.isFile, got, tt.want)
+			if got := tt.target.contains(tt.filename); got != tt.want {
+				t.Errorf("%q contains %q = %v, want %v", tt.target.path, tt.filename, got, tt.want)
 			}
 		})
 	}
@@ -77,12 +76,12 @@ func TestFilterStatFiles(t *testing.T) {
 		testStat("/other/c.go", 1, "C"),
 	}
 
-	dir := filterStatFiles(stats, "/p", false)
+	dir := filterStatFiles(stats, dirTarget("/p"))
 	if len(dir) != 2 {
 		t.Fatalf("dir filter kept %d stats, want 2: %v", len(dir), dir)
 	}
 
-	file := filterStatFiles(stats, "/p/a.go", true)
+	file := filterStatFiles(stats, fileTarget("/p/a.go"))
 	if len(file) != 1 || file[0].FuncName != "A" {
 		t.Fatalf("file filter = %v, want only A", file)
 	}
