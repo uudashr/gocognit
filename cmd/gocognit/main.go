@@ -232,9 +232,8 @@ type runner struct {
 	opts   cliOptions
 }
 
-// execute analyses paths, writes the report, and returns the exit code. Fatal
-// errors are reported through the runner's logger and exit with 1, which is what
-// the former log.Fatal calls did.
+// execute reports fatal errors through the runner's logger and exits 1, which is
+// what the former log.Fatal calls did.
 func (r *runner) execute(paths []string) int {
 	tmpl, err := template.New("gocognit").Parse(r.opts.format)
 	if err != nil {
@@ -386,9 +385,8 @@ func matchesBuildContext(path string) bool {
 const exactRecursionLoadMode = packages.NeedName | packages.NeedFiles | packages.NeedImports |
 	packages.NeedDeps | packages.NeedSyntax | packages.NeedTypes | packages.NeedTypesInfo
 
-// analyzeExactRecursionPath scores path using type information, so calls are resolved
-// exactly (including mutual method recursion). It returns an error when path
-// cannot be loaded with types, letting the caller fall back to syntax.
+// analyzeExactRecursionPath returns an error when path cannot be loaded with
+// types, which is what lets the caller fall back to syntax.
 func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error) {
 	absPath, err := filepath.Abs(path)
 	if err != nil {
@@ -400,10 +398,14 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		Tests: r.opts.includeTests,
 	}
 
+	var tgt target
+
 	isFile := !isDir(path)
 	if isFile {
+		tgt = fileTarget(absPath)
 		cfg.Dir = filepath.Dir(absPath)
 	} else {
+		tgt = dirTarget(absPath)
 		cfg.Dir = absPath
 	}
 
@@ -443,7 +445,7 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		// Skip packages without full type information, dependency packages,
 		// and the generated test-main package (whose only file lives in the
 		// build cache, outside the requested path).
-		if pkg.TypesInfo == nil || pkg.Types == nil || !packageWithinTarget(pkg, absPath, isFile) {
+		if pkg.TypesInfo == nil || pkg.Types == nil || !packageWithinTarget(pkg, tgt) {
 			continue
 		}
 
@@ -459,7 +461,7 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		r.log.Printf("warning: %s: some packages have type errors, results may be incomplete", path)
 	}
 
-	return filterStatFiles(dedupeStats(stats), absPath, isFile), nil
+	return filterStatFiles(dedupeStats(stats), tgt), nil
 }
 
 // warnNotInBuild explains a named file that produced no statistics because it was
@@ -470,11 +472,36 @@ func (r *runner) warnNotInBuild(path string) {
 	r.log.Printf("%s: excluded by build constraints or -test, nothing to report", path)
 }
 
-// packageWithinTarget reports whether pkg owns a file inside the requested
-// path. This excludes dependencies and the generated test-main package.
-func packageWithinTarget(pkg *packages.Package, target string, isFile bool) bool {
+// target is what a run was asked to analyse: one file, or a directory tree. It is
+// a type rather than a bool parameter so the call site reads as a sentence.
+type target struct {
+	path   string
+	isFile bool
+}
+
+func fileTarget(path string) target {
+	return target{path: filepath.Clean(path), isFile: true}
+}
+
+func dirTarget(path string) target {
+	return target{path: filepath.Clean(path)}
+}
+
+func (t target) contains(filename string) bool {
+	filename = filepath.Clean(filename)
+
+	if t.isFile {
+		return filename == t.path
+	}
+
+	return filename == t.path || strings.HasPrefix(filename, t.path+string(filepath.Separator))
+}
+
+// packageWithinTarget excludes dependency packages and the generated test-main
+// package, whose only file lives in the build cache outside the requested path.
+func packageWithinTarget(pkg *packages.Package, tgt target) bool {
 	for _, filename := range pkg.GoFiles {
-		if statFileWithinTarget(filename, target, isFile) {
+		if tgt.contains(filename) {
 			return true
 		}
 	}
@@ -482,25 +509,13 @@ func packageWithinTarget(pkg *packages.Package, target string, isFile bool) bool
 	return false
 }
 
-func statFileWithinTarget(filename, target string, isFile bool) bool {
-	filename = filepath.Clean(filename)
-	target = filepath.Clean(target)
-
-	if isFile {
-		return filename == target
-	}
-
-	return filename == target || strings.HasPrefix(filename, target+string(filepath.Separator))
-}
-
-// filterStatFiles keeps only the statistics for the requested path, so that a
-// single-file argument reports just that file even though the whole package was
-// needed to resolve its calls.
-func filterStatFiles(stats []gocognit.Stat, target string, isFile bool) []gocognit.Stat {
+// filterStatFiles narrows the statistics to the target. A single-file argument
+// still loads its whole package, so the report has to be narrowed back.
+func filterStatFiles(stats []gocognit.Stat, tgt target) []gocognit.Stat {
 	out := stats[:0]
 
 	for _, stat := range stats {
-		if statFileWithinTarget(stat.Pos.Filename, target, isFile) {
+		if tgt.contains(stat.Pos.Filename) {
 			out = append(out, stat)
 		}
 	}
@@ -535,10 +550,10 @@ func dedupeStats(stats []gocognit.Stat) []gocognit.Stat {
 	return out
 }
 
-// analyzeFile analyzes the file at fname. The other files of its package in the
-// same directory are parsed as recursion context only, so a single-file argument
-// scores indirect recursion the way a directory argument does. Only the
-// requested file's functions are reported.
+// analyzeFile parses fname and reports only its functions. The other files of its
+// package in the same directory are parsed as recursion context only, so a
+// single-file argument scores indirect recursion the way a directory argument
+// does.
 func (r *runner) analyzeFile(fname string, stats []gocognit.Stat) ([]gocognit.Stat, error) {
 	absTarget, err := filepath.Abs(fname)
 	if err != nil {
@@ -574,10 +589,10 @@ func (r *runner) analyzeFile(fname string, stats []gocognit.Stat) ([]gocognit.St
 	return append(stats, filterStatFilesForFile(fileStats, absTarget)...), nil
 }
 
-// packageSiblings returns, sorted, the Go files in fname's directory that can be
-// part of the same package. The package clause is checked by the caller, which
-// parses them anyway; the requested file (absTarget) is left out so its
-// statistics are never built twice.
+// packageSiblings returns the Go files in fname's directory that can be part of
+// the same package. The package clause is checked by the caller, which parses
+// them anyway; the requested file is left out so its statistics are never built
+// twice.
 func (r *runner) packageSiblings(fname, absTarget string) []string {
 	dir := filepath.Dir(fname)
 
@@ -618,11 +633,11 @@ func (r *runner) packageSiblings(fname, absTarget string) []string {
 	return paths
 }
 
-// filterStatFilesForFile keeps only the statistics for the file at absFile. The
-// statistics carry the file names they were parsed under, which may be relative,
-// so each is made absolute before the comparison.
+// filterStatFilesForFile handles file names that were parsed under a relative
+// path, so each one is made absolute before it is compared.
 func filterStatFilesForFile(stats []gocognit.Stat, absFile string) []gocognit.Stat {
 	out := stats[:0]
+	tgt := fileTarget(absFile)
 
 	for _, stat := range stats {
 		absFilename, err := filepath.Abs(stat.Pos.Filename)
@@ -630,7 +645,7 @@ func filterStatFilesForFile(stats []gocognit.Stat, absFile string) []gocognit.St
 			continue
 		}
 
-		if statFileWithinTarget(absFilename, absFile, true) {
+		if tgt.contains(absFilename) {
 			out = append(out, stat)
 		}
 	}
@@ -731,8 +746,7 @@ func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat) ([]gocognit.S
 	return stats, nil
 }
 
-// analyzeDirFiles parses and analyzes the Go files that live in one directory.
-// Files are grouped by package so that recursion can be detected across the
+// analyzeDirFiles groups by package so that recursion is detected across the
 // files of a package instead of one file at a time.
 func (r *runner) analyzeDirFiles(filenames []string, stats []gocognit.Stat) ([]gocognit.Stat, error) {
 	sort.Strings(filenames)
