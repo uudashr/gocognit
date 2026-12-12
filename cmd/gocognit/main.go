@@ -163,9 +163,8 @@ type cliOptions struct {
 	exactRecursion    bool
 }
 
-// registerFlags registers the flags on fs. These registrations are the
-// authority the documented flag lists are checked against, see
-// TestDocumentedFlagsMatchRegistered.
+// A flag added here must also be added to the documented flag lists: those lists
+// are checked against these registrations.
 func registerFlags(fs *flag.FlagSet, opts *cliOptions) {
 	fs.IntVar(&opts.over, "over", defaultOverFlagVal, "show functions with complexity > N only")
 	fs.IntVar(&opts.top, "top", defaultTopFlagVal, "show the top N most complex functions only")
