@@ -21,4 +21,4 @@
 1 fixtures TypeSwitchInit <FIXTURES>/switch.go:27:1
 1 fixtures Select <FIXTURES>/switch.go:40:1
 1 fixtures TestX <FIXTURES>/x_test.go:5:1
-Average: 2.25
+Average: 2.35
