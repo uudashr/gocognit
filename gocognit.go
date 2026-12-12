@@ -23,8 +23,9 @@ type Stat struct {
 }
 
 // Diagnostic is one increment in a function's score: what was counted, the depth
-// that weighted it (zero for increments that do not depend on nesting, such as
-// else, logical operators, labelled branches and recursion), and where.
+// that weighted it, and where. Nesting is zero for increments that do not depend
+// on it (else and else if, logical operators, labelled branches, recursion) and
+// also for a nesting increment at the top level, whose weight is still 1.
 type Diagnostic struct {
 	Inc     int
 	Nesting int `json:",omitempty"`
