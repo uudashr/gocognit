@@ -251,7 +251,9 @@ Flags:
                     and return exit code 1 if the output is non-empty
   -top N            show the top N most complex functions only
   -avg              show the average complexity over all functions,
-                    not depending on whether -over or -top are set
+                    not depending on whether -over or -top are set;
+                    with -json the average goes to stderr so stdout stays
+                    one valid JSON document
   -test             whether test files are included (default true)
   -json             encode the output as JSON
   -d                include the per-function diagnostics in each Stat; they are
