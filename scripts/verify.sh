@@ -197,39 +197,6 @@ check_build() {
 	fi
 }
 
-check_vet() {
-	section "go vet ./..."
-
-	local out
-	if ! out=$(go vet ./... 2>&1); then
-		fail "go vet ./... reported problems"
-		printf '%s\n' "$out"
-		return
-	fi
-
-	if [ -n "$out" ]; then
-		fail "go vet ./... produced output (must be empty)"
-		printf '%s\n' "$out"
-		return
-	fi
-
-	pass "go vet ./... (empty output)"
-}
-
-check_gofmt() {
-	section "gofmt"
-
-	local out
-	out=$(gofmt -l . 2>&1 | grep -v '^$' || true)
-
-	if [ -z "$out" ]; then
-		pass "gofmt -l (no files need formatting)"
-	else
-		fail "gofmt -l reported unformatted files"
-		printf '%s\n' "$out"
-	fi
-}
-
 check_tests() {
 	section "go test -count=1 -race ./..."
 
@@ -597,10 +564,13 @@ check_self_test() {
 # findings, and this harness does not change .go files, so lint must not decide
 # whether the gate passes.
 check_lint() {
-	section "golangci-lint run ./... (report-only)"
+	section "golangci-lint run ./... (linters, vet and formatting)"
 
+	# The tool carries three checks that used to be separate steps: the linters,
+	# the go vet passes, and the formatters. A machine without it would silently
+	# lose all three, so its absence fails the gate rather than skipping it.
 	if ! command -v golangci-lint >/dev/null 2>&1; then
-		note "SKIP  golangci-lint not installed"
+		fail "golangci-lint is not installed; it now carries vet and formatting"
 		return
 	fi
 
@@ -610,14 +580,12 @@ check_lint() {
 		return
 	fi
 
-	note "non-blocking: golangci-lint reported findings"
-	printf '%s\n' "$out" | sed 's/^/      /'
+	fail "golangci-lint run ./... reported findings"
+	printf '%s\n' "$out"
 }
 
 check_environment
 check_build
-check_vet
-check_gofmt
 check_tests
 check_coverage
 check_api

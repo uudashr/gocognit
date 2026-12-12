@@ -1,10 +1,10 @@
 # Regression harness
 
-`bash scripts/verify.sh` is the acceptance gate: build, `go vet` (empty output),
-`gofmt`, `go test -race`, module coverage, a public-API diff against
-`expected-api.txt`, the CLI exit-code contract, lint (report-only), and with
-`--with-golden` a byte-diff of the captured CLI output. Every section prints
-PASS/FAIL; the script exits non-zero on any failure. The header records
+`bash scripts/verify.sh` is the acceptance gate: build, `go test -race`, module
+coverage, a public-API diff against `expected-api.txt`, the CLI exit-code
+contract, `golangci-lint` (the linters, the `go vet` passes and the formatters),
+and with `--with-golden` a byte-diff of the captured CLI output. Every section
+prints PASS/FAIL; the script exits non-zero on any failure. The header records
 `go version` and the workspace path.
 
 ## Frozen fixture tree
@@ -166,5 +166,8 @@ consecutive captures are byte-identical. No negative control can pass because
 its input was missing. Run it after touching any of this machinery; a comparator
 that cannot fail turns the gate into a no-op.
 
-`golangci-lint` is report-only: it is not installed on every machine, and master
-already reports errcheck findings, so it never decides whether the gate passes.
+`golangci-lint` carries three checks that used to be separate steps: the linters,
+the `go vet` passes and the formatters (`gofumpt` and `goimports`). It is
+configured by `.golangci.yml`, which writes only non-default settings. Because a
+machine without the tool would silently lose all three, its absence fails the
+gate rather than skipping it.
