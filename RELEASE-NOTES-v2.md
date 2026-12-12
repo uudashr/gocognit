@@ -34,16 +34,19 @@ appended to stdout after the closing `]`, so the stream was not parseable. The
 average is now written to stderr and stdout stays a single JSON array. Nothing
 else about the `-json` schema changed.
 
-**`-avg` reports `n/a` when nothing was scored**, instead of `NaN`. An empty path,
-or a path whose files declare no functions, has no mean to report.
+**`-avg` reports `n/a` when nothing was scored**, instead of `NaN`. An empty
+directory, or a path whose files declare no functions, has no mean to report.
 
-**File selection follows the compiler.** A directory walk now skips `vendor/`,
-`testdata/`, and directories whose names begin with `.` or `_`, and it honours
-`//go:build` constraints instead of parsing every `.go` file. Previously a
+**File selection follows the compiler's build rules.** A directory walk now skips
+`vendor/`, `testdata/`, and directories whose names begin with `.` or `_`, and it
+honours `//go:build` constraints instead of parsing every `.go` file. Previously a
 function behind an excluded build tag could be counted twice, and vendored and
 fixture code counted as if it were yours. A path you name explicitly is still
 analysed whatever its constraints or location, so
 `gocognit testdata/fixtures` still works.
+
+Two of Go's own exclusions are not applied yet: a directory holding its own
+`go.mod`, and directories matched by a `go.mod` ignore directive.
 
 Two consequences are worth knowing before upgrading:
 
@@ -53,9 +56,13 @@ Two consequences are worth knowing before upgrading:
   skipped on Linux and analysed on Windows, and `//go:build cgo` follows whether
   cgo is enabled. `-exact-recursion` already behaved this way.
 
+One exception to the explicit-path rule: it holds in the default mode. With
+`-exact-recursion` the type checker decides which files exist, so naming a file
+that its own build constraints exclude reports nothing.
+
 **`-avg` no longer counts declarations without a body.** Assembly and
 `//go:linkname` stubs have nothing to score, so they neither appear in the report
-nor enter the average. This is the same rule `//gocognit:ignore` applies.
+nor enter the average. `//gocognit:ignore` has the same effect.
 
 ## Unchanged
 
