@@ -275,8 +275,11 @@ func TestRunExactRecursionWarnsWhenFileNotInBuild(t *testing.T) {
 		t.Errorf("stdout = %q, want nothing: the file is not part of the build", stdout)
 	}
 
-	if !strings.Contains(stderr, "excluded by build constraints") {
-		t.Errorf("stderr = %q, want the exclusion warning", stderr)
+	// The whole message is pinned, not just its opening words, so a change to the
+	// reason it gives is a test failure rather than a silent edit.
+	want := "tagged.go: excluded by build constraints or -test, nothing to report"
+	if !strings.Contains(stderr, want) {
+		t.Errorf("stderr = %q, want it to contain %q", stderr, want)
 	}
 
 	// The same directory, walked: the excluded file is expected there, so no

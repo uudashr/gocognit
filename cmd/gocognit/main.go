@@ -421,7 +421,7 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		// nothing to score, and saying so is the difference between "clean" and
 		// "never looked at".
 		if isFile {
-			r.warnNotInBuild(path)
+			r.log.Printf("%s: excluded by build constraints or -test, nothing to report", path)
 		}
 
 		return nil, nil
@@ -458,14 +458,6 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 	}
 
 	return filterStatFiles(dedupeStats(stats), tgt), nil
-}
-
-// warnNotInBuild explains a named file that produced no statistics because it was
-// not loaded: its build constraints excluded it, or -test=false excluded a test
-// file. A directory argument never reaches here, since excluding files is the
-// point of the walk.
-func (r *runner) warnNotInBuild(path string) {
-	r.log.Printf("%s: excluded by build constraints or -test, nothing to report", path)
 }
 
 // scanTarget is what a run was asked to analyse: one file, or a directory tree.
