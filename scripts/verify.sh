@@ -560,9 +560,6 @@ check_self_test() {
 	fi
 }
 
-# The lint section is report-only: master @ e304e03 already reports errcheck
-# findings, and this harness does not change .go files, so lint must not decide
-# whether the gate passes.
 check_lint() {
 	section "golangci-lint run ./... (linters, vet and formatting)"
 
