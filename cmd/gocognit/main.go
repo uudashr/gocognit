@@ -418,6 +418,10 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 	}
 
 	if len(pkgs) == 0 {
+		// A file= pattern yields no packages when the named file is excluded, by
+		// its own build constraints or by -test=false. Nothing loaded means
+		// nothing to score, and saying so is the difference between "clean" and
+		// "never looked at".
 		if isFile {
 			r.warnNotInBuild(path)
 		}
@@ -429,16 +433,11 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		stats     []gocognit.Stat
 		usable    bool
 		hadErrors bool
-		inBuild   bool
 	)
 
 	for _, pkg := range pkgs {
 		if len(pkg.Errors) > 0 {
 			hadErrors = true
-		}
-
-		if isFile && packageWithinTarget(pkg, absPath, true) {
-			inBuild = true
 		}
 
 		// Skip packages without full type information, dependency packages,
@@ -460,21 +459,15 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		r.log.Printf("warning: %s: some packages have type errors, results may be incomplete", path)
 	}
 
-	// A named file that no loaded package owns is not part of the build: its own
-	// constraints excluded it. Say so, because reporting nothing and exiting 0 is
-	// indistinguishable from a clean file. A directory argument is not warned
-	// about, since excluding files is the point of the walk.
-	if isFile && !inBuild {
-		r.warnNotInBuild(path)
-	}
-
 	return filterStatFiles(dedupeStats(stats), absPath, isFile), nil
 }
 
-// warnNotInBuild explains a named file that produced no statistics because the
-// build does not include it.
+// warnNotInBuild explains a named file that produced no statistics because it was
+// not loaded: its build constraints excluded it, or -test=false excluded a test
+// file. A directory argument never reaches here, since excluding files is the
+// point of the walk.
 func (r *runner) warnNotInBuild(path string) {
-	r.log.Printf("%s: not part of the build, nothing to report", path)
+	r.log.Printf("%s: excluded by build constraints or -test, nothing to report", path)
 }
 
 // packageWithinTarget reports whether pkg owns a file inside the requested

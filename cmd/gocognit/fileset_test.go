@@ -275,8 +275,8 @@ func TestRunExactRecursionWarnsWhenFileNotInBuild(t *testing.T) {
 		t.Errorf("stdout = %q, want nothing: the file is not part of the build", stdout)
 	}
 
-	if !strings.Contains(stderr, "not part of the build") {
-		t.Errorf("stderr = %q, want the not-in-build warning", stderr)
+	if !strings.Contains(stderr, "excluded by build constraints") {
+		t.Errorf("stderr = %q, want the exclusion warning", stderr)
 	}
 
 	// The same directory, walked: the excluded file is expected there, so no
@@ -286,7 +286,7 @@ func TestRunExactRecursionWarnsWhenFileNotInBuild(t *testing.T) {
 		t.Fatalf("directory exit code = %d, want 0", code)
 	}
 
-	if strings.Contains(dirStderr, "not part of the build") {
-		t.Errorf("directory stderr = %q, want no not-in-build warning for a walk", dirStderr)
+	if strings.Contains(dirStderr, "excluded by build constraints") {
+		t.Errorf("directory stderr = %q, want no exclusion warning for a walk", dirStderr)
 	}
 }
