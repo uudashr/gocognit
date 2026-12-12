@@ -146,11 +146,8 @@ const (
 
 const defaultFormat = "{{.Complexity}} {{.PkgName}} {{.FuncName}} {{.Pos}}"
 
-// logPrefix starts every diagnostic the command writes to stderr, so the
-// messages stay attributable when they are interleaved with other output.
 const logPrefix = "gocognit: "
 
-// cliOptions is the parsed command line of one run.
 type cliOptions struct {
 	over              int
 	top               int
@@ -163,9 +160,8 @@ type cliOptions struct {
 	exactRecursion    bool
 }
 
-// registerFlags registers the flags on fs. These registrations are the
-// authority the documented flag lists are checked against, see
-// TestDocumentedFlagsMatchRegistered.
+// A flag added here must also be added to the documented flag lists: those lists
+// are checked against these registrations.
 func registerFlags(fs *flag.FlagSet, opts *cliOptions) {
 	fs.IntVar(&opts.over, "over", defaultOverFlagVal, "show functions with complexity > N only")
 	fs.IntVar(&opts.top, "top", defaultTopFlagVal, "show the top N most complex functions only")

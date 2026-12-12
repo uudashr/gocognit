@@ -8,7 +8,6 @@ import (
 	"go/token"
 )
 
-// ScanOptions controls how a function declaration is scored.
 type ScanOptions struct {
 	// IncludeDiagnostics records one diagnostic per increment.
 	IncludeDiagnostics bool
@@ -136,7 +135,6 @@ func (v *complexityVisitor) isCalculated(e ast.Expr) bool {
 	return v.calculatedExprs[e]
 }
 
-// Visit implements the ast.Visitor interface.
 func (v *complexityVisitor) Visit(n ast.Node) ast.Visitor {
 	switch n := n.(type) {
 	case *ast.IfStmt:
