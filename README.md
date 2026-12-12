@@ -270,10 +270,6 @@ Flags:
 
 The (default) output fields for each line are:
 
-  <complexity> <package> <function> <file:row:column>
-
-The (default) output fields for each line are:
-
   {{.Complexity}} {{.PkgName}} {{.FuncName}} {{.Pos}}
 
 or equal to <complexity> <package> <function> <file:row:column>
@@ -311,11 +307,6 @@ $ gocognit -top 10 src/
 $ gocognit -over 25 docker
 $ gocognit -avg .
 $ gocognit -ignore "_test|testdata" .
-```
-
-The output fields for each line are:
-```
-<complexity> <package> <function> <file:row:column>
 ```
 
 ### Conformance to the specification

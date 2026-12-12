@@ -121,7 +121,7 @@ from a real value change.
 
 Coverage is one module-level measurement,
 `go test -count=1 -coverpkg=./... -coverprofile=... ./...` plus
-`go tool cover -func | tail -1`, with a single floor (today `56.3%`). A
+`go tool cover -func | tail -1`, with a single floor (today `91.0%`). A
 per-package root floor breaks as soon as code moves into `internal/`; the module
 total stays meaningful. Raise the floor when coverage grows; a drop is a
 regression.
