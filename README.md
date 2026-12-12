@@ -319,11 +319,12 @@ file-selection rules instead of parsing every `.go` file it finds:
   The context is the host's, which means results can differ between machines for
   sources that declare `GOOS`/`GOARCH`/`cgo` constraints — the same way a build
   does.
-- **`vendor/`, `testdata/`, and directories whose names begin with `.` or `_`
-  are skipped**, matching what Go's own `./...` pattern does. Vendored packages,
-  test fixtures and dot-directories therefore do not inflate a codebase's
-  numbers. It also means a fixture that does not parse (routine under
-  `testdata/`) no longer fails the whole run.
+- **`vendor/`, `testdata/`, and names beginning with `.` or `_` are skipped**,
+  the same as Go's `./...` pattern. Vendored packages, test fixtures and
+  dot-directories therefore do not inflate a codebase's numbers, and a fixture
+  that does not parse (routine under `testdata/`) no longer fails the run.
+  Two of Go's five exclusions are not applied yet: a directory containing its own
+  `go.mod`, and directories matched by a `go.mod` ignore directive.
 - **a declaration with no body is not scored.** An assembly or `//go:linkname`
   stub has nothing to measure, so it neither appears in the report nor counts
   towards `-avg`; counting it would report a function nobody can read and drag
