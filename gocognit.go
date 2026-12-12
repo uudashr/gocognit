@@ -13,7 +13,8 @@ import (
 )
 
 // Stat is the cognitive complexity of one function, with the position it was
-// found at and, when diagnostics are enabled, the increments that produced it.
+// found at and, when diagnostics are enabled, the [Diagnostic] increments that
+// produced it.
 type Stat struct {
 	PkgName     string
 	FuncName    string
@@ -23,9 +24,10 @@ type Stat struct {
 }
 
 // Diagnostic is one increment in a function's score: what was counted, the depth
-// that weighted it, and where. Nesting is zero for increments that do not depend
-// on it (else and else if, logical operators, labelled branches, recursion) and
-// also for a nesting increment at the top level, whose weight is still 1.
+// that weighted it, and its [DiagnosticPosition]. Nesting is zero for increments
+// that do not depend on it (else and else if, logical operators, labelled
+// branches, recursion) and also for a nesting increment at the top level, whose
+// weight is still 1.
 type Diagnostic struct {
 	Inc     int
 	Nesting int `json:",omitempty"`
@@ -33,8 +35,8 @@ type Diagnostic struct {
 	Pos     DiagnosticPosition
 }
 
-// DiagnosticPosition locates a Diagnostic, with the offset, line and column of a
-// token.Position. The file name comes from the enclosing Stat.
+// DiagnosticPosition locates a [Diagnostic], with the offset, line and column of
+// a [token.Position]. The file name comes from the enclosing [Stat].
 type DiagnosticPosition struct {
 	Offset int // offset, starting at 0
 	Line   int // line number, starting at 1
@@ -84,8 +86,8 @@ func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat {
 	return ComplexityStatsWithDiagnostic(f, fset, stats, false)
 }
 
-// ComplexityStatsWithDiagnostic is ComplexityStats that also records the
-// increments in Stat.Diagnostics when enableDiagnostics is true.
+// ComplexityStatsWithDiagnostic is [ComplexityStats] that also records the
+// increments in the `Diagnostics` field of [Stat] when enableDiagnostics is true.
 func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Stat, enableDiagnostics bool) []Stat {
 	return appendStats(stats, cognitive.Stats([]*ast.File{f}, fset, nil, enableDiagnostics))
 }
