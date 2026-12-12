@@ -21,13 +21,13 @@ import (
 // is why the walk below skips it. That match is the denylist naming the shapes it
 // forbids, not a reference to them.
 var privateRefPattern = regexp.MustCompile(
-	`\.work/|briefs/|(?:^|[^\w./])docs/|` +
+	`\.work/|briefs/|(?:^|[^\w./])docs/|(?:^|[\s(])(?:\.{1,2}/)+docs/|` +
 		`\b(?:PLAN|METRICS|LOG|STATE|FINAL-REPORT|ADR)\.md\b|` +
 		`\b(?:ADR[- ]?)?D\d+[a-z]?\b|\bT\d+[a-z]?\b|\bF\d+[a-z]?\b`)
 
 // plantedRefs is known-bad text covering every alternative in the pattern, so a
 // branch that is deleted or a class that stops matching fails the control.
-const plantedRefs = "x .work/a briefs/b docs/c.md PLAN.md METRICS.md ADR D12 T4e F1"
+const plantedRefs = "x .work/a briefs/b docs/c.md PLAN.md METRICS.md LOG.md ADR.md ADRD12 ADR D12 D12a T4e F1 F1a"
 
 // skippedDirs are the root-level directories that are not part of the
 // repository: two are excluded from version control and .git is not source.
@@ -92,16 +92,27 @@ func TestPrivateRefScannerFindsPlantedReferences(t *testing.T) {
 	write("doc.md", "see .work/x for the brief\n")
 	write("code.go", "package p\n\n// cites ADR D12 and T4e\n")
 	write("clean.txt", "nothing private here\n")
+	write("snap.json", "see F1\n")
+	write("notes.text", "see T4\n")
+	write("rel.md", "see ./docs/x.md\n")
 	write("ignored.bin", "see .work/x\n") // unscanned extension
 
 	findings, scanned := scanTree(root, "")
 
-	if scanned != 3 {
-		t.Errorf("scanned %d files, want 3 (the scanned extensions only)", scanned)
+	if scanned != 6 {
+		t.Errorf("scanned %d files, want 6 (the scanned extensions only)", scanned)
 	}
 
-	if len(findings) != 2 {
-		t.Fatalf("findings = %v, want one for doc.md and one for code.go", findings)
+	if len(findings) != 5 {
+		t.Fatalf("findings = %v, want five (doc.md, code.go, snap.json, notes.text, rel.md)", findings)
+	}
+
+	joined := strings.Join(findings, "\n")
+
+	for _, want := range []string{"doc.md:1:", "code.go:3:"} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("findings do not report %q in path:line form:\n%s", want, joined)
+		}
 	}
 }
 
@@ -171,7 +182,7 @@ func assertPatternHasTeeth(t *testing.T) {
 		got[strings.TrimLeft(m, " ")] = true
 	}
 
-	const want = 8
+	const want = 13
 	if len(got) != want {
 		t.Fatalf("pattern matched %d of %d planted references (%v); the check is broken, so a clean result means nothing", len(got), want, got)
 	}
