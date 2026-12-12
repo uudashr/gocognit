@@ -31,8 +31,7 @@ fixtures_dir="$root/testdata/fixtures"
 # 6 lost gives 558/613 = 91.0% and passes, 7 gives 557/613 = 90.9% and fails).
 #
 # Policy: raise the floor when coverage grows materially; never lower it to make
-# a change pass. The only statements left uncovered here are main() itself (it
-# calls os.Exit) and the five rangeiter.go fixtures, which T4 deletes.
+# a change pass.
 coverage_floor_module=91.0
 
 # Exactly the goldens testdata/golden must contain: capture-cli-golden.sh writes
@@ -428,7 +427,7 @@ check_golden() {
 		return
 	fi
 
-	# F8: the fixture tree must not be dirty or untracked; otherwise the goldens
+	# The fixture tree must not be dirty or untracked; otherwise the goldens
 	# would encode a local edit instead of the committed frozen corpus.
 	local dirty
 	dirty=$(git status --porcelain -uall -- testdata/fixtures)

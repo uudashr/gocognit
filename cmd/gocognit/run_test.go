@@ -324,7 +324,7 @@ func Fallback(n int) int {
 // zero-complexity functions the default report omits.
 //
 // The empty-input case is pinned by TestRunAverageEmptyInput: there is no mean
-// to report, so -avg keeps the line and says so instead of printing NaN (T7b).
+// to report, so -avg keeps the line and says so instead of printing NaN.
 func TestRunAverage(t *testing.T) {
 	jsonOut, _, code := runCLI(t, "-over", "-1", "-json", fixturesDir())
 	if code != 0 {
@@ -366,15 +366,15 @@ func TestRunAverage(t *testing.T) {
 	}
 }
 
-// TestRunAverageJSONKeepsStdoutParseable pins T7e: -json must leave stdout as one
-// valid JSON document, so -avg moves its human-readable line to stderr. The value
-// is unchanged and the report array is untouched; only the stream changes,
-// because a consumer piping stdout into a JSON parser must never meet
-// "Average: ..." after the closing bracket.
+// TestRunAverageJSONKeepsStdoutParseable pins the rule that -json must leave
+// stdout as one valid JSON document, so -avg moves its human-readable line to
+// stderr. The value is unchanged and the report array is untouched; only the
+// stream changes, because a consumer piping stdout into a JSON parser must never
+// meet "Average: ..." after the closing bracket.
 func TestRunAverageJSONKeepsStdoutParseable(t *testing.T) {
 	// -over -1 is the only setting that reports the zero-complexity functions
 	// the default report omits, so the JSON array's length matches the
-	// denominator -avg uses over the unfiltered statistics (see T7g).
+	// denominator -avg uses over the unfiltered statistics.
 	stdout, stderr, code := runCLI(t, "-over", "-1", "-json", "-avg", fixturesDir())
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0", code)
@@ -404,9 +404,10 @@ func TestRunAverageJSONKeepsStdoutParseable(t *testing.T) {
 	}
 }
 
-// TestRunAverageEmptyInput pins T7b: a path whose only file declares no function
-// yields no statistics, so there is no mean to report. -avg keeps its line (the
-// average is the last line of the report, and scripts read it there) without
+// TestRunAverageEmptyInput pins the empty-input case: a path whose only file
+// declares no function yields no statistics, so there is no mean to report.
+// -avg keeps its line (the average is the last line of the report, and scripts
+// read it there) without
 // inventing a statistic: NaN reads as a defect and 0 would claim every function
 // scored zero.
 func TestRunAverageEmptyInput(t *testing.T) {
@@ -431,7 +432,7 @@ func TestRunAverageEmptyInput(t *testing.T) {
 	}
 
 	// With -json the note must not touch stdout, so stdout stays parseable and
-	// the average lands on stderr (the rule T7e established).
+	// the average lands on stderr.
 	jsonOut, jsonErr, code := runCLI(t, "-over", "-1", "-json", "-avg", dir)
 	if code != 0 {
 		t.Errorf("exit code = %d, want 0", code)

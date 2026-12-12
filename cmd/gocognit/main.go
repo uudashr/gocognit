@@ -613,9 +613,13 @@ func filterStatFilesForFile(stats []gocognit.Stat, absFile string) []gocognit.St
 // appends them to stats. The command converts on its own, calling
 // internal/cognitive directly, so the package-aware and diagnostic paths use
 // the internal results without going through the root package's single-file
-// API; ADR D12 keeps the public types real types in the root package, so the
-// two conversions are deliberately separate and pinned together by
-// TestAppendCognitiveStatsMatchesRootPackage.
+// API. The public types are real types in the root package rather than aliases
+// of the internal ones, so the two conversions are deliberately separate and
+// pinned together by TestAppendCognitiveStatsMatchesRootPackage.
+//
+// Why real types instead of aliases: an alias would move the public types'
+// String methods into internal/cognitive, so `go doc` would stop documenting
+// them for external users.
 func appendCognitiveStats(stats []gocognit.Stat, internal []cognitive.Stat) []gocognit.Stat {
 	for _, stat := range internal {
 		diagnostics := make([]gocognit.Diagnostic, 0, len(stat.Diagnostics))

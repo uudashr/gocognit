@@ -57,7 +57,7 @@ extra artifact is reported instead of silently ignored.
 
 `bash scripts/capture-cli-golden.sh` writes these, all captured with the
 absolute fixture path and normalized to `<FIXTURES>`. Passing the path
-explicitly matters: `testdata/` is skipped by a directory walk (ADR D25), so the
+explicitly matters: `testdata/` is skipped by a directory walk, so the
 captures would otherwise find nothing.
 
 - `cli-json-d.json` — `-over 0 -json -d`
@@ -73,7 +73,7 @@ captures would otherwise find nothing.
 - `cli-format.txt` — `-over 0 -f '{{.Complexity}}|{{.PkgName}}|{{.FuncName}}|{{.Pos}}'`
 - `cli-over.text` — `-over 2` (plain format; legitimately exits 1)
 
-`-json -avg` is deliberately not captured: since T7e the average goes to
+`-json -avg` is deliberately not captured: the average goes to
 stderr, and the capture script keeps stdout only, so the artifact would be
 byte-identical to `cli-json.json` and pin nothing new. That stdout stays one
 valid JSON document while `-avg` is set is pinned by
