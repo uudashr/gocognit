@@ -248,7 +248,6 @@ func recursiveNodes(nodes []*ast.FuncDecl, adjacency map[*ast.FuncDecl][]*ast.Fu
 		}
 	}
 
-	// A self-loop is a recursion cycle that contains a single method.
 	for _, v := range nodes {
 		for _, w := range adjacency[v] {
 			if w == v {

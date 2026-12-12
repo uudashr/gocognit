@@ -4,13 +4,10 @@ import (
 	"go/ast"
 )
 
-// Directive is the parsed form of the directives a function declaration may
-// carry.
 type Directive struct {
 	Ignore bool
 }
 
-// ParseDirective reads the //gocognit:ignore directive out of doc.
 func ParseDirective(doc *ast.CommentGroup) Directive {
 	if doc == nil {
 		return Directive{}

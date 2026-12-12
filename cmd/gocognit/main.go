@@ -146,11 +146,8 @@ const (
 
 const defaultFormat = "{{.Complexity}} {{.PkgName}} {{.FuncName}} {{.Pos}}"
 
-// logPrefix starts every diagnostic the command writes to stderr, so the
-// messages stay attributable when they are interleaved with other output.
 const logPrefix = "gocognit: "
 
-// cliOptions is the parsed command line of one run.
 type cliOptions struct {
 	over              int
 	top               int
