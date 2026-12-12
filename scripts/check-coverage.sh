@@ -31,6 +31,12 @@ cd "$root"
 
 floor=${1:-91.0}
 
+# awk coerces a non-numeric floor to 0, so a typo would pass everything.
+if ! [[ "$floor" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+	echo "coverage: floor '${floor}' is not a number"
+	exit 2
+fi
+
 profile=$(mktemp)
 log=$(mktemp)
 trap 'rm -f "$profile" "$log"' EXIT
