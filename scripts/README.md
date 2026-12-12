@@ -33,11 +33,11 @@ Every construct the goldens must pin lives in the fixture module:
 | `logic.go`                 | chained, mixed, and parenthesized `&&`/`\|\|`                |
 | `ignore.go`                | bare `//gocognit:ignore` vs a doc comment mentioning gocognit |
 | `stub.go`                  | body-less `func Stub()` (the `-avg` denominator)          |
-| `buildtag_included.go` / `buildtag_excluded.go` | duplicated `BuildTag` under an exclusive *custom* build tag (`fixtures_buildtag`, never set) so the file set is GOOS-neutral while the syntactic double count stays pinned |
+| `buildtag_included.go` / `buildtag_excluded.go` | duplicated `BuildTag` under an exclusive *custom* build tag (`fixtures_buildtag`, never set): exactly one survives, and the pair keeps the file set GOOS-neutral |
 | `methodrec.go`            | cross-type mutual method recursion (`Alpha.Step`/`Beta.Step`) the syntactic resolver cannot see; exact mode scores both 2 instead of 1 and the syntactic run emits the `-exact-recursion` hint |
 | `x_test.go`                | `-test` / `-test=false`                                    |
-| `vendor/example.com/dep/dep.go` | current vendor-inclusion behavior                     |
-| `.hidden/hidden.go`        | current dot-directory behavior                             |
+| `vendor/example.com/dep/dep.go` | vendored code, skipped by the directory walk unless named explicitly |
+| `.hidden/hidden.go`        | dot-directory code, skipped by the directory walk unless named explicitly |
 
 `stub.go` needs a `//go:linkname` directive because gc rejects a body-less
 declaration in a pure-Go package; the declaration, not its implementation, is
@@ -62,7 +62,11 @@ absolute fixture path and normalized to `<FIXTURES>`:
 - `cli-json.json` — `-over 0 -json`
 - `cli-text.txt` — `-over 0 -top 1000 -avg`
 - `cli-exact-json-d.json` — `-over 0 -exact-recursion -json -d`
-- `cli-ignore.json` — `-over 0 -json -d -ignore hidden`
+- `cli-ignore.json` — `-over 0 -json -d -ignore loops`. It used to pass
+  `-ignore hidden`, but dot-directories are skipped by the walk anyway now, so
+  that invocation filtered nothing and the artifact would have duplicated
+  `cli-json.json`. Ignoring `loops` keeps the flag exercised against a directory
+  the walk does visit.
 - `cli-notest.json` — `-over 0 -json -d -test=false`
 - `cli-format.txt` — `-over 0 -f '{{.Complexity}}|{{.PkgName}}|{{.FuncName}}|{{.Pos}}'`
 - `cli-over.text` — `-over 2` (plain format; legitimately exits 1)

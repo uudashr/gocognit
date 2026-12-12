@@ -309,6 +309,24 @@ $ gocognit -avg .
 $ gocognit -ignore "_test|testdata" .
 ```
 
+### What is analysed
+
+When a path is a directory, gocognit walks it and applies the compiler's own
+file-selection rules instead of parsing every `.go` file it finds:
+
+- **build constraints are honoured** (`//go:build`, `// +build`), using the
+  host's build context, so `_windows.go` and tag-excluded files are not scored.
+  The context is the host's, which means results can differ between machines for
+  sources that declare `GOOS`/`GOARCH`/`cgo` constraints — the same way a build
+  does.
+- **`vendor/` and directories whose names begin with `.` or `_` are skipped**,
+  matching what Go's own `./...` pattern does. Functions from vendored packages
+  and dot-directories therefore do not inflate a codebase's numbers.
+
+A path you name **explicitly** is always analysed, whatever its constraints or
+location: `gocognit vendor/example.com/dep/dep.go` scores that file, and
+`gocognit ./...` does not pick it up on its own.
+
 ### Conformance to the specification
 
 gocognit implements the SonarSource *Cognitive Complexity* whitepaper (G. Ann
@@ -352,15 +370,17 @@ directory. Only the file you named is reported.
 method-cycle cases above, but it also means:
 
 - **the code must compile** — gocognit is routinely run on work in progress;
-- **the set of scored files changes**, because build tags are honoured: a file
-  behind `//go:build ignore` is scored by default and skipped under
-  `-exact-recursion`.
+- **a package that fails to load contributes nothing**, while the syntactic path
+  still scores whatever it can parse.
 
-A metric used as a CI gate should not change because a dependency is missing or
-because `GOOS` differs. So the default resolves what the syntax allows, and the
-flag is there for when exactness matters more than robustness. The default stays
-silent about the cycles it cannot see; the limitation is documented here, in the
-table above, instead of on every run.
+Both modes honour build constraints with the host's build context (see *What is
+analysed*), so `GOOS` affects them the same way; the difference is that exact mode
+additionally needs the package to build, and resolves call targets through the
+type checker. A metric used as a CI gate should not change because a dependency is
+missing, so the default resolves what the syntax allows and the flag is there for
+when exactness matters more than robustness. The default stays silent about the
+cycles it cannot see; the limitation is documented here, in the table above,
+instead of on every run.
 
 Note that several implementations of this metric — including the reference
 analyzers it was published with — do not implement the recursion increment at all.
