@@ -65,6 +65,14 @@ func Stats(files []*ast.File, fset *token.FileSet, info *types.Info, enableDiagn
 				continue
 			}
 
+			// A declaration with no body has nothing to score: an assembly or
+			// //go:linkname stub would enter the statistics as a zero and drag the
+			// average down for a function nobody can read. The recursion analysis
+			// already skips these, so this keeps "a function we score" to one rule.
+			if fn.Body == nil {
+				continue
+			}
+
 			res := Scan(fn, ScanOptions{
 				IncludeDiagnostics: enableDiagnostics,
 				Recursive:          recursive[fn],
