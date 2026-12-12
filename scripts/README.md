@@ -127,10 +127,14 @@ from a real value change.
 
 Coverage is one module-level measurement,
 `go test -count=1 -coverpkg=./... -coverprofile=... ./...` plus
-`go tool cover -func | tail -1`, with a single floor (today `91.0%`). A
-per-package root floor breaks as soon as code moves into `internal/`; the module
-total stays meaningful. Raise the floor when coverage grows; a drop is a
-regression.
+`go tool cover -func | tail -1`, with a single floor. A per-package root floor
+breaks as soon as code moves into `internal/`; the module total stays meaningful.
+Raise the floor when coverage grows; a drop is a regression.
+
+The floor and the measurement live in `scripts/check-coverage.sh`, which prints one
+line and exits 0 above the floor, 1 below it and 2 when it could not measure. The
+gate calls it and so does CI, so the number has one home and cannot drift between
+them.
 
 ## API snapshot
 
@@ -161,7 +165,7 @@ that the snapshot carries full signatures and exported methods, asserts that
 deletes a symbol and a method from temp copies of `expected-api.txt` (asserting
 each copy really lost exactly one line) and asserts the API comparator fails,
 appends a byte to a temp copy of a golden and asserts the golden comparator
-fails, asserts the coverage comparison rejects a floor of 100, and asserts two
+fails, asserts the coverage check rejects a floor of 100, and asserts two
 consecutive captures are byte-identical. No negative control can pass because
 its input was missing. Run it after touching any of this machinery; a comparator
 that cannot fail turns the gate into a no-op.
