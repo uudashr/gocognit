@@ -13,7 +13,8 @@ import (
 )
 
 // Stat is the cognitive complexity of one function, with the position it was
-// found at and, when diagnostics are enabled, the increments that produced it.
+// found at and, when diagnostics are enabled, the [Diagnostic] increments that
+// produced it.
 type Stat struct {
 	PkgName     string
 	FuncName    string
@@ -23,9 +24,10 @@ type Stat struct {
 }
 
 // Diagnostic is one increment in a function's score: what was counted, the depth
-// that weighted it, and where. Nesting is zero for increments that do not depend
-// on it (else and else if, logical operators, labelled branches, recursion) and
-// also for a nesting increment at the top level, whose weight is still 1.
+// that weighted it, and its [DiagnosticPosition]. Nesting is zero for increments
+// that do not depend on it (else and else if, logical operators, labelled
+// branches, recursion) and also for a nesting increment at the top level, whose
+// weight is still 1.
 type Diagnostic struct {
 	Inc     int
 	Nesting int `json:",omitempty"`
@@ -85,7 +87,7 @@ func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat {
 }
 
 // ComplexityStatsWithDiagnostic is [ComplexityStats] that also records the
-// increments in [Stat]'s Diagnostics field when enableDiagnostics is true.
+// increments in the `Diagnostics` field of [Stat] when enableDiagnostics is true.
 func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Stat, enableDiagnostics bool) []Stat {
 	return appendStats(stats, cognitive.Stats([]*ast.File{f}, fset, nil, enableDiagnostics))
 }
