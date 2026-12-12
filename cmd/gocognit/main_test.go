@@ -442,10 +442,10 @@ func (refuseNewlineWriter) Write(p []byte) (int, error) {
 var errWriteRefused = errors.New("write refused")
 
 // TestAppendCognitiveStatsMatchesRootPackage proves the two conversion paths
-// agree. ADR D12 keeps the public types as real types in the root package, so
-// the root wrappers and this command each convert the internal statistics on
-// their own; for the same input they must render the same JSON, or one path has
-// drifted from the other.
+// agree. The public types are real types in the root package rather than aliases
+// of the internal ones, so the root wrappers and this command each convert the
+// internal statistics on their own; for the same input they must render the same
+// JSON, or one path has drifted from the other.
 //
 // The root package's public API only converts one file at a time
 // (ComplexityStatsWithDiagnostic), so the "package" case below builds fromRoot

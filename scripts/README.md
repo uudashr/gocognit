@@ -57,7 +57,7 @@ extra artifact is reported instead of silently ignored.
 
 `bash scripts/capture-cli-golden.sh` writes these, all captured with the
 absolute fixture path and normalized to `<FIXTURES>`. Passing the path
-explicitly matters: `testdata/` is skipped by a directory walk (ADR D25), so the
+explicitly matters: `testdata/` is skipped by a directory walk, so the
 captures would otherwise find nothing.
 
 - `cli-json-d.json` — `-over 0 -json -d`
