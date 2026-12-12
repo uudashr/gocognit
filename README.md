@@ -309,11 +309,6 @@ $ gocognit -avg .
 $ gocognit -ignore "_test|testdata" .
 ```
 
-The output fields for each line are:
-```
-<complexity> <package> <function> <file:row:column>
-```
-
 ### Conformance to the specification
 
 gocognit implements the SonarSource *Cognitive Complexity* whitepaper (G. Ann
