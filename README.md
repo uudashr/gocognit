@@ -270,10 +270,6 @@ Flags:
 
 The (default) output fields for each line are:
 
-  <complexity> <package> <function> <file:row:column>
-
-The (default) output fields for each line are:
-
   {{.Complexity}} {{.PkgName}} {{.FuncName}} {{.Pos}}
 
 or equal to <complexity> <package> <function> <file:row:column>
