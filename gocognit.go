@@ -150,7 +150,7 @@ var Analyzer = &analysis.Analyzer{
 }
 
 var (
-	over int // -over flag
+	over int
 )
 
 func init() {

@@ -248,6 +248,8 @@ func recursiveNodes(nodes []*ast.FuncDecl, adjacency map[*ast.FuncDecl][]*ast.Fu
 		}
 	}
 
+	// Tarjan above keeps only components with more than one node; a self-loop is
+	// a cycle of one and is marked here.
 	for _, v := range nodes {
 		for _, w := range adjacency[v] {
 			if w == v {
