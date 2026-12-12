@@ -152,3 +152,26 @@ func TestRunExcludedSiblingIsNotRecursionContext(t *testing.T) {
 		t.Errorf("single-file report = %v, want [A=1]: an excluded sibling must not form a recursion cycle", got)
 	}
 }
+
+// TestRunBodylessDeclarationIsNotScored pins T7g: a declaration with no body has
+// nothing to score, so it must not appear and must not enter the -avg
+// denominator. With the stub counted, the average of {2, 0} would be 1.
+func TestRunBodylessDeclarationIsNotScored(t *testing.T) {
+	root := writeGoTree(t, map[string]string{
+		"a.go": "package p\n\nfunc Scored(n int) int {\n\tif n > 0 {\n\t\treturn 1\n\t}\n\n\tif n < 0 {\n\t\treturn -1\n\t}\n\n\treturn 0\n}\n",
+		// The parser accepts a body-less declaration; gc would not, which is why
+		// the real fixture needs //go:linkname. Scoring never type-checks.
+		"stub.go": "package p\n\nfunc Stub()\n",
+	})
+
+	assertFuncNames(t, runFuncNames(t, root), []string{"Scored"})
+
+	out, stderr, code := runCLI(t, "-over", "-1", "-avg", root)
+	if code != 0 {
+		t.Fatalf("exit code = %d, stderr = %q", code, stderr)
+	}
+
+	if got := nonEmptyLines(out); len(got) != 2 || got[1] != "Average: 2" {
+		t.Errorf("report = %v, want a single stat and \"Average: 2\" (the stub must not halve it)", got)
+	}
+}
