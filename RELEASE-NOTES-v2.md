@@ -23,8 +23,6 @@ v1 symbols are gone:
   `Analyzer`
 - `ScanComplexity`, `ScanComplexityWithRecursion`, `ScanResult` → `Complexity`
 - `RecursiveFuncs`, `PossibleMethodRecursion` → not public in v2
-- `ForRangeIter`, `CountDown`, `DoCount`, `FilteredMap`, `DoFilter` → removed,
-  they were never library API
 
 ## Unchanged
 

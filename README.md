@@ -193,7 +193,6 @@ JSON schema are identical.
 | `ScanComplexity`, `ScanComplexityWithRecursion` | `Complexity` |
 | `ScanResult` | `Complexity`, or the `[]Stat` that `ComplexityStats` returns |
 | `RecursiveFuncs`, `PossibleMethodRecursion` | not public in v2; score through `Complexity` or `ComplexityStats` |
-| `ForRangeIter`, `CountDown`, `DoCount`, `FilteredMap`, `DoFilter` | removed, they were never library API |
 
 `RecursiveFuncs` still drives the scoring inside `internal/cognitive`, it is just
 no longer exported: recursion is reported as part of the score, which is what
@@ -210,10 +209,6 @@ other score `1` each when the files are analysed together, and `0` with
 If you need package-wide recursion detection, drive `Analyzer`, which uses type
 information and covers the whole package. For single-file use the two are
 identical.
-
-The last row is not a loss. Those five were demo functions in `rangeiter.go`
-that showed how range-over-func loops are scored, and they printed to stdout;
-they were exported by accident and nothing replaces them.
 
 ### What did not change
 
