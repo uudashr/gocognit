@@ -103,7 +103,7 @@ func calleesInPackage(fn *ast.FuncDecl, info *types.Info, byName map[string]*ast
 	return out
 }
 
-// Returns nil when fun is not a declaration in the analysed package.
+// resolveCall returns nil when fun is not a declaration in the analysed package.
 func resolveCall(fun ast.Expr, current *ast.FuncDecl, info *types.Info, byName map[string]*ast.FuncDecl, byObj map[*types.Func]*ast.FuncDecl) *ast.FuncDecl {
 	switch f := fun.(type) {
 	case *ast.ParenExpr:

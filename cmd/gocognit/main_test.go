@@ -49,7 +49,7 @@ func TestTargetContains(t *testing.T) {
 	cases := []struct {
 		name     string
 		filename string
-		target   target
+		target   scanTarget
 		want     bool
 	}{
 		{name: "dir direct child", filename: "/p/a.go", target: dirTarget("/p"), want: true},

@@ -398,7 +398,7 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		Tests: r.opts.includeTests,
 	}
 
-	var tgt target
+	var tgt scanTarget
 
 	isFile := !isDir(path)
 	if isFile {
@@ -472,22 +472,22 @@ func (r *runner) warnNotInBuild(path string) {
 	r.log.Printf("%s: excluded by build constraints or -test, nothing to report", path)
 }
 
-// target is what a run was asked to analyse: one file, or a directory tree. It is
-// a type rather than a bool parameter so the call site reads as a sentence.
-type target struct {
+// scanTarget is what a run was asked to analyse: one file, or a directory tree.
+// It is a type rather than a bool parameter so the call site reads as a sentence.
+type scanTarget struct {
 	path   string
 	isFile bool
 }
 
-func fileTarget(path string) target {
-	return target{path: filepath.Clean(path), isFile: true}
+func fileTarget(path string) scanTarget {
+	return scanTarget{path: filepath.Clean(path), isFile: true}
 }
 
-func dirTarget(path string) target {
-	return target{path: filepath.Clean(path)}
+func dirTarget(path string) scanTarget {
+	return scanTarget{path: filepath.Clean(path)}
 }
 
-func (t target) contains(filename string) bool {
+func (t scanTarget) contains(filename string) bool {
 	filename = filepath.Clean(filename)
 
 	if t.isFile {
@@ -499,7 +499,7 @@ func (t target) contains(filename string) bool {
 
 // packageWithinTarget excludes dependency packages and the generated test-main
 // package, whose only file lives in the build cache outside the requested path.
-func packageWithinTarget(pkg *packages.Package, tgt target) bool {
+func packageWithinTarget(pkg *packages.Package, tgt scanTarget) bool {
 	for _, filename := range pkg.GoFiles {
 		if tgt.contains(filename) {
 			return true
@@ -511,7 +511,7 @@ func packageWithinTarget(pkg *packages.Package, tgt target) bool {
 
 // filterStatFiles narrows the statistics to the target. A single-file argument
 // still loads its whole package, so the report has to be narrowed back.
-func filterStatFiles(stats []gocognit.Stat, tgt target) []gocognit.Stat {
+func filterStatFiles(stats []gocognit.Stat, tgt scanTarget) []gocognit.Stat {
 	out := stats[:0]
 
 	for _, stat := range stats {
