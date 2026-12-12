@@ -427,7 +427,7 @@ check_golden() {
 		return
 	fi
 
-	# F8: the fixture tree must not be dirty or untracked; otherwise the goldens
+	# The fixture tree must not be dirty or untracked; otherwise the goldens
 	# would encode a local edit instead of the committed frozen corpus.
 	local dirty
 	dirty=$(git status --porcelain -uall -- testdata/fixtures)
