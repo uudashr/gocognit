@@ -22,30 +22,7 @@ import (
 // See also [Scan], which scores a declaration with the result, and [Stats],
 // which builds the statistics for a whole package.
 func RecursiveFuncs(files []*ast.File, info *types.Info) map[*ast.FuncDecl]bool {
-	var (
-		decls  []*ast.FuncDecl
-		byName = make(map[string]*ast.FuncDecl)
-		byObj  = make(map[*types.Func]*ast.FuncDecl)
-	)
-
-	for _, f := range files {
-		for _, decl := range f.Decls {
-			fn, ok := decl.(*ast.FuncDecl)
-			if !ok || fn.Body == nil {
-				continue
-			}
-
-			decls = append(decls, fn)
-
-			if info != nil {
-				if obj, ok := info.Defs[fn.Name].(*types.Func); ok {
-					byObj[obj] = fn
-				}
-			} else if fn.Recv == nil {
-				byName[fn.Name.Name] = fn
-			}
-		}
-	}
+	decls, byName, byObj := collectDecls(files, info)
 
 	if len(decls) == 0 {
 		return nil
@@ -57,6 +34,47 @@ func RecursiveFuncs(files []*ast.File, info *types.Info) map[*ast.FuncDecl]bool 
 	}
 
 	return recursiveNodes(decls, adjacency)
+}
+
+// collectDecls gathers the function declarations of files that have a body and
+// indexes them for the call resolver, by type object when info is available and
+// by name otherwise.
+func collectDecls(files []*ast.File, info *types.Info) ([]*ast.FuncDecl, map[string]*ast.FuncDecl, map[*types.Func]*ast.FuncDecl) {
+	var decls []*ast.FuncDecl
+	byName := make(map[string]*ast.FuncDecl)
+	byObj := make(map[*types.Func]*ast.FuncDecl)
+
+	for _, f := range files {
+		for _, decl := range f.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil {
+				continue
+			}
+
+			decls = append(decls, fn)
+			indexDecl(fn, info, byName, byObj)
+		}
+	}
+
+	return decls, byName, byObj
+}
+
+// indexDecl records fn in the index the call resolver will look it up in. Type
+// information and the syntactic name index are mutually exclusive: the name
+// index only exists for package-level functions, and only when no type
+// information is available.
+func indexDecl(fn *ast.FuncDecl, info *types.Info, byName map[string]*ast.FuncDecl, byObj map[*types.Func]*ast.FuncDecl) {
+	if info != nil {
+		if obj, ok := info.Defs[fn.Name].(*types.Func); ok {
+			byObj[obj] = fn
+		}
+
+		return
+	}
+
+	if fn.Recv == nil {
+		byName[fn.Name.Name] = fn
+	}
 }
 
 // DirectRecursive reports whether fn calls itself. It is the recursion
@@ -113,41 +131,56 @@ func resolveCall(fun ast.Expr, current *ast.FuncDecl, info *types.Info, byName m
 	case *ast.IndexListExpr:
 		return resolveCall(f.X, current, info, byName, byObj)
 	case *ast.Ident:
-		if info != nil {
-			if obj, ok := info.Uses[f].(*types.Func); ok {
-				return byObj[obj]
-			}
-
-			return nil
-		}
-
-		if f.Obj != nil {
-			if fd, ok := f.Obj.Decl.(*ast.FuncDecl); ok && fd.Body != nil {
-				return fd
-			}
-
-			return nil
-		}
-
-		return byName[f.Name]
+		return resolveIdent(f, info, byName, byObj)
 	case *ast.SelectorExpr:
-		if info != nil {
-			if obj, ok := info.Uses[f.Sel].(*types.Func); ok {
-				return byObj[obj]
-			}
+		return resolveSelector(f, current, info, byObj)
+	}
 
-			return nil
-		}
+	return nil
+}
 
-		// Syntactic fallback: recognize a call through the current method's
-		// own receiver, e.g. (n *Node) Walk calling n.Walk.
-		if current.Recv != nil && f.Sel.Name == current.Name.Name {
-			if id, ok := f.X.(*ast.Ident); ok && isReceiverName(current, id.Name) {
-				return current
-			}
+// resolveIdent resolves a plain name. Type information wins outright; without
+// it the declaration attached to the identifier wins, and the package name
+// index is the last resort.
+func resolveIdent(id *ast.Ident, info *types.Info, byName map[string]*ast.FuncDecl, byObj map[*types.Func]*ast.FuncDecl) *ast.FuncDecl {
+	if info != nil {
+		if obj, ok := info.Uses[id].(*types.Func); ok {
+			return byObj[obj]
 		}
 
 		return nil
+	}
+
+	if id.Obj != nil {
+		if fd, ok := id.Obj.Decl.(*ast.FuncDecl); ok && fd.Body != nil {
+			return fd
+		}
+
+		return nil
+	}
+
+	return byName[id.Name]
+}
+
+// resolveSelector resolves a qualified call. Type information wins outright;
+// without it the only supported shape is a call through the current method's
+// own receiver, e.g. (n *Node) Walk calling n.Walk.
+func resolveSelector(sel *ast.SelectorExpr, current *ast.FuncDecl, info *types.Info, byObj map[*types.Func]*ast.FuncDecl) *ast.FuncDecl {
+	if info != nil {
+		if obj, ok := info.Uses[sel.Sel].(*types.Func); ok {
+			return byObj[obj]
+		}
+
+		return nil
+	}
+
+	if current.Recv == nil || sel.Sel.Name != current.Name.Name {
+		return nil
+	}
+
+	id, ok := sel.X.(*ast.Ident)
+	if ok && isReceiverName(current, id.Name) {
+		return current
 	}
 
 	return nil
@@ -166,102 +199,158 @@ func isReceiverName(fn *ast.FuncDecl, name string) bool {
 }
 
 // recursiveNodes marks every node that lies on a cycle of adjacency: either a
-// self-loop or a strongly connected component with more than one node. It uses
-// an iterative Tarjan traversal so that deeply nested call graphs cannot
-// overflow the goroutine stack.
+// self-loop or a strongly connected component with more than one node. The
+// traversal is Tarjan's, driven by an explicit work stack rather than by
+// recursion, so that deeply nested call graphs cannot overflow the goroutine
+// stack: the frames a recursive traversal would keep on the Go stack live in a
+// tarjan value instead.
 func recursiveNodes(nodes []*ast.FuncDecl, adjacency map[*ast.FuncDecl][]*ast.FuncDecl) map[*ast.FuncDecl]bool {
-	type frame struct {
-		node *ast.FuncDecl
-		next int
+	t := &tarjan{
+		adjacency: adjacency,
+		indices:   make(map[*ast.FuncDecl]int, len(nodes)),
+		lowlink:   make(map[*ast.FuncDecl]int, len(nodes)),
+		onStack:   make(map[*ast.FuncDecl]bool, len(nodes)),
+		recursive: make(map[*ast.FuncDecl]bool),
 	}
 
-	var (
-		index     int
-		indices   = make(map[*ast.FuncDecl]int, len(nodes))
-		lowlink   = make(map[*ast.FuncDecl]int, len(nodes))
-		onStack   = make(map[*ast.FuncDecl]bool, len(nodes))
-		stack     []*ast.FuncDecl
-		recursive = make(map[*ast.FuncDecl]bool)
-	)
-
 	for _, root := range nodes {
-		if _, visited := indices[root]; visited {
+		if t.visited(root) {
 			continue
 		}
 
-		indices[root] = index
-		lowlink[root] = index
-		index++
-		stack = append(stack, root)
-		onStack[root] = true
-
-		work := []frame{{node: root}}
-
-		for len(work) > 0 {
-			top := &work[len(work)-1]
-			v := top.node
-
-			if top.next < len(adjacency[v]) {
-				w := adjacency[v][top.next]
-				top.next++
-
-				if _, visited := indices[w]; !visited {
-					indices[w] = index
-					lowlink[w] = index
-					index++
-					stack = append(stack, w)
-					onStack[w] = true
-					work = append(work, frame{node: w})
-				} else if onStack[w] && indices[w] < lowlink[v] {
-					lowlink[v] = indices[w]
-				}
-
-				continue
-			}
-
-			if lowlink[v] == indices[v] {
-				var component []*ast.FuncDecl
-				for {
-					w := stack[len(stack)-1]
-					stack = stack[:len(stack)-1]
-					onStack[w] = false
-					component = append(component, w)
-					if w == v {
-						break
-					}
-				}
-
-				if len(component) > 1 {
-					for _, w := range component {
-						recursive[w] = true
-					}
-				}
-			}
-
-			work = work[:len(work)-1]
-			if len(work) > 0 {
-				parent := work[len(work)-1].node
-				if lowlink[v] < lowlink[parent] {
-					lowlink[parent] = lowlink[v]
-				}
-			}
+		t.visit(root)
+		for len(t.work) > 0 {
+			t.step()
 		}
 	}
 
-	// Tarjan above keeps only components with more than one node; a self-loop is
-	// a cycle of one and is marked here.
+	t.markCyclesOfOne(nodes)
+
+	if len(t.recursive) == 0 {
+		return nil
+	}
+
+	return t.recursive
+}
+
+// tarjanFrame is one entry of the explicit work stack: the node whose edges are
+// being followed and the position of the next edge to follow.
+type tarjanFrame struct {
+	node *ast.FuncDecl
+	next int
+}
+
+// tarjan is the state of one traversal. work stands in for the call stack; the
+// remaining fields are Tarjan's bookkeeping.
+type tarjan struct {
+	adjacency map[*ast.FuncDecl][]*ast.FuncDecl
+	index     int
+	indices   map[*ast.FuncDecl]int
+	lowlink   map[*ast.FuncDecl]int
+	onStack   map[*ast.FuncDecl]bool
+	stack     []*ast.FuncDecl
+	recursive map[*ast.FuncDecl]bool
+	work      []tarjanFrame
+}
+
+// visited reports whether v has already been given a Tarjan index.
+func (t *tarjan) visited(v *ast.FuncDecl) bool {
+	_, ok := t.indices[v]
+	return ok
+}
+
+// visit opens v: it numbers v, pushes it on the Tarjan stack and opens a work
+// frame for its edges.
+func (t *tarjan) visit(v *ast.FuncDecl) {
+	t.indices[v] = t.index
+	t.lowlink[v] = t.index
+	t.index++
+	t.stack = append(t.stack, v)
+	t.onStack[v] = true
+	t.work = append(t.work, tarjanFrame{node: v})
+}
+
+// step advances the traversal by one action on the frame at the top of the work
+// stack: follow that node's next edge, or, once its edges are exhausted, close
+// its component and return to the parent frame.
+func (t *tarjan) step() {
+	i := len(t.work) - 1
+	v := t.work[i].node
+
+	if t.work[i].next < len(t.adjacency[v]) {
+		w := t.adjacency[v][t.work[i].next]
+		t.work[i].next++
+		t.descend(v, w)
+		return
+	}
+
+	t.closeComponent(v)
+
+	t.work = t.work[:i]
+	t.relaxParent(v)
+}
+
+// descend follows the edge v -> w. An unvisited w opens a frame of its own; an
+// edge back onto the Tarjan stack relaxes v's lowlink.
+func (t *tarjan) descend(v, w *ast.FuncDecl) {
+	if !t.visited(w) {
+		t.visit(w)
+		return
+	}
+
+	if t.onStack[w] && t.indices[w] < t.lowlink[v] {
+		t.lowlink[v] = t.indices[w]
+	}
+}
+
+// relaxParent folds v's lowlink into the frame below it, so the parent sees the
+// lowest index reachable through v.
+func (t *tarjan) relaxParent(v *ast.FuncDecl) {
+	if len(t.work) == 0 {
+		return
+	}
+
+	parent := t.work[len(t.work)-1].node
+	if t.lowlink[v] < t.lowlink[parent] {
+		t.lowlink[parent] = t.lowlink[v]
+	}
+}
+
+// closeComponent pops the Tarjan stack down to v when v roots a strongly
+// connected component, and marks the members of a component larger than one
+// node.
+func (t *tarjan) closeComponent(v *ast.FuncDecl) {
+	if t.lowlink[v] != t.indices[v] {
+		return
+	}
+
+	var component []*ast.FuncDecl
+	for {
+		w := t.stack[len(t.stack)-1]
+		t.stack = t.stack[:len(t.stack)-1]
+		t.onStack[w] = false
+		component = append(component, w)
+		if w == v {
+			break
+		}
+	}
+
+	if len(component) > 1 {
+		for _, w := range component {
+			t.recursive[w] = true
+		}
+	}
+}
+
+// markCyclesOfOne marks direct self-calls. The component pass above keeps only
+// components with more than one node, but a self-loop is a cycle of one.
+func (t *tarjan) markCyclesOfOne(nodes []*ast.FuncDecl) {
 	for _, v := range nodes {
-		for _, w := range adjacency[v] {
+		for _, w := range t.adjacency[v] {
 			if w == v {
-				recursive[v] = true
+				t.recursive[v] = true
 				break
 			}
 		}
 	}
-
-	if len(recursive) == 0 {
-		return nil
-	}
-
-	return recursive
 }

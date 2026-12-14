@@ -381,9 +381,21 @@ func matchesBuildContext(path string) bool {
 const exactRecursionLoadMode = packages.NeedName | packages.NeedFiles | packages.NeedImports |
 	packages.NeedDeps | packages.NeedSyntax | packages.NeedTypes | packages.NeedTypesInfo
 
-// analyzeExactRecursionPath returns an error when path cannot be loaded with
-// types, which is what lets the caller fall back to syntax.
-func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error) {
+// exactRecursionLoad is one go/packages invocation: the config to load with, the
+// pattern naming what to load, and the target the loaded packages are narrowed
+// back to. It is a type rather than three return values so the call site reads
+// as a sentence.
+type exactRecursionLoad struct {
+	cfg     *packages.Config
+	pattern string
+	target  scanTarget
+}
+
+// exactRecursionLoadFor configures the load for path, which is either one file
+// or a directory tree. A file is loaded through the package that holds it, so
+// the load directory is its parent and the pattern names the file; anything else
+// is loaded as ./... from the path itself.
+func (r *runner) exactRecursionLoadFor(path string) (*exactRecursionLoad, error) {
 	absPath, err := filepath.Abs(path)
 	if err != nil {
 		return nil, err
@@ -394,45 +406,22 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		Tests: r.opts.includeTests,
 	}
 
-	var tgt scanTarget
-
-	isFile := !isDir(path)
-	if isFile {
-		tgt = fileTarget(absPath)
+	if !isDir(path) {
 		cfg.Dir = filepath.Dir(absPath)
-	} else {
-		tgt = dirTarget(absPath)
-		cfg.Dir = absPath
+
+		return &exactRecursionLoad{cfg: cfg, pattern: "file=" + absPath, target: fileTarget(absPath)}, nil
 	}
 
-	pattern := "./..."
-	if isFile {
-		pattern = "file=" + absPath
-	}
+	cfg.Dir = absPath
 
-	pkgs, err := packages.Load(cfg, pattern)
-	if err != nil {
-		return nil, err
-	}
+	return &exactRecursionLoad{cfg: cfg, pattern: "./...", target: dirTarget(absPath)}, nil
+}
 
-	if len(pkgs) == 0 {
-		// A file= pattern yields no packages when the named file is excluded, by
-		// its own build constraints or by -test=false. Nothing loaded means
-		// nothing to score, and saying so is the difference between "clean" and
-		// "never looked at".
-		if isFile {
-			r.log.Printf("%s: excluded by build constraints or -test, nothing to report", path)
-		}
-
-		return nil, nil
-	}
-
-	var (
-		stats     []gocognit.Stat
-		usable    bool
-		hadErrors bool
-	)
-
+// exactRecursionStats scores the loaded packages that belong to the target.
+// usable reports whether anything could be scored and hadErrors whether any
+// package reported errors, which the caller turns into a failure and a warning
+// respectively.
+func (r *runner) exactRecursionStats(pkgs []*packages.Package, tgt scanTarget) (stats []gocognit.Stat, usable, hadErrors bool) {
 	for _, pkg := range pkgs {
 		if len(pkg.Errors) > 0 {
 			hadErrors = true
@@ -448,6 +437,36 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		stats = appendCognitiveStats(stats, cognitive.Stats(pkg.Syntax, pkg.Fset, pkg.TypesInfo, r.opts.enableDiagnostics))
 	}
 
+	return stats, usable, hadErrors
+}
+
+// analyzeExactRecursionPath returns an error when path cannot be loaded with
+// types, which is what lets the caller fall back to syntax.
+func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error) {
+	load, err := r.exactRecursionLoadFor(path)
+	if err != nil {
+		return nil, err
+	}
+
+	pkgs, err := packages.Load(load.cfg, load.pattern)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(pkgs) == 0 {
+		// A file= pattern yields no packages when the named file is excluded, by
+		// its own build constraints or by -test=false. Nothing loaded means
+		// nothing to score, and saying so is the difference between "clean" and
+		// "never looked at".
+		if load.target.isFile {
+			r.log.Printf("%s: excluded by build constraints or -test, nothing to report", path)
+		}
+
+		return nil, nil
+	}
+
+	stats, usable, hadErrors := r.exactRecursionStats(pkgs, load.target)
+
 	if !usable {
 		return nil, fmt.Errorf("no type information available for %s", path)
 	}
@@ -456,7 +475,7 @@ func (r *runner) analyzeExactRecursionPath(path string) ([]gocognit.Stat, error)
 		r.log.Printf("warning: %s: some packages have type errors, results may be incomplete", path)
 	}
 
-	return filterStatFiles(dedupeStats(stats), tgt), nil
+	return filterStatFiles(dedupeStats(stats), load.target), nil
 }
 
 // scanTarget is what a run was asked to analyse: one file, or a directory tree.
@@ -677,15 +696,20 @@ func appendCognitiveStats(stats []gocognit.Stat, internal []cognitive.Stat) []go
 	return stats
 }
 
-func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat) ([]gocognit.Stat, error) {
+// collectGoFilesByDir walks dirname and returns the .go files to analyse, keyed
+// by the directory holding them. Grouping by directory lets analyzeDirFiles
+// parse each package once.
+func (r *runner) collectGoFilesByDir(dirname string) (map[string][]string, error) {
 	byDir := make(map[string][]string)
 
-	err := filepath.Walk(dirname, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
+	err := filepath.Walk(dirname, func(path string, info os.FileInfo, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
 		}
 
 		if info.IsDir() {
+			// The root of the walk is always entered, so a path named explicitly
+			// is analysed even when it is called vendor/ or testdata/.
 			if path != dirname && skipDir(info.Name()) {
 				return filepath.SkipDir
 			}
@@ -693,15 +717,7 @@ func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat) ([]gocognit.S
 			return nil
 		}
 
-		if !strings.HasSuffix(path, ".go") {
-			return nil
-		}
-
-		if !r.opts.includeTests && strings.HasSuffix(path, "_test.go") {
-			return nil
-		}
-
-		if !matchesBuildContext(path) {
+		if !r.selectsWalkedFile(path) {
 			return nil
 		}
 
@@ -710,6 +726,26 @@ func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat) ([]gocognit.S
 
 		return nil
 	})
+
+	return byDir, err
+}
+
+// selectsWalkedFile reports whether a file met during the walk is analysed: it
+// must be a .go file, kept by -test, and selected by the host's build context.
+func (r *runner) selectsWalkedFile(path string) bool {
+	if !strings.HasSuffix(path, ".go") {
+		return false
+	}
+
+	if !r.opts.includeTests && strings.HasSuffix(path, "_test.go") {
+		return false
+	}
+
+	return matchesBuildContext(path)
+}
+
+func (r *runner) analyzeDir(dirname string, stats []gocognit.Stat) ([]gocognit.Stat, error) {
+	byDir, err := r.collectGoFilesByDir(dirname)
 	if err != nil {
 		return nil, err
 	}
