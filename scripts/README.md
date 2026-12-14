@@ -136,6 +136,46 @@ line and exits 0 above the floor, 1 below it and 2 when it could not measure. Th
 gate calls it and so does CI, so the number has one home and cannot drift between
 them.
 
+## Cognitive complexity
+
+The tree is held to two ceilings by `scripts/check-complexity.sh`, one per
+production function and one (higher) per test function, plus a ceiling on the
+production average. The script is the only place those numbers are written: this
+section describes the policy, and printing the values here would create a second
+copy to go stale, exactly as the coverage floor did when it was repeated in three
+places. The script prints a line for the production and test worst cases and exits
+0 inside the ceilings, 1 when any function or the average is over, and 2 when
+nothing could be measured. The gate calls it and so does CI.
+
+Two function ceilings rather than one because the metric's nesting premium
+over-charges test harnesses: a table inside a case inside a subtest loop pays
++1+2+3 for iterating over inputs, which no reader experiences as nesting. Across
+the Go standard library, `golang.org/x/tools` and staticcheck, test medians equal
+production medians (both in the middle single digits) and test p90 is lower, so
+the test ceiling corrects that premium; it is not a licence for tests to be
+worse.
+
+Generated files are not special-cased: nothing in the analyzer detects them, so a
+generated file is scored like any other and would blow both ceilings. The tree
+contains none today. A generated file must either stay out of the tree or carry
+`//gocognit:ignore` on every function in it, because the directive is read per
+declaration; the check will not quietly exempt a file.
+
+This is deliberately **not** golangci-lint's `gocognit` linter, which stays
+disabled in `.golangci.yml`. That linter takes one `min-complexity` for the whole
+run and cannot re-threshold a path; excluding `_test.go` instead would drop the
+majority of the code in a test-heavy module.
+
+The command's own exit code cannot express these ceilings either. A single
+`-over` threshold applies to the whole run, and its exit 1 means "the threshold
+produced output, or a fatal error occurred", which is neither a per-function
+verdict nor distinguishable from a failure to analyse. The check therefore runs
+the command with `-over -1` — report everything, always exit 0 — and does the
+comparison itself.
+
+Policy: raise a ceiling only after the tree is comfortably inside it, never to
+make a change pass. The numbers are a ratchet, not a target.
+
 ## API snapshot
 
 `expected-api.txt` is generated, never hand-written: `bash scripts/verify.sh

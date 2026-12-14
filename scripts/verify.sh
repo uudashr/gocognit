@@ -212,6 +212,39 @@ check_coverage() {
 	esac
 }
 
+# check_complexity asserts the ceilings from check-complexity.sh. That script owns
+# the numbers, which is why none are repeated here: a comment that restates them
+# is the same stale-copy class as the coverage floor that used to appear in three
+# places. The script does the comparison (one -over threshold cannot express
+# several ceilings) and this section only translates its exit code into PASS/FAIL.
+check_complexity() {
+	section "cognitive complexity"
+
+	local out status=0
+	out=$(bash "$script_dir/check-complexity.sh" 2>&1) || status=$?
+
+	case "$status" in
+	0)
+		if [ -z "$out" ]; then
+			fail "cognitive complexity: the check passed but reported nothing"
+			return
+		fi
+
+		while IFS= read -r line; do
+			pass "$line"
+		done <<<"$out"
+		;;
+	1)
+		fail "cognitive complexity: a function is over its ceiling"
+		printf '%s\n' "$out"
+		;;
+	*)
+		fail "complexity: no measurement"
+		printf '%s\n' "$out"
+		;;
+	esac
+}
+
 # check_api asserts the snapshot's required fragments unconditionally (not only
 # under --self-test), compares it to expected-api.txt, and refuses to overwrite
 # expected-api.txt with a degraded snapshot.
@@ -533,6 +566,32 @@ check_self_test() {
 		fail "self-test: coverage check exited ${status}, want 1 (floor rejected)"
 	fi
 
+	# The complexity check must be able to fail on a function ceiling, not only on
+	# a broken build: exit 1 means "over the ceiling", exit 2 would mean there was
+	# no measurement. The average ceiling is left impossible-proof (1000) so this
+	# control cannot pass on the average instead of the per-function comparison.
+	status=0
+	bash "$script_dir/check-complexity.sh" 1 1000 1000 >/dev/null 2>&1 || status=$?
+
+	if [ "$status" -eq 1 ]; then
+		pass "self-test: complexity check rejects a per-function ceiling of 1"
+	else
+		fail "self-test: complexity check exited ${status}, want 1 (ceiling rejected)"
+	fi
+
+	# A ceiling typo must not silently become 0, which would pass every function.
+	# Exit 2 on its own is also what a build failure returns, so the message must
+	# name the rejection; the output is captured rather than discarded for that.
+	local out
+	status=0
+	out=$(bash "$script_dir/check-complexity.sh" banana 2>&1) || status=$?
+
+	if [ "$status" -eq 2 ] && printf '%s' "$out" | grep -q "is not a number"; then
+		pass "self-test: complexity check rejects a non-numeric ceiling"
+	else
+		fail "self-test: complexity check exited ${status} ('${out}'), want 2 and a non-numeric ceiling message"
+	fi
+
 	# Goldens must be reproducible; two captures must agree byte for byte.
 	if bash "$script_dir/capture-cli-golden.sh" "$tmp_dir/self-g1" >/dev/null 2>&1 &&
 		bash "$script_dir/capture-cli-golden.sh" "$tmp_dir/self-g2" >/dev/null 2>&1; then
@@ -572,6 +631,7 @@ check_environment
 check_build
 check_tests
 check_coverage
+check_complexity
 check_api
 check_exit_codes
 check_recursion_engines

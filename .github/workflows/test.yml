@@ -43,3 +43,17 @@ jobs:
           cache: true
       - name: Check the module coverage floor
         run: bash scripts/check-coverage.sh
+
+  complexity:
+    name: cognitive-complexity ceilings
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Use Go stable
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: true
+      - name: Check the cognitive-complexity ceilings
+        run: bash scripts/check-complexity.sh
