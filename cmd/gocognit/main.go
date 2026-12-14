@@ -383,8 +383,7 @@ const exactRecursionLoadMode = packages.NeedName | packages.NeedFiles | packages
 
 // exactRecursionLoad is one go/packages invocation: the config to load with, the
 // pattern naming what to load, and the target the loaded packages are narrowed
-// back to. It is a type rather than three return values so the call site reads
-// as a sentence.
+// back to.
 type exactRecursionLoad struct {
 	cfg     *packages.Config
 	pattern string

@@ -272,7 +272,8 @@ func (t *tarjan) visit(v *ast.FuncDecl) {
 
 // step advances the traversal by one action on the frame at the top of the work
 // stack: follow that node's next edge, or, once its edges are exhausted, close
-// its component and return to the parent frame.
+// its component and return to the parent frame. It requires a non-empty work
+// stack, which is the loop condition in recursiveNodes.
 func (t *tarjan) step() {
 	i := len(t.work) - 1
 	v := t.work[i].node
