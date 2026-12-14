@@ -205,7 +205,13 @@ func isReceiverName(fn *ast.FuncDecl, name string) bool {
 // stack: the frames a recursive traversal would keep on the Go stack live in a
 // tarjan value instead.
 func recursiveNodes(nodes []*ast.FuncDecl, adjacency map[*ast.FuncDecl][]*ast.FuncDecl) map[*ast.FuncDecl]bool {
-	t := newTarjan(nodes, adjacency)
+	t := &tarjan{
+		adjacency: adjacency,
+		indices:   make(map[*ast.FuncDecl]int, len(nodes)),
+		lowlink:   make(map[*ast.FuncDecl]int, len(nodes)),
+		onStack:   make(map[*ast.FuncDecl]bool, len(nodes)),
+		recursive: make(map[*ast.FuncDecl]bool),
+	}
 
 	for _, root := range nodes {
 		if t.visited(root) {
@@ -247,16 +253,6 @@ type tarjan struct {
 	work      []tarjanFrame
 }
 
-func newTarjan(nodes []*ast.FuncDecl, adjacency map[*ast.FuncDecl][]*ast.FuncDecl) *tarjan {
-	return &tarjan{
-		adjacency: adjacency,
-		indices:   make(map[*ast.FuncDecl]int, len(nodes)),
-		lowlink:   make(map[*ast.FuncDecl]int, len(nodes)),
-		onStack:   make(map[*ast.FuncDecl]bool, len(nodes)),
-		recursive: make(map[*ast.FuncDecl]bool),
-	}
-}
-
 // visited reports whether v has already been given a Tarjan index.
 func (t *tarjan) visited(v *ast.FuncDecl) bool {
 	_, ok := t.indices[v]
@@ -278,8 +274,6 @@ func (t *tarjan) visit(v *ast.FuncDecl) {
 // stack: follow that node's next edge, or, once its edges are exhausted, close
 // its component and return to the parent frame.
 func (t *tarjan) step() {
-	// Index rather than keep a pointer into t.work: descend may append a frame
-	// and reallocate the slice.
 	i := len(t.work) - 1
 	v := t.work[i].node
 
