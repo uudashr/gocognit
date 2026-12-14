@@ -41,26 +41,36 @@ func TestComplexityStatsDiagnosticsNonNil(t *testing.T) {
 				stats = gocognit.ComplexityStats(f, fset, nil)
 			}
 
-			if len(stats) != 1 {
-				t.Fatalf("ComplexityStats returned %d stats, want 1", len(stats))
-			}
-
-			if reflect.ValueOf(stats[0].Diagnostics).IsNil() {
-				t.Fatal("Stat.Diagnostics is nil, want an empty non-nil slice")
-			}
-
-			if len(stats[0].Diagnostics) != 0 {
-				t.Fatalf("Stat.Diagnostics = %v, want none for a function without increments", stats[0].Diagnostics)
-			}
-
-			data, err := json.Marshal(stats[0])
-			if err != nil {
-				t.Fatalf("marshal stat: %v", err)
-			}
-
-			if strings.Contains(string(data), "Diagnostics") {
-				t.Errorf("JSON = %s, want the empty Diagnostics field hidden by omitempty", data)
-			}
+			assertDiagnosticsNonNil(t, stats)
 		})
+	}
+}
+
+// assertDiagnosticsNonNil holds one conversion path's output to the contract the
+// test above pins: one statistic, an empty-but-non-nil Diagnostics, hidden from
+// JSON by omitempty. Templates and JSON cannot tell nil from empty, so both
+// halves are asserted — the Go shape and the rendering.
+func assertDiagnosticsNonNil(t *testing.T, stats []gocognit.Stat) {
+	t.Helper()
+
+	if len(stats) != 1 {
+		t.Fatalf("ComplexityStats returned %d stats, want 1", len(stats))
+	}
+
+	if reflect.ValueOf(stats[0].Diagnostics).IsNil() {
+		t.Fatal("Stat.Diagnostics is nil, want an empty non-nil slice")
+	}
+
+	if len(stats[0].Diagnostics) != 0 {
+		t.Fatalf("Stat.Diagnostics = %v, want none for a function without increments", stats[0].Diagnostics)
+	}
+
+	data, err := json.Marshal(stats[0])
+	if err != nil {
+		t.Fatalf("marshal stat: %v", err)
+	}
+
+	if strings.Contains(string(data), "Diagnostics") {
+		t.Errorf("JSON = %s, want the empty Diagnostics field hidden by omitempty", data)
 	}
 }

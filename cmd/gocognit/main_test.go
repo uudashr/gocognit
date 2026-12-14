@@ -87,10 +87,16 @@ func TestFilterStatFiles(t *testing.T) {
 	}
 }
 
+// schemaSource is one place this repository documents the template/JSON schema.
+type schemaSource struct {
+	name string
+	text string
+}
+
 // schemaSources lists every place this repository documents the template/JSON
 // schema. They are checked together because they drifted once already: three
 // copies existed and the code changed underneath them.
-func schemaSources(t *testing.T) []struct{ name, text string } {
+func schemaSources(t *testing.T) []schemaSource {
 	t.Helper()
 
 	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
@@ -107,61 +113,146 @@ func schemaSources(t *testing.T) []struct{ name, text string } {
 		t.Fatal("cmd/gocognit/main.go has no package doc comment")
 	}
 
-	return []struct{ name, text string }{
-		{name: "usageDoc", text: usageDoc},
+	return []schemaSource{
+		{name: usageDocSource, text: usageDoc},
 		{name: "package doc comment", text: file.Doc.Text()},
 		{name: "README.md", text: string(readme)},
 	}
 }
 
-// TestDocumentedSchemasMatchTypes keeps every documented schema in step with the
-// types the template and the JSON encoder actually receive. The docs drifted
-// once already (Diagnostic.Inc documented as a string, Stat.Diagnostics as a
-// []Diagnostics) and nothing caught it, so every copy is checked now.
-func TestDocumentedSchemasMatchTypes(t *testing.T) {
-	documented := []struct {
-		name string
-		typ  reflect.Type
-	}{
-		{name: "Stat", typ: reflect.TypeOf(gocognit.Stat{})},
-		{name: "Diagnostic", typ: reflect.TypeOf(gocognit.Diagnostic{})},
-		{name: "DiagnosticPosition", typ: reflect.TypeOf(gocognit.DiagnosticPosition{})},
+// usageDocSource names the copy of the schema that the command itself prints,
+// which is the one copy that must document every public type.
+const usageDocSource = "usageDoc"
+
+// documentedType pairs a public type with the name the docs give it.
+type documentedType struct {
+	name string
+	typ  reflect.Type
+}
+
+// documentedTypes lists the types whose schema the docs describe: the ones the
+// template and the JSON encoder actually receive.
+var documentedTypes = []documentedType{
+	{name: "Stat", typ: reflect.TypeOf(gocognit.Stat{})},
+	{name: "Diagnostic", typ: reflect.TypeOf(gocognit.Diagnostic{})},
+	{name: "DiagnosticPosition", typ: reflect.TypeOf(gocognit.DiagnosticPosition{})},
+}
+
+// documentedSchema is one doc copy's declaration of one type, next to the field
+// types that type really has.
+type documentedSchema struct {
+	source     string
+	typeName   string
+	docFields  map[string]string
+	codeFields map[string]string
+}
+
+// TestDocumentedSchemasDocumentEveryField keeps every documented schema in step
+// with the types the template and the JSON encoder actually receive. The docs
+// drifted once already (Diagnostic.Inc documented as a string, Stat.Diagnostics
+// as a []Diagnostics) and nothing caught it, so every copy is checked now.
+//
+// The invariants are split so a failure names the one that broke:
+// document every field, spell every type the way the code does, and list no
+// field the code does not have. That the docs mention each type at all is the
+// precondition loadDocumentedSchema enforces.
+func TestDocumentedSchemasDocumentEveryField(t *testing.T) {
+	forEachDocumentedSchema(t, func(t *testing.T, schema documentedSchema) {
+		t.Helper()
+
+		for _, name := range sortedKeys(schema.codeFields) {
+			if _, documented := schema.docFields[name]; !documented {
+				t.Errorf("%s does not document field %s.%s (%s)", schema.source, schema.typeName, name, schema.codeFields[name])
+			}
+		}
+	})
+}
+
+// TestDocumentedSchemasMatchFieldTypes pins the declared type of every field the
+// docs do mention: a documented string where the code has an int is exactly the
+// drift that went unnoticed before.
+func TestDocumentedSchemasMatchFieldTypes(t *testing.T) {
+	forEachDocumentedSchema(t, func(t *testing.T, schema documentedSchema) {
+		t.Helper()
+
+		for _, name := range sortedKeys(schema.codeFields) {
+			docType, documented := schema.docFields[name]
+			if !documented {
+				continue
+			}
+
+			if docType != schema.codeFields[name] {
+				t.Errorf("%s documents %s.%s as %q, want %q", schema.source, schema.typeName, name, docType, schema.codeFields[name])
+			}
+		}
+	})
+}
+
+// TestDocumentedSchemasListOnlyRealFields pins the other direction: a field the
+// code dropped must disappear from the docs too, or templates keep referring to
+// something the encoder never emits.
+func TestDocumentedSchemasListOnlyRealFields(t *testing.T) {
+	forEachDocumentedSchema(t, func(t *testing.T, schema documentedSchema) {
+		t.Helper()
+
+		for _, name := range sortedKeys(schema.docFields) {
+			if _, existsInCode := schema.codeFields[name]; !existsInCode {
+				t.Errorf("%s documents %s.%s, which gocognit.%s does not have", schema.source, schema.typeName, name, schema.typeName)
+			}
+		}
+	})
+}
+
+// TestUsageDocDocumentsEveryType pins the coverage precondition the invariant
+// tests rely on: the copy the command prints must document all three types, or
+// the checks above would pass over an empty schema. Only usageDoc is required to
+// be complete; the other copies may document a subset and are skipped there.
+func TestUsageDocDocumentsEveryType(t *testing.T) {
+	for _, tt := range documentedTypes {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, ok := documentedStructFields(t, usageDocSource, usageDoc, tt.name); !ok {
+				t.Fatalf("%s must document %s", usageDocSource, tt.name)
+			}
+		})
 	}
+}
+
+// forEachDocumentedSchema runs check once per (doc copy, public type) pair, as a
+// subtest named after the pair, so the invariants above stay one assertion per
+// test while still covering every copy of every type.
+func forEachDocumentedSchema(t *testing.T, check func(t *testing.T, schema documentedSchema)) {
+	t.Helper()
 
 	for _, src := range schemaSources(t) {
-		for _, tt := range documented {
+		for _, tt := range documentedTypes {
 			t.Run(src.name+"/"+tt.name, func(t *testing.T) {
-				fromDoc, ok := documentedStructFields(t, src.name, src.text, tt.name)
-				if !ok {
-					if src.name == "usageDoc" {
-						t.Fatalf("%s must document %s", src.name, tt.name)
-					}
-
-					t.Skipf("%s does not document %s", src.name, tt.name)
-				}
-
-				fromCode := structFieldTypes(tt.typ)
-
-				for _, name := range sortedKeys(fromCode) {
-					docType, documentedHere := fromDoc[name]
-					if !documentedHere {
-						t.Errorf("%s does not document field %s.%s (%s)", src.name, tt.name, name, fromCode[name])
-
-						continue
-					}
-
-					if docType != fromCode[name] {
-						t.Errorf("%s documents %s.%s as %q, want %q", src.name, tt.name, name, docType, fromCode[name])
-					}
-				}
-
-				for _, name := range sortedKeys(fromDoc) {
-					if _, existsInCode := fromCode[name]; !existsInCode {
-						t.Errorf("%s documents %s.%s, which gocognit.%s does not have", src.name, tt.name, name, tt.name)
-					}
-				}
+				check(t, loadDocumentedSchema(t, src, tt))
 			})
 		}
+	}
+}
+
+// loadDocumentedSchema resolves the fields a doc copy declares for one type and
+// the fields the type really has. usageDoc documenting nothing is fatal rather
+// than a skip: a source with no schema for the type would let every invariant
+// below hold vacuously.
+func loadDocumentedSchema(t *testing.T, src schemaSource, tt documentedType) documentedSchema {
+	t.Helper()
+
+	fromDoc, ok := documentedStructFields(t, src.name, src.text, tt.name)
+	if !ok {
+		if src.name == usageDocSource {
+			t.Fatalf("%s must document %s", src.name, tt.name)
+		}
+
+		t.Skipf("%s does not document %s", src.name, tt.name)
+	}
+
+	return documentedSchema{
+		source:     src.name,
+		typeName:   tt.name,
+		docFields:  fromDoc,
+		codeFields: structFieldTypes(tt.typ),
 	}
 }
 
@@ -464,43 +555,54 @@ func TestAppendCognitiveStatsMatchesRootPackage(t *testing.T) {
 	for _, tt := range cases {
 		for _, enableDiagnostics := range []bool{false, true} {
 			t.Run(tt.name+"/"+strconv.FormatBool(enableDiagnostics), func(t *testing.T) {
-				fset := token.NewFileSet()
-
-				var files []*ast.File
-				for _, name := range tt.files {
-					f, err := parser.ParseFile(fset, filepath.Join("..", "..", "testdata", "fixtures", name), nil, parser.ParseComments)
-					if err != nil {
-						t.Fatalf("parse %s: %v", name, err)
-					}
-
-					files = append(files, f)
-				}
-
-				converted := appendCognitiveStats(nil, cognitive.Stats(files, fset, nil, enableDiagnostics))
-
-				var fromRoot []gocognit.Stat
-				for _, f := range files {
-					fromRoot = gocognit.ComplexityStatsWithDiagnostic(f, fset, fromRoot, enableDiagnostics)
-				}
-
-				for i, stat := range converted {
-					if reflect.ValueOf(stat.Diagnostics).IsNil() {
-						t.Fatalf("stat %d: the command conversion produced nil Diagnostics, want an empty slice", i)
-					}
-				}
-
-				convertedJSON := statsJSON(t, converted)
-				rootJSON := statsJSON(t, fromRoot)
-
-				if convertedJSON != rootJSON {
-					t.Fatalf("conversion paths disagree:\ncmd:  %s\nroot: %s", convertedJSON, rootJSON)
-				}
-
-				if enableDiagnostics && !strings.Contains(convertedJSON, "Diagnostics") {
-					t.Fatalf("fixture produced no diagnostics, so the comparison does not exercise them: %s", convertedJSON)
-				}
+				assertConversionPathsAgree(t, tt.files, enableDiagnostics)
 			})
 		}
+	}
+}
+
+// assertConversionPathsAgree converts the named fixtures through the command's
+// path and through the root package's path, then holds the two results to the
+// same JSON. The nil-Diagnostics check is not redundant with that comparison:
+// nil and empty marshal identically, so the JSON alone would not notice a path
+// that produced nil where the other produced an empty slice.
+func assertConversionPathsAgree(t *testing.T, fileNames []string, enableDiagnostics bool) {
+	t.Helper()
+
+	fset := token.NewFileSet()
+
+	var files []*ast.File
+	for _, name := range fileNames {
+		f, err := parser.ParseFile(fset, filepath.Join("..", "..", "testdata", "fixtures", name), nil, parser.ParseComments)
+		if err != nil {
+			t.Fatalf("parse %s: %v", name, err)
+		}
+
+		files = append(files, f)
+	}
+
+	converted := appendCognitiveStats(nil, cognitive.Stats(files, fset, nil, enableDiagnostics))
+
+	var fromRoot []gocognit.Stat
+	for _, f := range files {
+		fromRoot = gocognit.ComplexityStatsWithDiagnostic(f, fset, fromRoot, enableDiagnostics)
+	}
+
+	for i, stat := range converted {
+		if reflect.ValueOf(stat.Diagnostics).IsNil() {
+			t.Fatalf("stat %d: the command conversion produced nil Diagnostics, want an empty slice", i)
+		}
+	}
+
+	convertedJSON := statsJSON(t, converted)
+	rootJSON := statsJSON(t, fromRoot)
+
+	if convertedJSON != rootJSON {
+		t.Fatalf("conversion paths disagree:\ncmd:  %s\nroot: %s", convertedJSON, rootJSON)
+	}
+
+	if enableDiagnostics && !strings.Contains(convertedJSON, "Diagnostics") {
+		t.Fatalf("fixture produced no diagnostics, so the comparison does not exercise them: %s", convertedJSON)
 	}
 }
 
