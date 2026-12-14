@@ -158,8 +158,6 @@ type documentedSchema struct {
 // precondition loadDocumentedSchema enforces.
 func TestDocumentedSchemasDocumentEveryField(t *testing.T) {
 	forEachDocumentedSchema(t, func(t *testing.T, schema documentedSchema) {
-		t.Helper()
-
 		for _, name := range sortedKeys(schema.codeFields) {
 			if _, documented := schema.docFields[name]; !documented {
 				t.Errorf("%s does not document field %s.%s (%s)", schema.source, schema.typeName, name, schema.codeFields[name])
@@ -173,8 +171,6 @@ func TestDocumentedSchemasDocumentEveryField(t *testing.T) {
 // drift that went unnoticed before.
 func TestDocumentedSchemasMatchFieldTypes(t *testing.T) {
 	forEachDocumentedSchema(t, func(t *testing.T, schema documentedSchema) {
-		t.Helper()
-
 		for _, name := range sortedKeys(schema.codeFields) {
 			docType, documented := schema.docFields[name]
 			if !documented {
@@ -193,8 +189,6 @@ func TestDocumentedSchemasMatchFieldTypes(t *testing.T) {
 // something the encoder never emits.
 func TestDocumentedSchemasListOnlyRealFields(t *testing.T) {
 	forEachDocumentedSchema(t, func(t *testing.T, schema documentedSchema) {
-		t.Helper()
-
 		for _, name := range sortedKeys(schema.docFields) {
 			if _, existsInCode := schema.codeFields[name]; !existsInCode {
 				t.Errorf("%s documents %s.%s, which gocognit.%s does not have", schema.source, schema.typeName, name, schema.typeName)
@@ -207,6 +201,11 @@ func TestDocumentedSchemasListOnlyRealFields(t *testing.T) {
 // tests rely on: the copy the command prints must document all three types, or
 // the checks above would pass over an empty schema. Only usageDoc is required to
 // be complete; the other copies may document a subset and are skipped there.
+//
+// forEachDocumentedSchema enforces the same rule, on purpose and as a second
+// line of defence: without it the three invariant tests would go green over a
+// usageDoc that documents no types at all. This test is the attributable form,
+// the one that fails by name when only the precondition breaks.
 func TestUsageDocDocumentsEveryType(t *testing.T) {
 	for _, tt := range documentedTypes {
 		t.Run(tt.name, func(t *testing.T) {
@@ -218,41 +217,38 @@ func TestUsageDocDocumentsEveryType(t *testing.T) {
 }
 
 // forEachDocumentedSchema runs check once per (doc copy, public type) pair, as a
-// subtest named after the pair, so the invariants above stay one assertion per
-// test while still covering every copy of every type.
+// subtest named after the pair, so the invariants above stay one rule per test
+// while still covering every copy of every type.
+//
+// The pair is resolved here, not in the callers, because the skip rules belong
+// next to the name that reports them: usageDoc documenting nothing is fatal
+// (every invariant would otherwise hold vacuously over an empty schema), while
+// the other copies may document a subset and are skipped. The closures are not
+// marked t.Helper, so a failure reports the line of the rule that broke rather
+// than this shared call site.
 func forEachDocumentedSchema(t *testing.T, check func(t *testing.T, schema documentedSchema)) {
 	t.Helper()
 
 	for _, src := range schemaSources(t) {
 		for _, tt := range documentedTypes {
 			t.Run(src.name+"/"+tt.name, func(t *testing.T) {
-				check(t, loadDocumentedSchema(t, src, tt))
+				docFields, ok := documentedStructFields(t, src.name, src.text, tt.name)
+				if !ok {
+					if src.name == usageDocSource {
+						t.Fatalf("%s must document %s", src.name, tt.name)
+					}
+
+					t.Skipf("%s does not document %s", src.name, tt.name)
+				}
+
+				check(t, documentedSchema{
+					source:     src.name,
+					typeName:   tt.name,
+					docFields:  docFields,
+					codeFields: structFieldTypes(tt.typ),
+				})
 			})
 		}
-	}
-}
-
-// loadDocumentedSchema resolves the fields a doc copy declares for one type and
-// the fields the type really has. usageDoc documenting nothing is fatal rather
-// than a skip: a source with no schema for the type would let every invariant
-// below hold vacuously.
-func loadDocumentedSchema(t *testing.T, src schemaSource, tt documentedType) documentedSchema {
-	t.Helper()
-
-	fromDoc, ok := documentedStructFields(t, src.name, src.text, tt.name)
-	if !ok {
-		if src.name == usageDocSource {
-			t.Fatalf("%s must document %s", src.name, tt.name)
-		}
-
-		t.Skipf("%s does not document %s", src.name, tt.name)
-	}
-
-	return documentedSchema{
-		source:     src.name,
-		typeName:   tt.name,
-		docFields:  fromDoc,
-		codeFields: structFieldTypes(tt.typ),
 	}
 }
 
