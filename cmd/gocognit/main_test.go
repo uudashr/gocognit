@@ -155,7 +155,7 @@ type documentedSchema struct {
 // The invariants are split so a failure names the one that broke:
 // document every field, spell every type the way the code does, and list no
 // field the code does not have. That the docs mention each type at all is the
-// precondition loadDocumentedSchema enforces.
+// precondition forEachDocumentedSchema enforces.
 func TestDocumentedSchemasDocumentEveryField(t *testing.T) {
 	forEachDocumentedSchema(t, func(t *testing.T, schema documentedSchema) {
 		for _, name := range sortedKeys(schema.codeFields) {
@@ -204,8 +204,8 @@ func TestDocumentedSchemasListOnlyRealFields(t *testing.T) {
 //
 // forEachDocumentedSchema enforces the same rule, on purpose and as a second
 // line of defence: without it the three invariant tests would go green over a
-// usageDoc that documents no types at all. This test is the attributable form,
-// the one that fails by name when only the precondition breaks.
+// usageDoc that documents no types at all. This test states the rule on its own,
+// so the precondition fails as a missing type rather than as a skipped subtest.
 func TestUsageDocDocumentsEveryType(t *testing.T) {
 	for _, tt := range documentedTypes {
 		t.Run(tt.name, func(t *testing.T) {
