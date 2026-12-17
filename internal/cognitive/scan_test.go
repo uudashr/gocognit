@@ -2,8 +2,10 @@ package cognitive
 
 import (
 	"go/ast"
+	"go/importer"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"testing"
 )
 
@@ -66,6 +68,15 @@ func Fib(n int) int {
 func TestScanIgnoreErrorChecks(t *testing.T) {
 	const src = `package p
 
+type customErr struct{}
+
+func (*customErr) Error() string { return "custom" }
+
+type errHolder struct{ err error }
+
+func wrap(err error) error { return err }
+func logErr(err error)     {}
+
 func simple(err error) error {
 	if err != nil {
 		return err
@@ -94,51 +105,88 @@ func parenthesized(err error) error {
 	return nil
 }
 
-func namedVariants(errFoo, myErr, custom_err error) error {
-	if errFoo != nil {
-		return errFoo
-	}
-	if myErr != nil {
-		return myErr
-	}
-	if custom_err != nil {
-		return custom_err
+func nonErrName(e error) error {
+	if e != nil {
+		return e
 	}
 	return nil
 }
 
-func withElse(err error) int {
+func customErrType(e *customErr) error {
+	if e != nil {
+		return e
+	}
+	return nil
+}
+
+func multiReturn(err error) (int, error) {
 	if err != nil {
-		return 1
+		return 0, err
+	}
+	return 1, nil
+}
+
+func selectorErr(h errHolder) error {
+	if h.err != nil {
+		return h.err
+	}
+	return nil
+}
+
+func withElse(err error) error {
+	if err != nil {
+		return err
 	} else {
-		return 0
+		return nil
 	}
 }
 
-func withElseIf(cond bool, err error) int {
+func withElseIf(cond bool, err error) error {
 	if cond {
-		return 1
+		return nil
 	} else if err != nil {
-		return 2
+		return err
 	}
-	return 0
+	return nil
 }
 
-func nestedInsideErrCheck(err error, flag bool) int {
+func nestedInsideErrCheck(err error, flag bool) error {
 	if err != nil {
 		if flag {
-			return 2
+			return err
 		}
-		return 1
+		return err
 	}
-	return 0
+	return nil
 }
 
-func nonErrNilCheck(x *int) int {
-	if x != nil {
-		return *x
+func wrappedErr(err error) error {
+	if err != nil {
+		return wrap(err)
 	}
-	return 0
+	return nil
+}
+
+func loggedThenReturn(err error) error {
+	if err != nil {
+		logErr(err)
+		return err
+	}
+	return nil
+}
+
+func returnOtherVal(err error) string {
+	if err != nil {
+		return "error"
+	}
+	return "ok"
+}
+
+func nonErrNilCheck(err *int) *int {
+	if err != nil {
+		return err
+	}
+	return nil
 }
 `
 
@@ -146,6 +194,16 @@ func nonErrNilCheck(x *int) int {
 	f, err := parser.ParseFile(fset, "errchecks.go", src, 0)
 	if err != nil {
 		t.Fatalf("parse source: %v", err)
+	}
+
+	info := &types.Info{
+		Types: make(map[ast.Expr]types.TypeAndValue),
+		Defs:  make(map[*ast.Ident]types.Object),
+		Uses:  make(map[*ast.Ident]types.Object),
+	}
+	conf := types.Config{Importer: importer.Default()}
+	if _, err := conf.Check("p", fset, []*ast.File{f}, info); err != nil {
+		t.Fatalf("type-check source: %v", err)
 	}
 
 	funcs := make(map[string]*ast.FuncDecl)
@@ -164,10 +222,16 @@ func nonErrNilCheck(x *int) int {
 		{name: "withInit", wantDefault: 1, wantIgnored: 0},
 		{name: "reversed", wantDefault: 1, wantIgnored: 0},
 		{name: "parenthesized", wantDefault: 1, wantIgnored: 0},
-		{name: "namedVariants", wantDefault: 3, wantIgnored: 0},
+		{name: "nonErrName", wantDefault: 1, wantIgnored: 0},
+		{name: "customErrType", wantDefault: 1, wantIgnored: 0},
+		{name: "multiReturn", wantDefault: 1, wantIgnored: 0},
+		{name: "selectorErr", wantDefault: 1, wantIgnored: 0},
 		{name: "withElse", wantDefault: 2, wantIgnored: 2},
 		{name: "withElseIf", wantDefault: 2, wantIgnored: 2},
-		{name: "nestedInsideErrCheck", wantDefault: 3, wantIgnored: 2},
+		{name: "nestedInsideErrCheck", wantDefault: 3, wantIgnored: 3},
+		{name: "wrappedErr", wantDefault: 1, wantIgnored: 1},
+		{name: "loggedThenReturn", wantDefault: 1, wantIgnored: 1},
+		{name: "returnOtherVal", wantDefault: 1, wantIgnored: 1},
 		{name: "nonErrNilCheck", wantDefault: 1, wantIgnored: 1},
 	}
 
@@ -182,9 +246,16 @@ func nonErrNilCheck(x *int) int {
 				t.Errorf("default Complexity = %d, want %d", got, tc.wantDefault)
 			}
 
-			if got := Scan(fn, ScanOptions{IgnoreErrorChecks: true}).Complexity; got != tc.wantIgnored {
+			if got := Scan(fn, ScanOptions{IgnoreErrorChecks: true, TypesInfo: info}).Complexity; got != tc.wantIgnored {
 				t.Errorf("IgnoreErrorChecks Complexity = %d, want %d", got, tc.wantIgnored)
 			}
 		})
 	}
+
+	t.Run("nil TypesInfo does not ignore", func(t *testing.T) {
+		fn := funcs["simple"]
+		if got := Scan(fn, ScanOptions{IgnoreErrorChecks: true}).Complexity; got != 1 {
+			t.Errorf("Complexity without TypesInfo = %d, want 1", got)
+		}
+	})
 }

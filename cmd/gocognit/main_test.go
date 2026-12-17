@@ -632,18 +632,18 @@ func Do(err error) error {
 	}
 
 	rDefault := &runner{}
-	statsDefault, err := rDefault.analyzeFile(filePath, nil)
+	statsDefault, err := rDefault.analyzePath(filePath)
 	if err != nil {
-		t.Fatalf("analyzeFile failed: %v", err)
+		t.Fatalf("analyzePath failed: %v", err)
 	}
 	if len(statsDefault) != 1 || statsDefault[0].Complexity != 1 {
 		t.Fatalf("expected complexity 1 by default, got %v", statsDefault)
 	}
 
 	rIgnored := &runner{opts: cliOptions{ignoreErrorChecks: true}}
-	statsIgnored, err := rIgnored.analyzeFile(filePath, nil)
+	statsIgnored, err := rIgnored.analyzePath(filePath)
 	if err != nil {
-		t.Fatalf("analyzeFile failed: %v", err)
+		t.Fatalf("analyzePath failed: %v", err)
 	}
 	if len(statsIgnored) != 1 || statsIgnored[0].Complexity != 0 {
 		t.Fatalf("expected complexity 0 with ignoreErrorChecks, got %v", statsIgnored)
@@ -666,16 +666,12 @@ func Do(err error) error {
 		t.Fatal(err)
 	}
 
-	for _, flagName := range []string{"-ignore-error-checks", "-ignore-err"} {
-		t.Run(flagName, func(t *testing.T) {
-			var stdout, stderr bytes.Buffer
-			code := run([]string{flagName, "-over", "0", filePath}, &stdout, &stderr)
-			if code != 0 {
-				t.Fatalf("run(%s) exit = %d, stderr = %q, stdout = %q, want 0", flagName, code, stderr.String(), stdout.String())
-			}
-			if stdout.Len() != 0 {
-				t.Fatalf("run(%s) stdout = %q, want empty", flagName, stdout.String())
-			}
-		})
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"-ignore-error-checks", "-over", "0", filePath}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("run(-ignore-error-checks) exit = %d, stderr = %q, stdout = %q, want 0", code, stderr.String(), stdout.String())
+	}
+	if stdout.Len() != 0 {
+		t.Fatalf("run(-ignore-error-checks) stdout = %q, want empty", stdout.String())
 	}
 }

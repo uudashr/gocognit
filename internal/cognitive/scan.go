@@ -6,7 +6,7 @@ package cognitive
 import (
 	"go/ast"
 	"go/token"
-	"strings"
+	"go/types"
 )
 
 type ScanOptions struct {
@@ -14,8 +14,11 @@ type ScanOptions struct {
 	IncludeDiagnostics bool
 
 	// IgnoreErrorChecks skips complexity increments for idiomatic Go error
-	// checks (such as `if err != nil`).
+	// checks (`if err != nil { return err }`). Requires TypesInfo to be non-nil.
 	IgnoreErrorChecks bool
+
+	// TypesInfo provides type information for type-based error check detection.
+	TypesInfo *types.Info
 
 	// Recursive reports whether fn takes part in a recursion cycle. The
 	// increment is a property of the function, not of each call, so it is
@@ -48,6 +51,7 @@ func Scan(fn *ast.FuncDecl, opts ScanOptions) PosResult {
 	v := complexityVisitor{
 		diagnosticsEnabled: opts.IncludeDiagnostics,
 		ignoreErrorChecks:  opts.IgnoreErrorChecks,
+		typesInfo:          opts.TypesInfo,
 	}
 
 	ast.Walk(&v, fn)
@@ -72,6 +76,7 @@ type complexityVisitor struct {
 	diagnostics        []PosDiagnostic
 
 	ignoreErrorChecks bool
+	typesInfo         *types.Info
 }
 
 func (v *complexityVisitor) incNesting() {
@@ -209,25 +214,39 @@ func (v *complexityVisitor) visitIfStmt(n *ast.IfStmt) ast.Visitor {
 	return nil
 }
 
+var errorInterface = types.Universe.Lookup("error").Type().Underlying().(*types.Interface)
+
 func (v *complexityVisitor) isIdiomaticErrorCheck(n *ast.IfStmt) bool {
-	if n.Else != nil || v.markedAsElseNode(n) {
+	if n.Else != nil || v.markedAsElseNode(n) || v.typesInfo == nil {
 		return false
 	}
 
-	return isErrCheckCond(n.Cond)
+	errExpr := checkedErrorExpr(n.Cond, v.typesInfo)
+	if errExpr == nil {
+		return false
+	}
+
+	return bodyReturnsError(n.Body, errExpr, v.typesInfo)
 }
 
-func isErrCheckCond(cond ast.Expr) bool {
-	cond = unwrapParen(cond)
-	bin, ok := cond.(*ast.BinaryExpr)
+func checkedErrorExpr(cond ast.Expr, info *types.Info) ast.Expr {
+	bin, ok := unwrapParen(cond).(*ast.BinaryExpr)
 	if !ok || bin.Op != token.NEQ {
-		return false
+		return nil
 	}
 
 	x := unwrapParen(bin.X)
 	y := unwrapParen(bin.Y)
 
-	return (isErrIdent(x) && isNilIdent(y)) || (isNilIdent(x) && isErrIdent(y))
+	if isErrorExpr(x, info) && isNilExpr(y, info) {
+		return x
+	}
+
+	if isNilExpr(x, info) && isErrorExpr(y, info) {
+		return y
+	}
+
+	return nil
 }
 
 func unwrapParen(e ast.Expr) ast.Expr {
@@ -240,24 +259,68 @@ func unwrapParen(e ast.Expr) ast.Expr {
 	}
 }
 
-func isNilIdent(expr ast.Expr) bool {
+func isNilExpr(expr ast.Expr, info *types.Info) bool {
 	ident, ok := expr.(*ast.Ident)
-	return ok && ident.Name == "nil"
-}
-
-func isErrIdent(expr ast.Expr) bool {
-	ident, ok := expr.(*ast.Ident)
-	if !ok {
+	if !ok || ident.Name != "nil" {
 		return false
 	}
-	name := ident.Name
-	if name == "err" {
-		return true
+
+	return info.TypeOf(ident) == types.Typ[types.UntypedNil]
+}
+
+func isErrorExpr(expr ast.Expr, info *types.Info) bool {
+	t := info.TypeOf(expr)
+	if t == nil || t == types.Typ[types.Invalid] || t == types.Typ[types.UntypedNil] {
+		return false
 	}
-	if strings.HasPrefix(name, "err") || strings.HasSuffix(name, "Err") || strings.HasSuffix(name, "_err") {
-		return true
+
+	return types.Implements(t, errorInterface)
+}
+
+func bodyReturnsError(body *ast.BlockStmt, errExpr ast.Expr, info *types.Info) bool {
+	if body == nil || len(body.List) != 1 {
+		return false
 	}
+
+	ret, ok := body.List[0].(*ast.ReturnStmt)
+	if !ok || len(ret.Results) == 0 {
+		return false
+	}
+
+	for _, res := range ret.Results {
+		if sameErrorExpr(unwrapParen(res), errExpr, info) {
+			return true
+		}
+	}
+
 	return false
+}
+
+func sameErrorExpr(a, b ast.Expr, info *types.Info) bool {
+	switch a := a.(type) {
+	case *ast.Ident:
+		bIdent, ok := b.(*ast.Ident)
+		if !ok {
+			return false
+		}
+
+		objA := info.ObjectOf(a)
+		objB := info.ObjectOf(bIdent)
+
+		return objA != nil && objA == objB
+	case *ast.SelectorExpr:
+		bSel, ok := b.(*ast.SelectorExpr)
+		if !ok {
+			return false
+		}
+
+		objA := info.ObjectOf(a.Sel)
+		objB := info.ObjectOf(bSel.Sel)
+
+		return objA != nil && objA == objB && sameErrorExpr(a.X, bSel.X, info)
+	default:
+		return false
+	}
 }
 
 func (v *complexityVisitor) visitSwitchStmt(n *ast.SwitchStmt) ast.Visitor {

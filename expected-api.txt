@@ -13,6 +13,7 @@ func ComplexityWithOptions(fn *ast.FuncDecl, opts ComplexityOptions) int
 type ComplexityOptions struct {
 	Diagnostics       bool
 	IgnoreErrorChecks bool
+	TypesInfo         *types.Info
 }
 type Diagnostic struct {
 	Inc     int

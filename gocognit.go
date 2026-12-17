@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go/ast"
 	"go/token"
+	"go/types"
 	"strconv"
 
 	"github.com/uudashr/gocognit/v2/internal/cognitive"
@@ -82,6 +83,7 @@ func (s Stat) String() string {
 type ComplexityOptions struct {
 	Diagnostics       bool
 	IgnoreErrorChecks bool
+	TypesInfo         *types.Info
 }
 
 // ComplexityStats adds the functions of one file to stats and returns the
@@ -102,7 +104,7 @@ func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Sta
 
 // ComplexityStatsWithOptions builds the complexity statistics with options.
 func ComplexityStatsWithOptions(f *ast.File, fset *token.FileSet, stats []Stat, opts ComplexityOptions) []Stat {
-	return appendStats(stats, cognitive.StatsWithOptions([]*ast.File{f}, fset, nil, cognitive.StatsOptions{
+	return appendStats(stats, cognitive.StatsWithOptions([]*ast.File{f}, fset, opts.TypesInfo, cognitive.StatsOptions{
 		IncludeDiagnostics: opts.Diagnostics,
 		IgnoreErrorChecks:  opts.IgnoreErrorChecks,
 	}))
@@ -163,6 +165,7 @@ func ComplexityWithOptions(fn *ast.FuncDecl, opts ComplexityOptions) int {
 	res := cognitive.Scan(fn, cognitive.ScanOptions{
 		IncludeDiagnostics: opts.Diagnostics,
 		IgnoreErrorChecks:  opts.IgnoreErrorChecks,
+		TypesInfo:          opts.TypesInfo,
 		Recursive:          cognitive.DirectRecursive(fn),
 	})
 
@@ -191,8 +194,7 @@ var (
 
 func init() {
 	Analyzer.Flags.IntVar(&over, "over", over, "show functions with complexity > N only")
-	Analyzer.Flags.BoolVar(&ignoreErrorChecks, "ignore-error-checks", false, "ignore idiomatic error checks")
-	Analyzer.Flags.BoolVar(&ignoreErrorChecks, "ignore-err", false, "ignore idiomatic error checks (shorthand)")
+	Analyzer.Flags.BoolVar(&ignoreErrorChecks, "ignore-error-checks", false, "ignore idiomatic error checks (`if err != nil { return err }`)")
 }
 
 func run(pass *analysis.Pass) (interface{}, error) {
@@ -220,6 +222,7 @@ func run(pass *analysis.Pass) (interface{}, error) {
 
 		fnComplexity := cognitive.Scan(funcDecl, cognitive.ScanOptions{
 			IgnoreErrorChecks: ignoreErr,
+			TypesInfo:         pass.TypesInfo,
 			Recursive:         recursive[funcDecl],
 		}).Complexity
 

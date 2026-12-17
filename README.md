@@ -259,8 +259,8 @@ Flags:
                     (default "{{.Complexity}} {{.PkgName}} {{.FuncName}} {{.Pos}}")
   -ignore expr      ignore files matching the given regexp
   -ignore-error-checks
-                    ignore idiomatic error checks
-  -ignore-err       ignore idiomatic error checks (shorthand)
+                    ignore idiomatic error checks (if err != nil { return err };
+                    requires type-checking)
   -exact-recursion  work out what each call points to, the way the compiler
                     does, so recursion is scored exactly. Slower, and the code
                     must build; without it, mutually recursive methods may be

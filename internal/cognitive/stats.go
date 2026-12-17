@@ -90,6 +90,7 @@ func StatsWithOptions(files []*ast.File, fset *token.FileSet, info *types.Info, 
 			res := Scan(fn, ScanOptions{
 				IncludeDiagnostics: opts.IncludeDiagnostics,
 				IgnoreErrorChecks:  opts.IgnoreErrorChecks,
+				TypesInfo:          info,
 				Recursive:          recursive[fn],
 			})
 

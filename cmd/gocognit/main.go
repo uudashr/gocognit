@@ -24,8 +24,8 @@
 //	                  (default "{{.Complexity}} {{.PkgName}} {{.FuncName}} {{.Pos}}")
 //	-ignore expr      ignore files matching the given regexp
 //	-ignore-error-checks
-//	                  ignore idiomatic error checks
-//	-ignore-err       ignore idiomatic error checks (shorthand)
+//	                  ignore idiomatic error checks (if err != nil { return err };
+//	                  requires type-checking)
 //	-exact-recursion  work out what each call points to, the way the compiler
 //	                  does, so recursion is scored exactly. Slower, and the code
 //	                  must build; without it, mutually recursive methods may be
@@ -108,8 +108,8 @@ Flags:
                     (default "{{.Complexity}} {{.PkgName}} {{.FuncName}} {{.Pos}}")
   -ignore expr      ignore files matching the given regexp
   -ignore-error-checks
-                    ignore idiomatic error checks
-  -ignore-err       ignore idiomatic error checks (shorthand)
+                    ignore idiomatic error checks (if err != nil { return err };
+                    requires type-checking)
   -exact-recursion  work out what each call points to, the way the compiler
                     does, so recursion is scored exactly. Slower, and the code
                     must build; without it, mutually recursive methods may be
@@ -178,8 +178,7 @@ func registerFlags(fs *flag.FlagSet, opts *cliOptions) {
 	fs.BoolVar(&opts.jsonEncode, "json", false, "encode the output as JSON")
 	fs.BoolVar(&opts.enableDiagnostics, "d", false, "enable diagnostic output")
 	fs.StringVar(&opts.ignoreExpr, "ignore", "", "ignore files matching the given regexp")
-	fs.BoolVar(&opts.ignoreErrorChecks, "ignore-error-checks", false, "ignore idiomatic error checks")
-	fs.BoolVar(&opts.ignoreErrorChecks, "ignore-err", false, "ignore idiomatic error checks (shorthand)")
+	fs.BoolVar(&opts.ignoreErrorChecks, "ignore-error-checks", false, "ignore idiomatic error checks (if err != nil { return err }; requires type-checking)")
 	fs.BoolVar(&opts.exactRecursion, "exact-recursion", false, "work out what each call points to, like the compiler, so recursion is scored exactly (slower; the code must build)")
 }
 
@@ -298,7 +297,7 @@ func (r *runner) execute(paths []string) int {
 }
 
 func (r *runner) analyzePath(path string) ([]gocognit.Stat, error) {
-	if r.opts.exactRecursion {
+	if r.opts.exactRecursion || r.opts.ignoreErrorChecks {
 		// A named file is checked for existence before the loader is asked about
 		// it. The loader reports a missing file as "no packages load", which
 		// would leave the command exiting 0 having analysed nothing; opening it

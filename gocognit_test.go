@@ -2,8 +2,10 @@ package gocognit_test
 
 import (
 	"go/ast"
+	"go/importer"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"testing"
 
 	"github.com/uudashr/gocognit/v2"
@@ -77,14 +79,14 @@ func setIgnoreErrorChecksFlag(t *testing.T, value string) {
 func TestComplexityWithOptions(t *testing.T) {
 	const src = `package p
 
-func handle(err error, flag bool) int {
+func handle(err error, flag bool) error {
 	if err != nil {
-		return 1
+		return err
 	}
 	if flag {
-		return 2
+		return nil
 	}
-	return 0
+	return nil
 }
 `
 	fset := token.NewFileSet()
@@ -93,18 +95,29 @@ func handle(err error, flag bool) int {
 		t.Fatal(err)
 	}
 
+	info := &types.Info{
+		Types: make(map[ast.Expr]types.TypeAndValue),
+		Defs:  make(map[*ast.Ident]types.Object),
+		Uses:  make(map[*ast.Ident]types.Object),
+	}
+	conf := types.Config{Importer: importer.Default()}
+	if _, err := conf.Check("p", fset, []*ast.File{f}, info); err != nil {
+		t.Fatal(err)
+	}
+
 	fn := f.Decls[0].(*ast.FuncDecl)
 
 	if got := gocognit.ComplexityWithOptions(fn, gocognit.ComplexityOptions{}); got != 2 {
 		t.Errorf("default ComplexityWithOptions = %d, want 2", got)
 	}
-	if got := gocognit.ComplexityWithOptions(fn, gocognit.ComplexityOptions{IgnoreErrorChecks: true}); got != 1 {
+	if got := gocognit.ComplexityWithOptions(fn, gocognit.ComplexityOptions{IgnoreErrorChecks: true, TypesInfo: info}); got != 1 {
 		t.Errorf("IgnoreErrorChecks ComplexityWithOptions = %d, want 1", got)
 	}
 
 	stats := gocognit.ComplexityStatsWithOptions(f, fset, nil, gocognit.ComplexityOptions{
 		Diagnostics:       true,
 		IgnoreErrorChecks: true,
+		TypesInfo:         info,
 	})
 	if len(stats) != 1 || stats[0].Complexity != 1 {
 		t.Fatalf("ComplexityStatsWithOptions = %+v, want 1 stat with Complexity 1", stats)
