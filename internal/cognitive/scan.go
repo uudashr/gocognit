@@ -6,11 +6,19 @@ package cognitive
 import (
 	"go/ast"
 	"go/token"
+	"go/types"
 )
 
 type ScanOptions struct {
 	// IncludeDiagnostics records one diagnostic per increment.
 	IncludeDiagnostics bool
+
+	// IgnoreErrorChecks skips complexity increments for idiomatic Go error
+	// checks (`if err != nil { return err }`). Requires TypesInfo to be non-nil.
+	IgnoreErrorChecks bool
+
+	// TypesInfo provides type information for type-based error check detection.
+	TypesInfo *types.Info
 
 	// Recursive reports whether fn takes part in a recursion cycle. The
 	// increment is a property of the function, not of each call, so it is
@@ -42,6 +50,8 @@ type PosResult struct {
 func Scan(fn *ast.FuncDecl, opts ScanOptions) PosResult {
 	v := complexityVisitor{
 		diagnosticsEnabled: opts.IncludeDiagnostics,
+		ignoreErrorChecks:  opts.IgnoreErrorChecks,
+		typesInfo:          opts.TypesInfo,
 	}
 
 	ast.Walk(&v, fn)
@@ -64,6 +74,9 @@ type complexityVisitor struct {
 
 	diagnosticsEnabled bool
 	diagnostics        []PosDiagnostic
+
+	ignoreErrorChecks bool
+	typesInfo         *types.Info
 }
 
 func (v *complexityVisitor) incNesting() {
@@ -161,6 +174,20 @@ func (v *complexityVisitor) Visit(n ast.Node) ast.Visitor {
 }
 
 func (v *complexityVisitor) visitIfStmt(n *ast.IfStmt) ast.Visitor {
+	if v.ignoreErrorChecks && v.isIdiomaticErrorCheck(n) {
+		if n := n.Init; n != nil {
+			ast.Walk(v, n)
+		}
+
+		ast.Walk(v, n.Cond)
+
+		v.incNesting()
+		ast.Walk(v, n.Body)
+		v.decNesting()
+
+		return nil
+	}
+
 	v.incIfComplexity(n, "if", n.Pos())
 
 	if n := n.Init; n != nil {
@@ -185,6 +212,115 @@ func (v *complexityVisitor) visitIfStmt(n *ast.IfStmt) ast.Visitor {
 	}
 
 	return nil
+}
+
+var errorInterface = types.Universe.Lookup("error").Type().Underlying().(*types.Interface)
+
+func (v *complexityVisitor) isIdiomaticErrorCheck(n *ast.IfStmt) bool {
+	if n.Else != nil || v.markedAsElseNode(n) || v.typesInfo == nil {
+		return false
+	}
+
+	errExpr := checkedErrorExpr(n.Cond, v.typesInfo)
+	if errExpr == nil {
+		return false
+	}
+
+	return bodyReturnsError(n.Body, errExpr, v.typesInfo)
+}
+
+func checkedErrorExpr(cond ast.Expr, info *types.Info) ast.Expr {
+	bin, ok := unwrapParen(cond).(*ast.BinaryExpr)
+	if !ok || bin.Op != token.NEQ {
+		return nil
+	}
+
+	x := unwrapParen(bin.X)
+	y := unwrapParen(bin.Y)
+
+	if isErrorExpr(x, info) && isNilExpr(y, info) {
+		return x
+	}
+
+	if isNilExpr(x, info) && isErrorExpr(y, info) {
+		return y
+	}
+
+	return nil
+}
+
+func unwrapParen(e ast.Expr) ast.Expr {
+	for {
+		p, ok := e.(*ast.ParenExpr)
+		if !ok {
+			return e
+		}
+		e = p.X
+	}
+}
+
+func isNilExpr(expr ast.Expr, info *types.Info) bool {
+	ident, ok := expr.(*ast.Ident)
+	if !ok || ident.Name != "nil" {
+		return false
+	}
+
+	return info.TypeOf(ident) == types.Typ[types.UntypedNil]
+}
+
+func isErrorExpr(expr ast.Expr, info *types.Info) bool {
+	t := info.TypeOf(expr)
+	if t == nil || t == types.Typ[types.Invalid] || t == types.Typ[types.UntypedNil] {
+		return false
+	}
+
+	return types.Implements(t, errorInterface)
+}
+
+func bodyReturnsError(body *ast.BlockStmt, errExpr ast.Expr, info *types.Info) bool {
+	if body == nil || len(body.List) != 1 {
+		return false
+	}
+
+	ret, ok := body.List[0].(*ast.ReturnStmt)
+	if !ok || len(ret.Results) == 0 {
+		return false
+	}
+
+	for _, res := range ret.Results {
+		if sameErrorExpr(unwrapParen(res), errExpr, info) {
+			return true
+		}
+	}
+
+	return false
+}
+
+func sameErrorExpr(a, b ast.Expr, info *types.Info) bool {
+	switch a := a.(type) {
+	case *ast.Ident:
+		bIdent, ok := b.(*ast.Ident)
+		if !ok {
+			return false
+		}
+
+		objA := info.ObjectOf(a)
+		objB := info.ObjectOf(bIdent)
+
+		return objA != nil && objA == objB
+	case *ast.SelectorExpr:
+		bSel, ok := b.(*ast.SelectorExpr)
+		if !ok {
+			return false
+		}
+
+		objA := info.ObjectOf(a.Sel)
+		objB := info.ObjectOf(bSel.Sel)
+
+		return objA != nil && objA == objB && sameErrorExpr(a.X, bSel.X, info)
+	default:
+		return false
+	}
 }
 
 func (v *complexityVisitor) visitSwitchStmt(n *ast.SwitchStmt) ast.Visitor {

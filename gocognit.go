@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go/ast"
 	"go/token"
+	"go/types"
 	"strconv"
 
 	"github.com/uudashr/gocognit/v2/internal/cognitive"
@@ -78,18 +79,35 @@ func (s Stat) String() string {
 	return fmt.Sprintf("%d %s %s %s", s.Complexity, s.PkgName, s.FuncName, s.Pos)
 }
 
+// ComplexityOptions controls complexity calculation options.
+type ComplexityOptions struct {
+	Diagnostics       bool
+	IgnoreErrorChecks bool
+	TypesInfo         *types.Info
+}
+
 // ComplexityStats adds the functions of one file to stats and returns the
 // result. It accumulates, so passing the previous slice collects a package one
 // file at a time; recursion is still detected per file, so a cycle that crosses
 // files needs [Analyzer].
 func ComplexityStats(f *ast.File, fset *token.FileSet, stats []Stat) []Stat {
-	return ComplexityStatsWithDiagnostic(f, fset, stats, false)
+	return ComplexityStatsWithOptions(f, fset, stats, ComplexityOptions{})
 }
 
 // ComplexityStatsWithDiagnostic is [ComplexityStats] that also records the
 // increments in the `Diagnostics` field of [Stat] when enableDiagnostics is true.
 func ComplexityStatsWithDiagnostic(f *ast.File, fset *token.FileSet, stats []Stat, enableDiagnostics bool) []Stat {
-	return appendStats(stats, cognitive.Stats([]*ast.File{f}, fset, nil, enableDiagnostics))
+	return ComplexityStatsWithOptions(f, fset, stats, ComplexityOptions{
+		Diagnostics: enableDiagnostics,
+	})
+}
+
+// ComplexityStatsWithOptions builds the complexity statistics with options.
+func ComplexityStatsWithOptions(f *ast.File, fset *token.FileSet, stats []Stat, opts ComplexityOptions) []Stat {
+	return appendStats(stats, cognitive.StatsWithOptions([]*ast.File{f}, fset, opts.TypesInfo, cognitive.StatsOptions{
+		IncludeDiagnostics: opts.Diagnostics,
+		IgnoreErrorChecks:  opts.IgnoreErrorChecks,
+	}))
 }
 
 // appendStats converts the internal statistics to their public form and appends
@@ -139,8 +157,16 @@ func convertDiagnostics(diags []cognitive.Diagnostic) []Diagnostic {
 // information about the surrounding package, so indirect cycles cannot be
 // seen.
 func Complexity(fn *ast.FuncDecl) int {
+	return ComplexityWithOptions(fn, ComplexityOptions{})
+}
+
+// ComplexityWithOptions calculates the cognitive complexity of a function with options.
+func ComplexityWithOptions(fn *ast.FuncDecl, opts ComplexityOptions) int {
 	res := cognitive.Scan(fn, cognitive.ScanOptions{
-		Recursive: cognitive.DirectRecursive(fn),
+		IncludeDiagnostics: opts.Diagnostics,
+		IgnoreErrorChecks:  opts.IgnoreErrorChecks,
+		TypesInfo:          opts.TypesInfo,
+		Recursive:          cognitive.DirectRecursive(fn),
 	})
 
 	return res.Complexity
@@ -161,18 +187,23 @@ var Analyzer = &analysis.Analyzer{
 	Run:      run,
 }
 
-var over int
+var (
+	over              int  // -over flag
+	ignoreErrorChecks bool // -ignore-error-checks flag
+)
 
 func init() {
 	Analyzer.Flags.IntVar(&over, "over", over, "show functions with complexity > N only")
+	Analyzer.Flags.BoolVar(&ignoreErrorChecks, "ignore-error-checks", false, "ignore idiomatic error checks (`if err != nil { return err }`)")
 }
 
 func run(pass *analysis.Pass) (interface{}, error) {
 	inspect := pass.ResultOf[inspect.Analyzer].(*inspector.Inspector)
 
-	// Snapshot the flag once per run: the traversal below must not see a value
-	// that changes while it runs.
+	// Snapshot the flags once per run: the traversal below must not see values
+	// that change while it runs.
 	limit := over
+	ignoreErr := ignoreErrorChecks
 
 	recursive := cognitive.RecursiveFuncs(pass.Files, pass.TypesInfo)
 
@@ -190,7 +221,9 @@ func run(pass *analysis.Pass) (interface{}, error) {
 		fnName := cognitive.FuncName(funcDecl)
 
 		fnComplexity := cognitive.Scan(funcDecl, cognitive.ScanOptions{
-			Recursive: recursive[funcDecl],
+			IgnoreErrorChecks: ignoreErr,
+			TypesInfo:         pass.TypesInfo,
+			Recursive:         recursive[funcDecl],
 		}).Complexity
 
 		if fnComplexity > limit {
